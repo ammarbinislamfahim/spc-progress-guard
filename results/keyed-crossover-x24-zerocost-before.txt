@@ -1,0 +1,36 @@
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=2 ZEROCOST-ONLY-BEFORE
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.095 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               11.61     14.61       1.26     16.61       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.89x the expensive comparisons of binary (lower_bound),
+            1.98x of binary (branchless), 1.65x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.53x, SPC/binbl -> 0.50x, SPC/S&S -> 0.61x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1881       1669       1284        856 |     1.46x     2.20x     1.13x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253785388053)

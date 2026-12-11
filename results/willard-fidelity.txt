@@ -1,0 +1,194 @@
+=================================================================
+ WHY DOES THE WILLARD 1985 PORT BISECT? Revision item X17.
+ Section 5.4 reports SIMPLE.RETRIEVE at 26.64 probes on uniform
+ keys against binary search's 26.65, where his analysis for this
+ instantiation claims log log N, and discloses that the cause was
+ not isolated. This harness isolates it.
+ The loop is REPLICATED from keyed::willard with theta exposed,
+ and must reproduce it query for query at theta = 1 before any
+ other number here counts. Probes are deterministic: one run is
+ the measurement. No wall clock is printed.
+=================================================================
+
+=================================================================
+ WILLARD 1985 PORT FIDELITY -- uniform
+ n = 200000000   log2n = 27.58   lg lg n = 4.79   50000 queries   seed 20261105
+ SIMPLE.RETRIEVE = RETRIEVE(alpha = 1/2, theta = phi = 1)
+=================================================================
+
+  SELF-CHECK, replica vs keyed::willard at theta = 1
+      keyed::willard    26.6409 probes/query   max 32
+      replica           26.6409 probes/query
+      per-query disagreements: 0 of 50000   -> PASS, the replica IS the port
+
+  WHERE THE PROBES GO at theta = 1 (1332045 iterations total)
+      rule I   (C^INT + Delta, clamped to R-1):  34.55% of probes,  46.31% of them CLAMPED
+      rule II  (C^- clamped to L+1):             33.43% of probes,  48.82% of them CLAMPED
+      rule III (unconditional bisection):        32.02% of probes
+      Delta_i >= N_i (the relaxation term is at least the whole live interval):  13.67% of iterations
+
+      mean interval left after the probe, as a fraction of the interval before it:
+          rule I  0.6787      rule II 0.6571      rule III 0.4837   (0.5 = a bisection)
+
+  IS IT THE PREDICTOR OR THE RELAXATION TERM?   (rule I iterations, error as a fraction of the live interval)
+      |C^INT - answer| / N_i    0.01848   <- the interpolation estimate itself
+      |cut    - answer| / N_i    0.23506   <- where Delta_i actually sends the probe
+      VERDICT: THE RELAXATION TERM. The estimate is good and Delta_i throws the probe away from it.
+
+  THETA SWEEP. phi = 1 and alpha = 1/2 throughout; only the
+  first term of (2.8) is scaled. theta = 1 is HIS instantiation
+  and the only row the paper may quote as Willard 1985.
+      theta           probes     reads    max  clamp I  clamp II      D>=N    wrong
+      ----------------------------------------------------------------------------------
+      1e+00          26.6409     31.64     32    46.3%     48.8%     13.7%        0   <-- SIMPLE.RETRIEVE, the published row
+      5e-01          21.6285     26.63     27    41.4%     32.6%      2.9%        0
+      1e-01          16.1494     21.15     21    33.9%     30.8%      3.7%        0
+      1e-02          13.6015     18.60     18    32.2%     26.8%      4.5%        0
+      1e-03          12.3363     17.34     17    25.2%     23.8%      5.5%        0
+      1e-04          11.8302     16.83     16    23.9%     22.3%      5.5%        0
+      1e-05          11.6622     16.66     16    24.1%     23.0%      5.6%        0
+      1e-06          11.4586     16.46     16    22.5%     21.1%      5.8%        0
+      0 (phi only)   11.4318     16.43     16    22.1%     20.6%      5.8%        0
+
+      best swept theta 0 at 11.4318 probes/query, against 26.6409 at theta = 1 -- a 2.33x reduction
+      Every row answers all 50000 queries correctly, so the rules are intact at every theta.
+
+=================================================================
+ WILLARD 1985 PORT FIDELITY -- books
+ n = 200000000   log2n = 27.58   lg lg n = 4.79   50000 queries   seed 20261105
+ SIMPLE.RETRIEVE = RETRIEVE(alpha = 1/2, theta = phi = 1)
+=================================================================
+
+  SELF-CHECK, replica vs keyed::willard at theta = 1
+      keyed::willard    23.6562 probes/query   max 39
+      replica           23.6562 probes/query
+      per-query disagreements: 0 of 50000   -> PASS, the replica IS the port
+
+  WHERE THE PROBES GO at theta = 1 (1182809 iterations total)
+      rule I   (C^INT + Delta, clamped to R-1):  34.68% of probes,  32.18% of them CLAMPED
+      rule II  (C^- clamped to L+1):             33.53% of probes,  45.39% of them CLAMPED
+      rule III (unconditional bisection):        31.79% of probes
+      Delta_i >= N_i (the relaxation term is at least the whole live interval):   6.95% of iterations
+
+      mean interval left after the probe, as a fraction of the interval before it:
+          rule I  0.5885      rule II 0.6146      rule III 0.4834   (0.5 = a bisection)
+
+  IS IT THE PREDICTOR OR THE RELAXATION TERM?   (rule I iterations, error as a fraction of the live interval)
+      |C^INT - answer| / N_i    0.12335   <- the interpolation estimate itself
+      |cut    - answer| / N_i    0.19116   <- where Delta_i actually sends the probe
+      VERDICT: THE PREDICTOR. C^INT is not close either, so no offset rule could save it.
+
+  THETA SWEEP. phi = 1 and alpha = 1/2 throughout; only the
+  first term of (2.8) is scaled. theta = 1 is HIS instantiation
+  and the only row the paper may quote as Willard 1985.
+      theta           probes     reads    max  clamp I  clamp II      D>=N    wrong
+      ----------------------------------------------------------------------------------
+      1e+00          23.6562     28.66     39    32.2%     45.4%      6.9%        0   <-- SIMPLE.RETRIEVE, the published row
+      5e-01          19.5870     24.59     34    16.9%     40.2%      3.3%        0
+      1e-01          20.1587     25.16     50    15.5%     52.7%      3.2%        0
+      1e-02          21.7997     26.80     51    13.8%     62.5%      2.9%        0
+      1e-03          22.2543     27.25     53    13.8%     66.3%      2.8%        0
+      1e-04          22.2996     27.30     52    13.6%     66.8%      2.8%        0
+      1e-05          22.2771     27.28     53    13.4%     66.9%      2.8%        0
+      1e-06          22.2743     27.27     53    13.4%     66.9%      2.8%        0
+      0 (phi only)   22.2674     27.27     53    13.4%     66.9%      2.8%        0
+
+      best swept theta 0.5 at 19.5870 probes/query, against 23.6562 at theta = 1 -- a 1.21x reduction
+      Every row answers all 50000 queries correctly, so the rules are intact at every theta.
+
+=================================================================
+ WILLARD 1985 PORT FIDELITY -- wiki_ts
+ n = 200000000   log2n = 27.58   lg lg n = 4.79   50000 queries   seed 20261105
+ SIMPLE.RETRIEVE = RETRIEVE(alpha = 1/2, theta = phi = 1)
+=================================================================
+
+  SELF-CHECK, replica vs keyed::willard at theta = 1
+      keyed::willard    25.7623 probes/query   max 54
+      replica           25.7623 probes/query
+      per-query disagreements: 0 of 50000   -> PASS, the replica IS the port
+
+  WHERE THE PROBES GO at theta = 1 (1288117 iterations total)
+      rule I   (C^INT + Delta, clamped to R-1):  34.42% of probes,  40.43% of them CLAMPED
+      rule II  (C^- clamped to L+1):             33.26% of probes,  37.11% of them CLAMPED
+      rule III (unconditional bisection):        32.32% of probes
+      Delta_i >= N_i (the relaxation term is at least the whole live interval):  12.20% of iterations
+
+      mean interval left after the probe, as a fraction of the interval before it:
+          rule I  0.7093      rule II 0.6301      rule III 0.4922   (0.5 = a bisection)
+
+  IS IT THE PREDICTOR OR THE RELAXATION TERM?   (rule I iterations, error as a fraction of the live interval)
+      |C^INT - answer| / N_i    0.09818   <- the interpolation estimate itself
+      |cut    - answer| / N_i    0.22131   <- where Delta_i actually sends the probe
+      VERDICT: THE PREDICTOR. C^INT is not close either, so no offset rule could save it.
+
+  THETA SWEEP. phi = 1 and alpha = 1/2 throughout; only the
+  first term of (2.8) is scaled. theta = 1 is HIS instantiation
+  and the only row the paper may quote as Willard 1985.
+      theta           probes     reads    max  clamp I  clamp II      D>=N    wrong
+      ----------------------------------------------------------------------------------
+      1e+00          25.7623     32.73     54    40.4%     37.1%     12.2%        0   <-- SIMPLE.RETRIEVE, the published row
+      5e-01          21.0536     28.03     38    28.2%     20.5%      0.7%        0
+      1e-01          20.1642     27.13     40    18.7%     18.3%      0.7%        0
+      1e-02          21.4458     28.42     50    11.4%     21.9%      0.6%        0
+      1e-03          21.6833     28.67     46    10.8%     22.6%      0.6%        0
+      1e-04          22.0374     29.04     48    10.6%     23.4%      0.6%        0
+      1e-05          22.0837     29.09     46    10.5%     23.5%      0.6%        0
+      1e-06          22.0761     29.08     46    10.4%     23.5%      0.6%        0
+      0 (phi only)   22.0627     29.06     48    10.4%     23.4%      0.6%        0
+
+      best swept theta 0.1 at 20.1642 probes/query, against 25.7623 at theta = 1 -- a 1.28x reduction
+      Every row answers all 50000 queries correctly, so the rules are intact at every theta.
+=================================================================
+ WHY DOES THE WILLARD 1985 PORT BISECT? Revision item X17.
+ Section 5.4 reports SIMPLE.RETRIEVE at 26.64 probes on uniform
+ keys against binary search's 26.65, where his analysis for this
+ instantiation claims log log N, and discloses that the cause was
+ not isolated. This harness isolates it.
+ The loop is REPLICATED from keyed::willard with theta exposed,
+ and must reproduce it query for query at theta = 1 before any
+ other number here counts. Probes are deterministic: one run is
+ the measurement. No wall clock is printed.
+=================================================================
+
+=================================================================
+ WILLARD 1985 PORT FIDELITY -- fb
+ n = 199999991   log2n = 27.58   lg lg n = 4.79   50000 queries   seed 20261105
+ SIMPLE.RETRIEVE = RETRIEVE(alpha = 1/2, theta = phi = 1)
+=================================================================
+
+  SELF-CHECK, replica vs keyed::willard at theta = 1
+      keyed::willard    23.9620 probes/query   max 53
+      replica           23.9620 probes/query
+      per-query disagreements: 0 of 50000   -> PASS, the replica IS the port
+
+  WHERE THE PROBES GO at theta = 1 (1198101 iterations total)
+      rule I   (C^INT + Delta, clamped to R-1):  34.72% of probes,  29.62% of them CLAMPED
+      rule II  (C^- clamped to L+1):             33.46% of probes,  50.90% of them CLAMPED
+      rule III (unconditional bisection):        31.82% of probes
+      Delta_i >= N_i (the relaxation term is at least the whole live interval):   6.81% of iterations
+
+      mean interval left after the probe, as a fraction of the interval before it:
+          rule I  0.6838      rule II 0.6997      rule III 0.4831   (0.5 = a bisection)
+
+  IS IT THE PREDICTOR OR THE RELAXATION TERM?   (rule I iterations, error as a fraction of the live interval)
+      |C^INT - answer| / N_i    0.15881   <- the interpolation estimate itself
+      |cut    - answer| / N_i    0.17183   <- where Delta_i actually sends the probe
+      VERDICT: THE PREDICTOR. C^INT is not close either, so no offset rule could save it.
+
+  THETA SWEEP. phi = 1 and alpha = 1/2 throughout; only the
+  first term of (2.8) is scaled. theta = 1 is HIS instantiation
+  and the only row the paper may quote as Willard 1985.
+      theta           probes     reads    max  clamp I  clamp II      D>=N    wrong
+      ----------------------------------------------------------------------------------
+      1e+00          23.9620     28.96     53    29.6%     50.9%      6.8%        0   <-- SIMPLE.RETRIEVE, the published row
+      5e-01          23.2161     28.22     51    17.5%     52.8%      2.7%        0
+      1e-01          24.5637     29.56     64    16.7%     54.4%      2.6%        0
+      1e-02          24.8258     29.83     64    16.4%     56.9%      2.5%        0
+      1e-03          25.0648     30.06     67    16.2%     56.8%      2.6%        0
+      1e-04          24.9926     29.99     65    16.2%     56.9%      2.6%        0
+      1e-05          24.9438     29.94     67    16.2%     57.0%      2.6%        0
+      1e-06          24.9430     29.94     66    16.1%     57.1%      2.6%        0
+      0 (phi only)   24.9671     29.97     66    16.2%     57.1%      2.6%        0
+
+      best swept theta 0.5 at 23.2161 probes/query, against 23.9620 at theta = 1 -- a 1.03x reduction
+      Every row answers all 50000 queries correctly, so the rules are intact at every theta.

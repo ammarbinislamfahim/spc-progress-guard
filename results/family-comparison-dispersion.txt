@@ -1,0 +1,156 @@
+HOST STATE AT THE END OF THE SWEEP
+printf '  no_turbo      %s (want 1)\n'  "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo n/a)"
+printf '  min_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null || echo n/a)"
+printf '  max_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null || echo n/a)"
+printf '  governors     %s (want performance)\n' "$(cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | tr '\n' ' ')"
+printf '  cpu0 MHz      %s (want ~1300, sampled under load)\n' "$(taskset -c 0 sh -c 'while :; do :; done' >/dev/null 2>&1 & P=$!; sleep 1; awk '/MHz/{print $4; exit}' /proc/cpuinfo; kill $P >/dev/null 2>&1)"
+printf '  taskset       %s\n' "taskset -c 0"
+printf '  huge pages    %s (want ~100%%, 1.6 GB probe; <95%% means REBOOT before quoting ns)\n' \
+  "$(python3 -c "import re;f=lambda:int(re.search(r'AnonHugePages: *([0-9]+)',open('/proc/meminfo').read()).group(1));b=f();x=bytearray(1600*1024*1024);[x.__setitem__(i,1) for i in range(0,len(x),4096)];print('%.0f%%'%(100*((f()-b)/1024)/1600))" 2>/dev/null || echo n/a)"
+
+MEDIAN AND IQR OF 10 PINNED RUNS -- ns/query
+harness: family
+sources: results/family-comparison-x5-run1.txt, results/family-comparison-x5-run2.txt, results/family-comparison-x5-run3.txt, results/family-comparison-x5-run4.txt, results/family-comparison-x5-run5.txt, results/family-comparison-x5-run6.txt, results/family-comparison-x5-run7.txt, results/family-comparison-x5-run8.txt, results/family-comparison-x5-run9.txt, results/family-comparison-x5-run10.txt
+quartiles: statistics.quantiles(method='inclusive') = Hyndman-Fan type 7 = numpy.percentile default
+
+algorithm                            min      q1  median      q3     max     IQR   IQR%  range%  /base
+------------------------------------------------------------------------------------------------------
+
+[books]   base = binary, branchless at 564 ns
+Adaptive Search 2015                2184  2193.0    2197  2200.8    2247     7.8   0.4%    2.9%   3.90
+IBS 2021 (Mohammed)                 1702  1705.8    1712  1723.5    1902    17.8   1.0%   11.7%   3.03  <-- unstable range
+IOBS 2024 (Lin)                     2051  2056.2    2058  2061.8    2095     5.5   0.3%    2.1%   3.65
+ITP 2026                            3347  3356.0    3368  3378.0    3431    22.0   0.7%    2.5%   5.97
+Interpolation-Sequential            1049  1051.2    1052  1058.2    1080     7.0   0.7%    2.9%   1.87
+SIP 2019 (guard=128)               10612 10645.0   10668 10682.5   11133    37.5   0.4%    4.9%  18.91
+SIP 2019 (guard=16)                11187 11205.8   11222 11236.8   11780    31.0   0.3%    5.3%  19.90  <-- unstable range
+SIP 2019 (guard=32)                11051 11077.5   11096 11197.0   11422   119.5   1.1%    3.3%  19.67
+SIP 2019 (guard=4)                 11274 11310.5   11318 11331.8   11842    21.2   0.2%    5.0%  20.07  <-- unstable range
+SIP 2019 (guard=64)                10836 10879.8   10886 10919.2   11456    39.5   0.4%    5.7%  19.30  <-- unstable range
+SIP 2019 (guard=8)                 11228 11250.0   11258 11350.8   11855   100.8   0.9%    5.6%  19.96  <-- unstable range
+SPC hybrid (k=10 C=2)               1257  1260.0    1262  1265.8    1291     5.8   0.5%    2.7%   2.24
+SPC hybrid (k=10 C=3)               1058  1060.2    1062  1064.8    1076     4.5   0.4%    1.7%   1.88
+SPC hybrid (k=12 C=2)               1226  1230.0    1230  1233.0    1240     3.0   0.2%    1.1%   2.18
+SPC hybrid (k=12 C=3)               1044  1045.8    1049  1051.8    1054     6.0   0.6%    1.0%   1.86
+SPC hybrid (k=14 C=2)               1232  1234.8    1238  1238.8    1270     4.0   0.3%    3.1%   2.19
+SPC hybrid (k=14 C=3)               1077  1081.0    1082  1085.5    1097     4.5   0.4%    1.8%   1.92
+SPC hybrid (k=15 C=2)               1239  1240.2    1243  1245.8    1254     5.5   0.4%    1.2%   2.20
+SPC hybrid (k=15 C=3)               1092  1105.5    1110  1112.0    1113     6.5   0.6%    1.9%   1.97
+SPC hybrid (k=16 C=2)               1240  1242.0    1246  1254.8    1289    12.8   1.0%    3.9%   2.21
+SPC hybrid (k=16 C=3)               1118  1127.0    1136  1141.2    1156    14.2   1.3%    3.3%   2.01
+SPC hybrid (k=18 C=2)               1280  1284.0    1289  1296.8    1335    12.8   1.0%    4.3%   2.29
+SPC hybrid (k=18 C=3)               1178  1190.0    1191  1195.8    1203     5.8   0.5%    2.1%   2.11
+SPC hybrid (k=20 C=2)               1324  1335.2    1338  1347.8    1388    12.5   0.9%    4.8%   2.37
+SPC hybrid (k=20 C=3)               1259  1267.2    1272  1287.2    1306    20.0   1.6%    3.7%   2.26
+SPC hybrid (k=22 C=2)               1378  1386.8    1399  1413.0    1450    26.2   1.9%    5.1%   2.48  <-- unstable range
+SPC hybrid (k=22 C=3)               1362  1369.2    1380  1388.0    1413    18.8   1.4%    3.7%   2.45
+SPC pure (C=2)  <-- headline        1831  1833.2    1834  1840.5    1902     7.2   0.4%    3.9%   3.25
+SPC pure (C=3)                      2245  2247.2    2249  2253.2    2290     6.0   0.3%    2.0%   3.99
+Santoro & Sidney 1985               1580  1580.5    1586  1603.2    1646    22.8   1.4%    4.2%   2.81
+TIP 2019 (guard=128)                1184  1191.2    1193  1195.5    1220     4.2   0.4%    3.0%   2.12
+TIP 2019 (guard=16)                 1239  1245.2    1250  1254.5    1266     9.2   0.7%    2.2%   2.22
+TIP 2019 (guard=32)                 1223  1226.5    1228  1234.8    1252     8.2   0.7%    2.4%   2.18
+TIP 2019 (guard=4)                  1289  1290.0    1291  1299.0    1318     9.0   0.7%    2.2%   2.29
+TIP 2019 (guard=64)                 1204  1208.0    1211  1212.8    1235     4.8   0.4%    2.6%   2.15
+TIP 2019 (guard=8)                  1262  1267.8    1273  1277.2    1310     9.5   0.7%    3.8%   2.26
+Willard 1985 (SIMPLE.RETR)          1783  1786.2    1788  1792.0    1828     5.8   0.3%    2.5%   3.17
+binary search                       1200  1207.0    1208  1210.0    1222     3.0   0.2%    1.8%   2.14
+binary, branchless                   556   558.8     564   566.0     620     7.2   1.3%   11.3%   1.00  <-- unstable range
+interpolation (unguarded)          31395 31495.2   31550 31630.0   32618   134.8   0.4%    3.9%  55.94
+
+[wiki_ts]   base = binary, branchless at 563 ns
+Adaptive Search 2015                1775  1789.2    1798  1817.8    1856    28.5   1.6%    4.5%   3.19
+IBS 2021 (Mohammed)                 1828  1832.5    1841  1848.0    1900    15.5   0.8%    3.9%   3.27
+IOBS 2024 (Lin)                     2024  2025.2    2028  2031.0    2042     5.8   0.3%    0.9%   3.60
+ITP 2026                            3525  3558.2    3579  3602.5    3638    44.2   1.2%    3.2%   6.36
+Interpolation-Sequential            1284  1286.2    1289  1292.5    1298     6.2   0.5%    1.1%   2.29
+SIP 2019 (guard=128)                4234  4236.8    4253  4269.0    4343    32.2   0.8%    2.6%   7.55
+SIP 2019 (guard=16)                 4221  4238.0    4242  4250.0    4363    12.0   0.3%    3.3%   7.53
+SIP 2019 (guard=32)                 4235  4246.5    4252  4262.5    4401    16.0   0.4%    3.9%   7.55
+SIP 2019 (guard=4)                  4257  4258.0    4270  4301.5    4384    43.5   1.0%    3.0%   7.58
+SIP 2019 (guard=64)                 4210  4215.2    4229  4237.0    4319    21.8   0.5%    2.6%   7.51
+SIP 2019 (guard=8)                  4241  4245.0    4258  4268.8    4357    23.8   0.6%    2.7%   7.56
+SPC hybrid (k=10 C=2)               1524  1526.2    1529  1530.8    1548     4.5   0.3%    1.6%   2.72
+SPC hybrid (k=10 C=3)               1250  1251.2    1254  1256.0    1285     4.8   0.4%    2.8%   2.23
+SPC hybrid (k=12 C=2)               1313  1315.0    1317  1320.8    1348     5.8   0.4%    2.7%   2.34
+SPC hybrid (k=12 C=3)               1101  1103.5    1105  1107.0    1124     3.5   0.3%    2.1%   1.96
+SPC hybrid (k=14 C=2)               1124  1125.2    1128  1129.0    1131     3.8   0.3%    0.6%   2.00
+SPC hybrid (k=14 C=3)                961   969.2     974   981.2     990    12.0   1.2%    3.0%   1.73
+SPC hybrid (k=15 C=2)               1065  1073.2    1076  1080.0    1091     6.8   0.6%    2.4%   1.91
+SPC hybrid (k=15 C=3)                947   954.2     956   960.2     982     6.0   0.6%    3.7%   1.70
+SPC hybrid (k=16 C=2)               1028  1038.0    1040  1043.8    1050     5.8   0.6%    2.1%   1.85
+SPC hybrid (k=16 C=3)                939   946.2     952   957.5    1000    11.2   1.2%    6.4%   1.69  <-- unstable range
+SPC hybrid (k=18 C=2)               1028  1031.5    1038  1040.0    1049     8.5   0.8%    2.0%   1.84
+SPC hybrid (k=18 C=3)                985   992.5     996  1002.0    1010     9.5   1.0%    2.5%   1.77
+SPC hybrid (k=20 C=2)               1101  1103.2    1106  1115.2    1137    12.0   1.1%    3.3%   1.97
+SPC hybrid (k=20 C=3)               1082  1089.5    1092  1097.8    1107     8.2   0.8%    2.3%   1.94
+SPC hybrid (k=22 C=2)               1219  1223.0    1229  1238.5    1279    15.5   1.3%    4.9%   2.18
+SPC hybrid (k=22 C=3)               1212  1217.5    1230  1232.0    1243    14.5   1.2%    2.5%   2.18
+SPC pure (C=2)  <-- headline        2159  2162.0    2163  2169.0    2198     7.0   0.3%    1.8%   3.84
+SPC pure (C=3)                      2754  2759.5    2764  2768.2    2827     8.8   0.3%    2.6%   4.91
+Santoro & Sidney 1985               1857  1861.8    1866  1869.8    1891     8.0   0.4%    1.8%   3.31
+TIP 2019 (guard=128)                1271  1296.5    1313  1325.8    1334    29.2   2.2%    4.8%   2.33  <-- unstable IQR
+TIP 2019 (guard=16)                 1309  1310.0    1314  1324.8    1346    14.8   1.1%    2.8%   2.33
+TIP 2019 (guard=32)                 1263  1269.2    1274  1288.2    1304    19.0   1.5%    3.2%   2.26
+TIP 2019 (guard=4)                  1397  1401.2    1404  1406.5    1427     5.2   0.4%    2.1%   2.49
+TIP 2019 (guard=64)                 1243  1256.5    1266  1277.0    1289    20.5   1.6%    3.6%   2.25
+TIP 2019 (guard=8)                  1345  1348.2    1351  1367.8    1381    19.5   1.4%    2.7%   2.40
+Willard 1985 (SIMPLE.RETR)          2061  2064.2    2070  2073.0    2101     8.8   0.4%    1.9%   3.68
+binary search                       1197  1199.2    1207  1212.8    1219    13.5   1.1%    1.8%   2.14
+binary, branchless                   556   558.0     563   568.0     575    10.0   1.8%    3.4%   1.00
+interpolation (unguarded)          10162 10172.2   10176 10207.0   10416    34.8   0.3%    2.5%  18.07
+
+[fb]   base = binary, branchless at 564 ns
+Adaptive Search 2015                2448  2453.5    2455  2482.2    2532    28.8   1.2%    3.4%   4.35
+IBS 2021 (Mohammed)                 2408  2414.2    2420  2420.0    2436     5.8   0.2%    1.2%   4.29
+IOBS 2024 (Lin)                     1580  1584.0    1588  1595.5    1621    11.5   0.7%    2.6%   2.82
+ITP 2026                            3738  3745.5    3752  3774.0    3801    28.5   0.8%    1.7%   6.65
+Interpolation-Sequential             690   692.0     692   692.8     693     0.8   0.1%    0.4%   1.23
+SIP 2019 (guard=128)              126694126915.5  127080127131.8  132044   216.2   0.2%    4.2% 225.32
+SIP 2019 (guard=16)               126640126908.0  127086127405.8  131658   497.8   0.4%    3.9% 225.33
+SIP 2019 (guard=32)               126559126841.2  127072127304.2  131937   463.0   0.4%    4.2% 225.31
+SIP 2019 (guard=4)                126592126920.5  127194127349.2  131887   428.8   0.3%    4.2% 225.52
+SIP 2019 (guard=64)               126369126834.8  126993127103.2  131473   268.5   0.2%    4.0% 225.16
+SIP 2019 (guard=8)                126382126798.0  126968127071.2  131766   273.2   0.2%    4.2% 225.12
+SPC hybrid (k=10 C=2)               2368  2370.0    2372  2376.8    2393     6.8   0.3%    1.1%   4.20
+SPC hybrid (k=10 C=3)               2356  2357.0    2362  2367.2    2383    10.2   0.4%    1.1%   4.19
+SPC hybrid (k=12 C=2)               2254  2259.5    2262  2264.0    2289     4.5   0.2%    1.5%   4.01
+SPC hybrid (k=12 C=3)               2272  2279.0    2282  2287.0    2303     8.0   0.4%    1.4%   4.05
+SPC hybrid (k=14 C=2)               2114  2115.5    2118  2123.8    2140     8.2   0.4%    1.2%   3.76
+SPC hybrid (k=14 C=3)               2186  2186.5    2188  2199.0    2217    12.5   0.6%    1.4%   3.88
+SPC hybrid (k=15 C=2)               2016  2022.0    2024  2026.5    2050     4.5   0.2%    1.7%   3.59
+SPC hybrid (k=15 C=3)               2124  2127.2    2134  2139.5    2176    12.2   0.6%    2.4%   3.78
+SPC hybrid (k=16 C=2)               1902  1916.8    1922  1934.5    1941    17.8   0.9%    2.0%   3.41
+SPC hybrid (k=16 C=3)               2032  2036.5    2038  2043.0    2057     6.5   0.3%    1.2%   3.61
+SPC hybrid (k=18 C=2)               1708  1718.0    1725  1735.0    1746    17.0   1.0%    2.2%   3.06
+SPC hybrid (k=18 C=3)               1815  1816.5    1824  1833.0    1840    16.5   0.9%    1.4%   3.23
+SPC hybrid (k=20 C=2)               1537  1545.2    1551  1557.8    1744    12.5   0.8%   13.3%   2.75  <-- unstable range
+SPC hybrid (k=20 C=3)               1587  1595.0    1606  1629.2    1663    34.2   2.1%    4.7%   2.85  <-- unstable IQR
+SPC hybrid (k=22 C=2)               1486  1492.2    1504  1509.5    1554    17.2   1.1%    4.5%   2.67
+SPC hybrid (k=22 C=3)               1520  1523.0    1531  1539.2    1554    16.2   1.1%    2.2%   2.71
+SPC pure (C=2)  <-- headline        2824  2836.5    2840  2858.2    2955    21.8   0.8%    4.6%   5.03
+SPC pure (C=3)                      4207  4213.5    4216  4216.0    4255     2.5   0.1%    1.1%   7.48
+Santoro & Sidney 1985               2384  2389.0    2397  2423.8    2484    34.8   1.4%    4.2%   4.25
+TIP 2019 (guard=128)                1822  1829.8    1832  1833.8    1855     4.0   0.2%    1.8%   3.25
+TIP 2019 (guard=16)                 1996  1998.0    2002  2011.8    2052    13.8   0.7%    2.8%   3.55
+TIP 2019 (guard=32)                 1941  1946.2    1948  1954.8    1969     8.5   0.4%    1.4%   3.45
+TIP 2019 (guard=4)                  2080  2082.0    2084  2087.0    2121     5.0   0.2%    2.0%   3.70
+TIP 2019 (guard=64)                 1880  1881.5    1888  1897.2    1911    15.8   0.8%    1.6%   3.35
+TIP 2019 (guard=8)                  2035  2038.2    2042  2047.0    2087     8.8   0.4%    2.5%   3.62
+Willard 1985 (SIMPLE.RETR)          2162  2170.5    2173  2176.0    2220     5.5   0.3%    2.7%   3.85
+binary search                       1201  1206.5    1210  1216.5    1224    10.0   0.8%    1.9%   2.15
+binary, branchless                   561   563.2     564   569.8     576     6.5   1.2%    2.7%   1.00
+interpolation (unguarded)         162941163188.8  163380163627.5  167967   438.8   0.3%    3.1% 289.68
+
+READING THIS TABLE
+  median  the figure to quote. Replaces the median of three.
+  IQR     q3 - q1 in ns. The dispersion to quote beside it.
+  range%  (max-min)/median, the statistic family-median.py printed,
+          kept so the 3-run instability flags can be checked against
+          ten runs. A range that shrinks under more runs was one run.
+  IQR%    IQR/median. >2% marks a timing a single run cannot pin down.
+
+Every row is the MINIMUM of the harness's internal reps, so this
+dispersion is BETWEEN-RUN only: it measures host state drift and page
+cache placement, not per-query variance. Query-level percentiles are
+revision item X6 and are not this file.

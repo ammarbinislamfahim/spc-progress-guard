@@ -1,0 +1,58 @@
+==========================================================================
+ ACROSS-SEED CI ON THE MATCHED-BOUND PROBE HEADLINE -- item X6
+ source: results/family-comparison-seeds.txt
+ seeds:  20261105, 20261106, 20261107, 20261108, 20261109  (n = 5)
+ ratio:  min(Adaptive Search, IBS) probes / SPC pure (C=2) probes
+ 95% CI: mean +/- t(4,0.975)=2.776 * s/sqrt(n), Student-t
+ NOT A TIMING. The seeds run is unpinned; no ns from it is quotable.
+==========================================================================
+
+ books
+   seed        SPC   rival  ratio   comparator
+   20261105    11.59   17.58  1.517x  IBS 2021 (Mohammed)
+   20261106    11.64   17.62  1.514x  IBS 2021 (Mohammed)
+   20261107    11.60   17.57  1.515x  IBS 2021 (Mohammed)
+   20261108    11.61   17.62  1.518x  IBS 2021 (Mohammed)
+   20261109    11.65   17.59  1.510x  IBS 2021 (Mohammed)
+   ---
+   mean 1.515x   95% CI [1.511x, 1.518x]   observed [1.510x, 1.518x]
+   spread 0.008x (0.51% of the mean)
+   SPC pure (C=2) tail across seeds (from the distribution table):
+     mean min 11.59  max 11.65  spread 0.06
+     p50  min 10.00  max 11.00  spread 1.00
+     p99  min 30.00  max 31.00  spread 1.00
+     max  min 43.00  max 45.00  spread 2.00
+
+ wiki_ts
+   seed        SPC   rival  ratio   comparator
+   20261105    12.66   16.68  1.318x  Adaptive Search 2015
+   20261106    12.66   16.68  1.318x  Adaptive Search 2015
+   20261107    12.67   16.66  1.315x  Adaptive Search 2015
+   20261108    12.65   16.66  1.317x  Adaptive Search 2015
+   20261109    12.63   16.62  1.316x  Adaptive Search 2015
+   ---
+   mean 1.317x   95% CI [1.315x, 1.318x]   observed [1.315x, 1.318x]
+   spread 0.003x (0.20% of the mean)
+   SPC pure (C=2) tail across seeds (from the distribution table):
+     mean min 12.63  max 12.67  spread 0.04
+     p50  min 12.00  max 12.00  spread 0.00
+     p99  min 27.00  max 27.00  spread 0.00
+     max  min 40.00  max 43.00  spread 3.00
+
+ fb
+   seed        SPC   rival  ratio   comparator
+   20261105    20.86   26.88  1.289x  IBS 2021 (Mohammed)
+   20261106    20.87   26.96  1.292x  IBS 2021 (Mohammed)
+   20261107    20.84   26.93  1.292x  IBS 2021 (Mohammed)
+   20261108    20.83   26.82  1.288x  IBS 2021 (Mohammed)
+   20261109    20.84   26.85  1.288x  IBS 2021 (Mohammed)
+   ---
+   mean 1.290x   95% CI [1.287x, 1.292x]   observed [1.288x, 1.292x]
+   spread 0.005x (0.36% of the mean)
+   SPC pure (C=2) tail across seeds (from the distribution table):
+     mean min 20.83  max 20.87  spread 0.04
+     p50  min 20.00  max 20.00  spread 0.00
+     p99  min 37.00  max 38.00  spread 1.00
+     max  min 49.00  max 53.00  spread 4.00
+
+ parse clean: every seed x dataset yielded a headline row and a matched-bound rival.

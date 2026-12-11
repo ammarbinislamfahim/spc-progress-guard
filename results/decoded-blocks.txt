@@ -1,0 +1,18 @@
+printf '  no_turbo      %s (want 1)\n'  "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo n/a)"
+printf '  min_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null || echo n/a)"
+printf '  max_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null || echo n/a)"
+printf '  governors     %s (want performance)\n' "$(cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | tr '\n' ' ')"
+printf '  cpu0 MHz      %s (want ~1300, sampled under load)\n' "$(taskset -c 0 sh -c 'while :; do :; done' >/dev/null 2>&1 & P=$!; sleep 1; awk '/MHz/{print $4; exit}' /proc/cpuinfo; kill $P >/dev/null 2>&1)"
+printf '  taskset       %s\n' "taskset -c 0"
+printf '  huge pages    %s (want ~100%%, 1.6 GB probe; <95%% means REBOOT before quoting ns)\n' \
+  "$(python3 -c "import re;f=lambda:int(re.search(r'AnonHugePages: *([0-9]+)',open('/proc/meminfo').read()).group(1));b=f();x=bytearray(1600*1024*1024);[x.__setitem__(i,1) for i in range(0,len(x),4096)];print('%.0f%%'%(100*((f()-b)/1024)/1600))" 2>/dev/null || echo n/a)"
+
+---- pin-check, AFTER the sweep (X20 requires head AND tail) ----
+printf '  no_turbo      %s (want 1)\n'  "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo n/a)"
+printf '  min_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null || echo n/a)"
+printf '  max_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null || echo n/a)"
+printf '  governors     %s (want performance)\n' "$(cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | tr '\n' ' ')"
+printf '  cpu0 MHz      %s (want ~1300, sampled under load)\n' "$(taskset -c 0 sh -c 'while :; do :; done' >/dev/null 2>&1 & P=$!; sleep 1; awk '/MHz/{print $4; exit}' /proc/cpuinfo; kill $P >/dev/null 2>&1)"
+printf '  taskset       %s\n' "taskset -c 0"
+printf '  huge pages    %s (want ~100%%, 1.6 GB probe; <95%% means REBOOT before quoting ns)\n' \
+  "$(python3 -c "import re;f=lambda:int(re.search(r'AnonHugePages: *([0-9]+)',open('/proc/meminfo').read()).group(1));b=f();x=bytearray(1600*1024*1024);[x.__setitem__(i,1) for i in range(0,len(x),4096)];print('%.0f%%'%(100*((f()-b)/1024)/1600))" 2>/dev/null || echo n/a)"

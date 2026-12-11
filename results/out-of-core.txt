@@ -1,0 +1,84 @@
+
+=========================================================
+ OUT OF CORE -- books   n = 200000000   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: DISABLED (MADV_RANDOM) -- random-access storage model
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             561829       7.64       0.00     26.66    1.00x      0
+  Santoro-Sidney 1985             1078892      13.96       0.00     20.89    0.52x      0
+  Adaptive Search 2015            1026656      13.22       0.00     23.60    0.55x      0
+  SPC (C=2)                        517548       6.38       0.00     11.39    1.09x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC WINS by 1.09x  (major faults 6.38 vs 7.64, 1.20x fewer)
+
+=========================================================
+ OUT OF CORE -- books   n = 200000000   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: kernel default (MADV_NORMAL)
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             917575       3.27       0.51     26.66    1.00x      0
+  Santoro-Sidney 1985             1540778       5.29       2.63     20.89    0.60x      0
+  Adaptive Search 2015            1536259       5.46       2.36     23.60    0.60x      0
+  SPC (C=2)                       1064387       3.50       0.94     11.39    0.86x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC LOSES, binary faster by 1.16x  (major faults 3.50 vs 3.27, 0.93x fewer)
+
+=========================================================
+ OUT OF CORE -- wiki_ts   n = 200000000   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: DISABLED (MADV_RANDOM) -- random-access storage model
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             565260       7.64       0.00     25.28    1.00x      0
+  Santoro-Sidney 1985             1014185      13.13       0.00     18.64    0.56x      0
+  Adaptive Search 2015            1014411      12.84       0.00     16.90    0.56x      0
+  SPC (C=2)                        676468       8.82       0.00     12.79    0.84x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC LOSES, binary faster by 1.20x  (major faults 8.82 vs 7.64, 0.87x fewer)
+
+=========================================================
+ OUT OF CORE -- wiki_ts   n = 200000000   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: kernel default (MADV_NORMAL)
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             871223       3.27       0.51     25.28    1.00x      0
+  Santoro-Sidney 1985             1483417       5.33       2.37     18.64    0.59x      0
+  Adaptive Search 2015            1470595       5.38       2.30     16.90    0.59x      0
+  SPC (C=2)                       1194401       4.26       1.46     12.79    0.73x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC LOSES, binary faster by 1.37x  (major faults 4.26 vs 3.27, 0.77x fewer)
+
+=========================================================
+ OUT OF CORE -- fb   n = 199999995   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: DISABLED (MADV_RANDOM) -- random-access storage model
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             463342       7.64       0.00     26.73    1.00x      0
+  Santoro-Sidney 1985              657194      10.50       0.00     28.07    0.71x      0
+  Adaptive Search 2015             642268      10.66       0.00     27.75    0.72x      0
+  SPC (C=2)                        522637       8.42       0.00     20.91    0.89x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC LOSES, binary faster by 1.13x  (major faults 8.42 vs 7.64, 0.91x fewer)
+
+=========================================================
+ OUT OF CORE -- fb   n = 199999995   2000 queries
+ mmap'd from disk, page cache evicted before EACH row
+ readahead: kernel default (MADV_NORMAL)
+=========================================================
+  algorithm                      ns/query   majflt/q   minflt/q    probes  speedup  wrong
+  ----------------------------------------------------------------------------------------
+  Binary (lower_bound)             699730       3.27       0.51     26.73    1.00x      0
+  Santoro-Sidney 1985              867619       4.05       1.50     28.07    0.81x      0
+  Adaptive Search 2015             771659       4.10       1.52     27.75    0.91x      0
+  SPC (C=2)                        750672       3.42       1.17     20.91    0.93x      0
+
+  VERDICT  SPC vs binary off-DRAM: SPC LOSES, binary faster by 1.07x  (major faults 3.42 vs 3.27, 0.96x fewer)

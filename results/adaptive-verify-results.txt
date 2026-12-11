@@ -1,0 +1,38 @@
+=== Adaptive Search baseline verification ===
+  budget = 2*ceil(log2 n), the paper's stated worst case
+  'maxBr' counts bracketing probes (iterations + median
+  fallbacks); 'maxProbe' also includes first-occurrence
+  resolution on duplicates, which is our addition.
+
+  input family                             n queries   budget   maxBr    meanBr maxProbe  maxFB   status
+  -------------------------------------------------------------------------------------------------------
+  linear y=x                           10000    2000       28       7      1.08        7      3   ok
+  linear y=10x                         10000    2000       28       7      1.09        7      3   ok
+  uniform random                       10000    2000       28      24      9.31       26     12   ok
+  quadratic y=x^2                      10000    2000       28      24     19.76       24     12   ok
+  cubic y=(x/8)^3                      10000    2000       28      20      7.47       23     10   ok
+  plateau (100x100 duplicates)         10000    2000       28       1      1.00       14      0   ok
+  all-equal                            10000     500       28       1      1.00       23      0   ok
+  absent + out-of-range keys           10000    1002       28      24     12.04       24     12   ok
+  large values                           501     502       18       8      3.60        8      3   ok
+  int64 extremes                         502     502       18      14      5.25       14      7   ok
+  tiny n=1                                 1       8        1       1      0.12        1      0   ok
+  tiny n=2                                 2      11        2       1      0.36        1      0   ok
+  tiny n=3                                 3      14        4       2      0.64        2      1   ok
+  tiny n=4                                 4      17        4       2      0.82        2      1   ok
+  tiny n=5                                 5      20        6       3      1.05        3      1   ok
+  tiny n=6                                 6      23        6       3      1.13        3      1   ok
+  power of two n=2^8                     256    1000       16       1      1.00        1      0   ok
+  power of two n=2^9                     512    1000       18       1      1.00        1      0   ok
+  power of two n=2^10                   1024    1000       20       1      1.00        1      0   ok
+  power of two n=2^14                  16384    1000       28       1      1.00        1      0   ok
+  outlier (IS worst case)              10000    2000       28      19      5.12       19      9   ok
+
+  -------------------------------------------------------------------------------------------------------
+  queries checked  : 20599
+  wrong answers    : 0
+  bound violations : 0
+
+RESULT: Adaptive Search returns the correct first occurrence on
+        every query and never exceeds 2*ceil(log2 n) bracketing
+        probes.

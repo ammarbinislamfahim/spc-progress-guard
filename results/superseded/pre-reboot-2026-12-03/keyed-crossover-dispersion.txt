@@ -1,0 +1,65 @@
+HOST STATE AT THE END OF THE SWEEP
+  no_turbo      1 (want 1)
+  min_perf_pct  45 (want 45)
+  max_perf_pct  45 (want 45)
+  governors     performance  (want performance)
+  cpu0 MHz      1300.006 (want ~1300, sampled under load)
+  taskset       taskset -c 0
+
+MEDIAN AND IQR OF 10 PINNED RUNS -- ns/query
+harness: crossover
+sources: results/keyed-crossover-x12-run1.txt, results/keyed-crossover-x12-run2.txt, results/keyed-crossover-x12-run3.txt, results/keyed-crossover-x12-run4.txt, results/keyed-crossover-x12-run5.txt, results/keyed-crossover-x12-run6.txt, results/keyed-crossover-x12-run7.txt, results/keyed-crossover-x12-run8.txt, results/keyed-crossover-x12-run9.txt, results/keyed-crossover-x12-run10.txt
+quartiles: statistics.quantiles(method='inclusive') = Hyndman-Fan type 7 = numpy.percentile default
+calibration: 60 blocks, ns/burn-iter 3.087-3.107, spread 0.65%
+
+algorithm                            min      q1  median      q3     max     IQR   IQR%  range%  /base
+------------------------------------------------------------------------------------------------------
+
+[books FULL 200M C=2]   base = binary (branchless) at 850 ns
+SPC                                 1850  1858.0    1862  1882.8    1892    24.8   1.3%    2.3%   2.19
+Santoro-Sidney                      1642  1646.2    1648  1653.5    1684     7.2   0.4%    2.5%   1.94
+binary (branchless)                  817   844.5     850   861.2     900    16.8   2.0%    9.8%   1.00  <-- unstable range
+binary (lower_bound)                1269  1271.0    1275  1280.5    1290     9.5   0.7%    1.6%   1.50
+
+[books FULL 200M C=3]   base = binary (branchless) at 838 ns
+SPC                                 1546  1550.8    1556  1556.8    1580     6.0   0.4%    2.2%   1.86
+Santoro-Sidney                      1638  1643.8    1651  1654.0    1678    10.2   0.6%    2.4%   1.97
+binary (branchless)                  817   825.2     838   844.5     865    19.2   2.3%    5.7%   1.00  <-- unstable range  <-- unstable IQR
+binary (lower_bound)                1269  1270.2    1273  1275.8    1283     5.5   0.4%    1.1%   1.52
+
+[wiki_ts FULL 200M C=2]   base = binary (branchless) at 848 ns
+SPC                                 2155  2166.8    2178  2201.5    2217    34.8   1.6%    2.8%   2.57
+Santoro-Sidney                      1917  1929.2    1936  1952.5    1975    23.2   1.2%    3.0%   2.28
+binary (branchless)                  835   844.0     848   865.2     895    21.2   2.5%    7.1%   1.00  <-- unstable range  <-- unstable IQR
+binary (lower_bound)                1268  1272.0    1276  1279.5    1286     7.5   0.6%    1.4%   1.50
+
+[wiki_ts FULL 200M C=3]   base = binary (branchless) at 834 ns
+SPC                                 1913  1916.0    1920  1924.5    1951     8.5   0.4%    2.0%   2.30
+Santoro-Sidney                      1917  1923.0    1928  1935.0    1969    12.0   0.6%    2.7%   2.31
+binary (branchless)                  816   820.0     834   840.0     880    20.0   2.4%    7.7%   1.00  <-- unstable range  <-- unstable IQR
+binary (lower_bound)                1266  1268.0    1272  1273.5    1291     5.5   0.4%    2.0%   1.52
+
+[fb FULL 200M C=2]   base = binary (branchless) at 842 ns
+SPC                                 2852  2863.2    2868  2881.5    2942    18.2   0.6%    3.1%   3.41
+Santoro-Sidney                      2398  2410.5    2416  2428.5    2465    18.0   0.7%    2.8%   2.87
+binary (branchless)                  818   830.0     842   852.8     872    22.8   2.7%    6.4%   1.00  <-- unstable range  <-- unstable IQR
+binary (lower_bound)                1268  1269.0    1272  1282.2    1285    13.2   1.0%    1.3%   1.51
+
+[fb FULL 200M C=3]   base = binary (branchless) at 841 ns
+SPC                                 2759  2774.5    2782  2795.8    2826    21.2   0.8%    2.4%   3.31
+Santoro-Sidney                      2403  2413.2    2420  2444.5    2466    31.2   1.3%    2.6%   2.88
+binary (branchless)                  820   834.5     841   849.8     872    15.2   1.8%    6.2%   1.00  <-- unstable range
+binary (lower_bound)                1270  1270.0    1271  1277.5    1288     7.5   0.6%    1.4%   1.51
+
+READING THIS TABLE
+  median  the figure to quote. Replaces the median of three.
+  IQR     q3 - q1 in ns. The dispersion to quote beside it.
+  range%  (max-min)/median, the statistic family-median.py printed,
+          kept so the 3-run instability flags can be checked against
+          ten runs. A range that shrinks under more runs was one run.
+  IQR%    IQR/median. >2% marks a timing a single run cannot pin down.
+
+Every row is the MINIMUM of the harness's internal reps, so this
+dispersion is BETWEEN-RUN only: it measures host state drift and page
+cache placement, not per-query variance. Query-level percentiles are
+revision item X6 and are not this file.

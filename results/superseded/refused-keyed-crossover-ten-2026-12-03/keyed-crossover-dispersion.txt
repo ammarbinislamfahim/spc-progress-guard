@@ -1,0 +1,14 @@
+HOST STATE AT THE END OF THE SWEEP
+  no_turbo      1 (want 1)
+  min_perf_pct  45 (want 45)
+  max_perf_pct  45 (want 45)
+  governors     performance  (want performance)
+  cpu0 MHz      1299.996 (want ~1300, sampled under load)
+  taskset       taskset -c 0
+  huge pages    100% (want ~100%, 1.6 GB probe; <95% means REBOOT before quoting ns)
+
+MEDIAN AND IQR OF 10 PINNED RUNS -- ns/query
+harness: crossover
+sources: results/keyed-crossover-x12-run1.txt, results/keyed-crossover-x12-run2.txt, results/keyed-crossover-x12-run3.txt, results/keyed-crossover-x12-run4.txt, results/keyed-crossover-x12-run5.txt, results/keyed-crossover-x12-run6.txt, results/keyed-crossover-x12-run7.txt, results/keyed-crossover-x12-run8.txt, results/keyed-crossover-x12-run9.txt, results/keyed-crossover-x12-run10.txt
+quartiles: statistics.quantiles(method='inclusive') = Hyndman-Fan type 7 = numpy.percentile default
+calibration: 60 blocks, ns/burn-iter 3.087-3.178, spread 2.94%

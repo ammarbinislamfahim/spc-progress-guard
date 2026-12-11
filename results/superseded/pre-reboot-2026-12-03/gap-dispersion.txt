@@ -1,0 +1,76 @@
+=========================================================
+ KEY-GAP DISPERSION -- the statistic that governs linear prediction
+ Ferragina, Lillo & Vinciguerra, ICML 2020, Theorems 1-2:
+   optimal slope = 1/mu;  E[keys per line] = kappa*eps^2,
+   kappa = mu^2/sigma^2 = 1/CV^2 of the key gaps.
+ HIGH kappa (= LOW CV) should mean FEWER probes for SPC.
+ window W = 4096 keys; duplicates contribute zero gaps and are kept.
+=========================================================
+
+  books_FULL_200M        n=200000000  dup= 0.00%  all-duplicate windows= 0.00%
+    global  (all pairs)  mu=21.47       sigma=7.593e+04   CV=  3535.534  kappa=8e-08
+    global  (distinct)   mu=21.47       sigma=7.593e+04   CV=  3535.534  kappa=8e-08
+    window W=4096          CV median=     1.146  CV p90=     1.731  kappa median=0.762
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 5.12e-06     eps=512 -> 0.02097
+      window : eps=8 -> 48.77        eps=512 -> 1.998e+05
+
+  wiki_ts_FULL_200M      n=200000000  dup=54.78%  all-duplicate windows= 0.01%
+    global  (all pairs)  mu=1.183       sigma=42.45       CV=    35.892  kappa=0.0007762
+    global  (distinct)   mu=2.616       sigma=63.11       CV=    24.124  kappa=0.001718
+    window W=4096          CV median=     1.328  CV p90=     1.606  kappa median=0.5672
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 0.04968      eps=512 -> 203.5
+      window : eps=8 -> 36.3         eps=512 -> 1.487e+05
+
+  fb_FULL_200M           n=200000000  dup= 0.00%  all-duplicate windows= 0.00%
+    global  (all pairs)  mu=9.223e+10   sigma=4.348e+14   CV=  4713.757  kappa=4.501e-08
+    global  (distinct)   mu=9.223e+10   sigma=4.348e+14   CV=  4713.757  kappa=4.501e-08
+    window W=4096          CV median=     4.359  CV p90=     5.840  kappa median=0.05264
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 2.88e-06     eps=512 -> 0.0118
+      window : eps=8 -> 3.369        eps=512 -> 1.38e+04
+
+Interpretation: compare the kappa median column against SPC's
+measured mean probes (books 9.17, wiki_ts 10.80, fb 20.38).
+If the ordering matches, the paper gains a cheap, theory-backed
+predictor of when SPC is the right choice. If it does not, the
+i.i.d. gap model is too weak for this data and we say so.
+=========================================================
+ KEY-GAP DISPERSION -- the statistic that governs linear prediction
+ Ferragina, Lillo & Vinciguerra, ICML 2020, Theorems 1-2:
+   optimal slope = 1/mu;  E[keys per line] = kappa*eps^2,
+   kappa = mu^2/sigma^2 = 1/CV^2 of the key gaps.
+ HIGH kappa (= LOW CV) should mean FEWER probes for SPC.
+ window W = 512 keys; duplicates contribute zero gaps and are kept.
+=========================================================
+
+  books_FULL_200M        n=200000000  dup= 0.00%  all-duplicate windows= 0.00%
+    global  (all pairs)  mu=21.47       sigma=7.593e+04   CV=  3535.534  kappa=8e-08
+    global  (distinct)   mu=21.47       sigma=7.593e+04   CV=  3535.534  kappa=8e-08
+    window W=512           CV median=     1.080  CV p90=     1.702  kappa median=0.8571
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 5.12e-06     eps=512 -> 0.02097
+      window : eps=8 -> 54.86        eps=512 -> 2.247e+05
+
+  wiki_ts_FULL_200M      n=200000000  dup=54.78%  all-duplicate windows= 0.02%
+    global  (all pairs)  mu=1.183       sigma=42.45       CV=    35.892  kappa=0.0007762
+    global  (distinct)   mu=2.616       sigma=63.11       CV=    24.124  kappa=0.001718
+    window W=512           CV median=     1.315  CV p90=     1.587  kappa median=0.578
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 0.04968      eps=512 -> 203.5
+      window : eps=8 -> 36.99        eps=512 -> 1.515e+05
+
+  fb_FULL_200M           n=200000000  dup= 0.00%  all-duplicate windows= 0.00%
+    global  (all pairs)  mu=9.223e+10   sigma=4.348e+14   CV=  4713.757  kappa=4.501e-08
+    global  (distinct)   mu=9.223e+10   sigma=4.348e+14   CV=  4713.757  kappa=4.501e-08
+    window W=512           CV median=     3.130  CV p90=     4.574  kappa median=0.102
+    predicted keys covered by ONE optimal-slope line (Thm 1, kappa*eps^2):
+      global : eps=8 -> 2.88e-06     eps=512 -> 0.0118
+      window : eps=8 -> 6.531        eps=512 -> 2.675e+04
+
+Interpretation: compare the kappa median column against SPC's
+measured mean probes (books 9.17, wiki_ts 10.80, fb 20.38).
+If the ordering matches, the paper gains a cheap, theory-backed
+predictor of when SPC is the right choice. If it does not, the
+i.i.d. gap model is too weak for this data and we say so.

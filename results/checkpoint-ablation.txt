@@ -1,0 +1,160 @@
+=========================================================
+ ARE eq. (7) AND THE PRESERVED SECANT PAIR LOAD-BEARING?
+ Revision items X8 and X9. Four instantiations of the SAME
+ function per C: the published one, each historical step
+ replaced by the alternative, and both at once.
+ Probe counts are deterministic, so one run IS the
+ measurement; no wall clock is reported from this binary.
+ Queries match guard-ablation.cpp exactly (seed 999,
+ 20000 queries, 30% absent), so the control column must
+ reproduce results/guard-ablation.txt.
+=========================================================
+
+=========================================================
+ CHECKPOINT AND SECANT ABLATION -- books_FULL_200M
+ n = 200000000   log2n = 27.58   20000 queries   seed = 999
+ rho = 0.50   beta = 0.50   alpha = 0.00   anchors = 4
+=========================================================
+
+  C = 1   bound 29 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     24.5798    27.39    29.39     29   22.6030    92.0%       -
+  X8 achieved ckpt        24.5798    27.39    29.39     29   22.6773    92.3%  IDENTICAL
+  X9 secant follows       24.5798    27.39    29.39     29   22.6030    92.0%  IDENTICAL
+  X8+X9 together          24.5798    27.39    29.39     29   22.6773    92.3%  IDENTICAL
+
+  DEGENERACY TEST at C = 1 -- the predictor's output is discarded on:
+      control (published)     92.0% of probes   (24.5798 probes/query)
+      X8 achieved ckpt        92.3% of probes   (24.5798 probes/query)
+      X9 secant follows       92.0% of probes   (24.5798 probes/query)
+      X8+X9 together          92.3% of probes   (24.5798 probes/query)
+      VERDICT: the degeneracy SURVIVES both ablations -- no ablation moves the discard rate below 50%
+               (span across variants 92.0% to 92.3%; the published 92-94% band is at n = 2e8 and this rate falls with n)
+
+  C = 2   bound 57 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     11.6768    14.48    16.48     43    1.8194    15.6%       -
+  X8 achieved ckpt        11.6770    14.48    16.48     43    1.8208    15.6%  +0.0002 (+0.00%)
+  X9 secant follows       11.1905    14.00    16.00     49    2.3565    21.1%  -0.4863 (-4.16%)
+  X8+X9 together          11.1908    14.00    16.00     49    2.3569    21.1%  -0.4860 (-4.16%)
+
+  C = 3   bound 85 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)      9.2629    12.07    14.07     66    0.5240     5.7%       -
+  X8 achieved ckpt         9.2630    12.07    14.07     66    0.5241     5.7%  +0.0001 (+0.00%)
+  X9 secant follows        9.0564    11.86    13.86     66    0.4649     5.1%  -0.2065 (-2.23%)
+  X8+X9 together           9.0564    11.86    13.86     66    0.4650     5.1%  -0.2065 (-2.23%)
+
+  C = 4   bound 113 probes   [NULL CONTROL: the guard barely fires here, so all four columns must agree]
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)      8.7558    11.56    13.56     37    0.1941     2.2%       -
+  X8 achieved ckpt         8.7558    11.56    13.56     37    0.1941     2.2%  IDENTICAL
+  X9 secant follows        8.7360    11.54    13.54     36    0.1872     2.1%  -0.0198 (-0.23%)
+  X8+X9 together           8.7360    11.54    13.54     36    0.1872     2.1%  -0.0198 (-0.23%)
+
+=========================================================
+ CHECKPOINT AND SECANT ABLATION -- wiki_ts_FULL_200M
+ n = 200000000   log2n = 27.58   20000 queries   seed = 999
+ rho = 0.50   beta = 0.50   alpha = 0.00   anchors = 4
+=========================================================
+
+  C = 1   bound 29 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     25.2908    29.88    31.88     29   23.8051    94.1%       -
+  X8 achieved ckpt        25.2908    29.88    31.88     29   23.8278    94.2%  IDENTICAL
+  X9 secant follows       25.2908    29.88    31.88     29   23.8051    94.1%  IDENTICAL
+  X8+X9 together          25.2908    29.88    31.88     29   23.8278    94.2%  IDENTICAL
+
+  DEGENERACY TEST at C = 1 -- the predictor's output is discarded on:
+      control (published)     94.1% of probes   (25.2908 probes/query)
+      X8 achieved ckpt        94.2% of probes   (25.2908 probes/query)
+      X9 secant follows       94.1% of probes   (25.2908 probes/query)
+      X8+X9 together          94.2% of probes   (25.2908 probes/query)
+      VERDICT: the degeneracy SURVIVES both ablations -- no ablation moves the discard rate below 50%
+               (span across variants 94.1% to 94.2%; the published 92-94% band is at n = 2e8 and this rate falls with n)
+
+  C = 2   bound 57 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     12.8177    17.48    19.48     41    2.1960    17.1%       -
+  X8 achieved ckpt        12.8176    17.48    19.48     41    2.1961    17.1%  -0.0000 (-0.00%)
+  X9 secant follows       12.1851    16.93    18.93     43    2.9768    24.4%  -0.6326 (-4.93%)
+  X8+X9 together          12.1851    16.93    18.93     43    2.9769    24.4%  -0.6326 (-4.94%)
+
+  C = 3   bound 85 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     10.9859    15.71    17.71     51    1.0297     9.4%       -
+  X8 achieved ckpt        10.9859    15.71    17.71     51    1.0297     9.4%  IDENTICAL
+  X9 secant follows       10.0314    14.75    16.75     50    0.7282     7.3%  -0.9545 (-8.69%)
+  X8+X9 together          10.0314    14.75    16.75     50    0.7282     7.3%  -0.9545 (-8.69%)
+
+  C = 4   bound 113 probes   [NULL CONTROL: the guard barely fires here, so all four columns must agree]
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)      9.7084    14.40    16.40     35    0.2239     2.3%       -
+  X8 achieved ckpt         9.7084    14.40    16.40     35    0.2239     2.3%  IDENTICAL
+  X9 secant follows        9.6070    14.31    16.31     35    0.2152     2.2%  -0.1014 (-1.04%)
+  X8+X9 together           9.6070    14.31    16.31     35    0.2152     2.2%  -0.1014 (-1.04%)
+=========================================================
+ ARE eq. (7) AND THE PRESERVED SECANT PAIR LOAD-BEARING?
+ Revision items X8 and X9. Four instantiations of the SAME
+ function per C: the published one, each historical step
+ replaced by the alternative, and both at once.
+ Probe counts are deterministic, so one run IS the
+ measurement; no wall clock is reported from this binary.
+ Queries match guard-ablation.cpp exactly (seed 999,
+ 20000 queries, 30% absent), so the control column must
+ reproduce results/guard-ablation.txt.
+=========================================================
+
+=========================================================
+ CHECKPOINT AND SECANT ABLATION -- fb_FULL_200M
+ n = 199999991   log2n = 27.58   20000 queries   seed = 999
+ rho = 0.50   beta = 0.50   alpha = 0.00   anchors = 4
+=========================================================
+
+  C = 1   bound 29 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     25.9031    28.63    30.63     29   24.0999    93.0%       -
+  X8 achieved ckpt        25.9031    28.63    30.63     29   24.1865    93.4%  IDENTICAL
+  X9 secant follows       25.9031    28.63    30.63     29   24.0999    93.0%  IDENTICAL
+  X8+X9 together          25.9031    28.63    30.63     29   24.1865    93.4%  IDENTICAL
+
+  DEGENERACY TEST at C = 1 -- the predictor's output is discarded on:
+      control (published)     93.0% of probes   (25.9031 probes/query)
+      X8 achieved ckpt        93.4% of probes   (25.9031 probes/query)
+      X9 secant follows       93.0% of probes   (25.9031 probes/query)
+      X8+X9 together          93.4% of probes   (25.9031 probes/query)
+      VERDICT: the degeneracy SURVIVES both ablations -- no ablation moves the discard rate below 50%
+               (span across variants 93.0% to 93.4%; the published 92-94% band is at n = 2e8 and this rate falls with n)
+
+  C = 2   bound 57 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     21.0314    23.76    25.76     49    5.8430    27.8%       -
+  X8 achieved ckpt        21.0321    23.76    25.76     49    5.8545    27.8%  +0.0007 (+0.00%)
+  X9 secant follows       21.5868    24.31    26.31     53    6.9589    32.2%  +0.5554 (+2.64%)
+  X8+X9 together          21.5875    24.31    26.31     53    6.9659    32.3%  +0.5561 (+2.64%)
+
+  C = 3   bound 85 probes
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     20.5227    23.25    25.25     77    3.2967    16.1%       -
+  X8 achieved ckpt        20.5231    23.25    25.25     77    3.2987    16.1%  +0.0004 (+0.00%)
+  X9 secant follows       19.7718    22.50    24.50     77    3.0886    15.6%  -0.7510 (-3.66%)
+  X8+X9 together          19.7719    22.50    24.50     77    3.0902    15.6%  -0.7508 (-3.66%)
+
+  C = 4   bound 113 probes   [NULL CONTROL: the guard barely fires here, so all four columns must agree]
+  variant                  probes     cmps    reads    max   fires/q  discard delta vs control
+  --------------------------------------------------------------------------------------------------------
+  control (published)     15.6571    18.38    20.38     43    0.6221     4.0%       -
+  X8 achieved ckpt        15.6571    18.38    20.38     43    0.6228     4.0%  +0.0000 (+0.00%)
+  X9 secant follows       15.5930    18.32    20.32     40    0.6182     4.0%  -0.0641 (-0.41%)
+  X8+X9 together          15.5936    18.32    20.32     40    0.6190     4.0%  -0.0635 (-0.41%)

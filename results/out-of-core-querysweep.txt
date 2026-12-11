@@ -1,0 +1,25 @@
+=========================================================
+ WORKING-SET AMORTISATION: why the block advantage does
+ NOT convert to an off-DRAM latency advantage
+=========================================================
+ books, n = 2e8, mmap'd, page cache evicted before each row,
+ MADV_RANDOM (no readahead). Same experiment at growing query counts.
+
+ Binary search probes the SAME top-of-tree pages on every query, so
+ those pages are faulted once and are free thereafter; only the bottom
+ few levels are query-dependent. SPC's probes are data-dependent and
+ scattered, so its working set keeps growing. Binary's fault rate
+ therefore DECAYS with query count while SPC's is almost flat.
+
+   queries     bin_majflt   spc_majflt         bin_ns       spc_ns SPC_speedup
+  --------------------------------------------------------------------------------
+       100          11.94         7.00         764186       575798      1.32x
+       300          10.26         6.50         687736       537005      1.28x
+      1000           8.66         6.39         624733       500627      1.24x
+      3000           7.01         6.31         489478       498140       .98x
+
+ READ THIS AS: SPC's per-query DISTINCT-block count is genuinely lower
+ (11.4 vs 26.7 probes, 9.0 vs 18.5 four-KiB pages in block-accesses.txt),
+ but distinct blocks per query is not the same as blocks FETCHED per
+ query once a cache exists. Binary search has locality of REUSE; SPC has
+ locality of ACCESS. Under caching, reuse wins.

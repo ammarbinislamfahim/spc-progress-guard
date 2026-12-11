@@ -1,0 +1,7 @@
+# SHA-256 of the SOSD benchmark datasets, recorded 2026-12-05.
+# Regenerable with 'make fetch-data-full'; these are here so silent drift or
+# a truncated download is DETECTABLE rather than measured. Not in the graph.
+# Verify with: cd benchmarks/data && sha256sum -c ../../results/dataset-checksums.txt
+9a069fb7c64a056d20383698c0b101f2c6a8cc6ed7da5de77ce564a1c25687ed  books_full_uint64.bin
+22d5fd6f608e528c2ab60b77d4592efa5765516b75a75350f564feb85d573415  fb_full_uint64.bin
+097f218d6fc55d93ac3b5bdafc6f35bb34f027972334e929faea3da8198ea34d  wiki_ts_full_uint64.bin

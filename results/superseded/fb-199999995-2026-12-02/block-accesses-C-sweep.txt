@@ -1,0 +1,72 @@
+=== books  C=2 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.65    27.65       26.99       24.38       21.48       18.49       16.48       0
+  Santoro-Sidney 1985       21.00    47.00       23.44       20.63       18.39       16.66       15.59       0
+  Adaptive Search 2015      23.39    51.79       22.58       19.74       17.49       15.65       14.67       0
+  SPC v4 (C=2)              11.59    30.18       16.12       13.32       11.67       10.57       10.01       0
+=== books  C=3 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.65    27.65       26.99       24.38       21.48       18.49       16.48       0
+  Santoro-Sidney 1985       21.00    47.00       23.44       20.63       18.39       16.66       15.59       0
+  Adaptive Search 2015      23.39    51.79       22.58       19.74       17.49       15.65       14.67       0
+  SPC v4 (C=3)               9.13    25.26       13.69       11.27        9.88        9.01        8.59       0
+=== books  C=4 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.65    27.65       26.99       24.38       21.48       18.49       16.48       0
+  Santoro-Sidney 1985       21.00    47.00       23.44       20.63       18.39       16.66       15.59       0
+  Adaptive Search 2015      23.39    51.79       22.58       19.74       17.49       15.65       14.67       0
+  SPC v4 (C=?)               8.65    24.30       13.22       10.89        9.52        8.70        8.32       0
+=== wiki_ts  C=2 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      25.23    28.05       27.13       24.22       21.44       18.49       16.48       0
+  Santoro-Sidney 1985       18.61    43.93       22.40       19.33       17.28       15.59       14.43       0
+  Adaptive Search 2015      16.66    40.08       20.48       17.81       16.43       15.19       14.27       0
+  SPC v4 (C=2)              12.60    34.16       18.62       15.18       13.86       12.93       12.23       0
+=== wiki_ts  C=3 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      25.23    28.05       27.13       24.22       21.44       18.49       16.48       0
+  Santoro-Sidney 1985       18.61    43.93       22.40       19.33       17.28       15.59       14.43       0
+  Adaptive Search 2015      16.66    40.08       20.48       17.81       16.43       15.19       14.27       0
+  SPC v4 (C=3)              10.76    30.52       16.84       13.56       12.26       11.39       10.82       0
+=== wiki_ts  C=4 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      25.23    28.05       27.13       24.22       21.44       18.49       16.48       0
+  Santoro-Sidney 1985       18.61    43.93       22.40       19.33       17.28       15.59       14.43       0
+  Adaptive Search 2015      16.66    40.08       20.48       17.81       16.43       15.19       14.27       0
+  SPC v4 (C=?)               9.54    28.03       15.56       12.52       11.40       10.67       10.15       0
+=== fb  C=2 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.64    27.64       26.98       24.37       21.47       18.49       16.48       0
+  Santoro-Sidney 1985       28.10    61.20       29.58       23.79       19.32       14.74       12.56       0
+  Adaptive Search 2015      27.69    60.37       28.95       23.46       18.98       14.88       12.71       0
+  SPC v4 (C=2)              20.80    48.61       25.33       19.75       15.94       12.59       10.75       0
+=== fb  C=3 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.64    27.64       26.98       24.37       21.47       18.49       16.48       0
+  Santoro-Sidney 1985       28.10    61.20       29.58       23.79       19.32       14.74       12.56       0
+  Adaptive Search 2015      27.69    60.37       28.95       23.46       18.98       14.88       12.71       0
+  SPC v4 (C=3)              20.32    47.64       24.87       18.65       14.47       11.32        9.75       0
+=== fb  C=4 ===
+ traced by pointer identity on real operands; algorithms unmodified
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.64    27.64       26.98       24.37       21.47       18.49       16.48       0
+  Santoro-Sidney 1985       28.10    61.20       29.58       23.79       19.32       14.74       12.56       0
+  Adaptive Search 2015      27.69    60.37       28.95       23.46       18.98       14.88       12.71       0
+  SPC v4 (C=?)              15.45    37.90       20.02       15.43       12.23        9.56        8.24       0

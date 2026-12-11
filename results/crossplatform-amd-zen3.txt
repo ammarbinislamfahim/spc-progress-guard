@@ -1,0 +1,155 @@
+=========================================================
+ CROSS-PLATFORM VALIDATION OF THE PREFETCHABILITY TENSION
+ src/tests/eytzinger-baseline.cpp -> src/core/keyed-search.h
+ books, n = 10,000,000, 100,000 queries, C = 2
+ Regenerate the Intel half with:
+   taskset -c 0 ./build/bin/eytzinger-baseline \
+     benchmarks/data/books_full_uint64.bin books 10000000 100000 2
+=========================================================
+
+ WHY THIS FILE EXISTS. The finding "prediction and prefetchability are in
+ direct tension" rested on one microarchitecture (Intel i5-1235U, Alder Lake).
+ journal.md limitation 2 concedes the evaluation is on one machine. This file
+ adds a second microarchitecture: AMD Zen 3.
+
+ THE AMD HALF IS NOT OURS. Run 2026-11-14 21:48 by a third party on their own
+ machine from the self-contained package ~/Desktop/SPC-AMD-TEST.zip. Their
+ unedited return is crossplatform-amd-raw-return.txt. It is UNPINNED and on
+ Windows, so its ABSOLUTE NANOSECONDS ARE NOT QUOTABLE. Only ratios within a
+ single run are.
+
+ THE INTEL HALF IS MATCHED TO IT. The published Intel baseline
+ (eytzinger-baseline-run{1,2,3}.txt) runs at n = 2e8, not 1e7, so it cannot be
+ compared with the AMD return directly. The three Intel runs below were taken
+ 2026-11-15 at the AMD configuration exactly -- same n, same query count, same
+ C -- pinned to core 0 as every other Intel timing in this project is.
+
+ THE PROBE COLUMNS CONFIRM IT IS THE SAME EXPERIMENT. Probe counts are
+ deterministic and agree to the last digit across the two machines:
+ SPC 6.85, Adaptive 13.78, binary 22.32. Had the AMD package carried a
+ different build, a different C, or a different data prefix, these would
+ differ. They do not.
+
+=========================================================
+ 1. MEDIANS OF THREE, ns PER PROBE
+=========================================================
+
+                      Intel i5-1235U        AMD Ryzen 5 5625U
+                      (Alder Lake, pinned)  (Zen 3, unpinned)
+  --------------------------------------------------------------------
+  SPC (C=2)                  108.8                 133.4
+  branchless binary           11.0                  14.2
+  std::lower_bound            23.6                  23.4
+
+  SPC : best binary           9.89x                 9.39x   <-- the finding
+  SPC : naive lower_bound     4.61x                 5.70x
+
+ THE RATIO AGAINST THE BEST BINARY REPLICATES WITHIN 5%. The tension is not
+ an artefact of one microarchitecture.
+
+ Per-run ns/probe, in case the medians are ever disputed:
+   Intel  SPC 109.1 / 105.4 / 108.8 -> 108.8
+          branchless 11.0 / 12.1 / 10.9 -> 11.0
+          lower_bound 23.2 / 23.7 / 23.6 -> 23.6
+   AMD    SPC 138.8 / 133.4 / 132.0 -> 133.4
+          branchless 13.5 / 16.7 / 14.2 -> 14.2
+          lower_bound 23.4 / 22.4 / 24.3 -> 23.4
+
+ The AMD dispersion is wider -- branchless spans 13.5 to 16.7, a 24% spread,
+ against Intel's 11% -- which is what an unpinned laptop run should look like.
+ This is the reason the AMD absolute times are not quotable.
+
+=========================================================
+ 2. WALL-CLOCK SLOWDOWN AGAINST THE BEST OPTIMISED BINARY
+=========================================================
+
+  medians of three, ns/query, books only
+                      Intel    AMD
+  ------------------------------------
+  SPC (C=2)             746     914
+  best binary (brless)  245     318
+  slowdown             3.05x   2.85x
+
+=========================================================
+ 3. THE RATIO IS NOT CONSTANT IN n -- DO NOT CROSS-QUOTE
+=========================================================
+
+ results/README.md's authoritative ns/probe figure is 170.8 against 22.4, a
+ 7.63x ratio, measured at n = 2e8. At n = 1e7 the SAME Intel machine gives
+ 9.89x. The ratio is LARGER at the smaller n, because at 2e8 the binary
+ baseline is itself missing DRAM and its per-probe cost rises faster than
+ SPC's.
+
+ So the AMD 9.39x validates the MATCHED Intel 9.89x. It does NOT validate
+ 7.63x, and must never be presented as doing so. If a reviewer wants the
+ cross-platform check at the headline n, the 1.6 GB datasets have to go to the
+ AMD host and the run has to be pinned.
+
+=========================================================
+ 4. INTEL RAW OUTPUT, 2026-11-15, taskset -c 0
+=========================================================
+
+---------- INTEL RUN 1 ----------
+ Eytzinger build: 55 ms, extra space 0.12 GB (keys 0.08 + index 0.04) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                    519     22.32        23.2     1.00x       0
+  keyed::binary (instrumented)        551     22.32        24.7     0.94x       0
+  branchless binary (sorted)          245     22.32        11.0     2.12x       0
+  Eytzinger + prefetch                299     22.32        13.4     1.74x       0
+  Adaptive Search 2015                933     13.78        67.7     0.56x       0
+  SPC (C=2)                           747      6.85       109.1     0.69x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 1.06x
+    best optimised binary: 245 ns (branchless)
+    SPC vs BEST binary:  SPC SLOWER by 3.06x
+    SPC vs NAIVE binary: SPC slower by 1.44x
+
+---------- INTEL RUN 2 ----------
+ Eytzinger build: 54 ms, extra space 0.12 GB (keys 0.08 + index 0.04) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                    530     22.32        23.7     1.00x       0
+  keyed::binary (instrumented)        503     22.32        22.5     1.05x       0
+  branchless binary (sorted)          269     22.32        12.1     1.97x       0
+  Eytzinger + prefetch                493     22.32        22.1     1.07x       0
+  Adaptive Search 2015               1074     13.78        77.9     0.49x       0
+  SPC (C=2)                           722      6.85       105.4     0.73x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 0.95x
+    best optimised binary: 269 ns (branchless)
+    SPC vs BEST binary:  SPC SLOWER by 2.68x
+    SPC vs NAIVE binary: SPC slower by 1.36x
+
+---------- INTEL RUN 3 ----------
+ Eytzinger build: 57 ms, extra space 0.12 GB (keys 0.08 + index 0.04) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                    527     22.32        23.6     1.00x       0
+  keyed::binary (instrumented)        549     22.32        24.6     0.96x       0
+  branchless binary (sorted)          243     22.32        10.9     2.17x       0
+  Eytzinger + prefetch                307     22.32        13.8     1.72x       0
+  Adaptive Search 2015                939     13.78        68.1     0.56x       0
+  SPC (C=2)                           746      6.85       108.8     0.71x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 1.04x
+    best optimised binary: 243 ns (branchless)
+    SPC vs BEST binary:  SPC SLOWER by 3.06x
+    SPC vs NAIVE binary: SPC slower by 1.41x
+
+=========================================================
+ 5. AMD HOST
+=========================================================
+
+ AMD Ryzen 5 5625U with Radeon Graphics (Zen 3), 6 cores / 12 threads,
+ max clock 2301 MHz, 15.3 GB RAM, Windows 11 Pro build 26200, on mains power.
+ Family 25 Model 80 Stepping 0, AuthenticAMD. Host DESKTOP-K8BBPSN.
+ Run unpinned. Full return in crossplatform-amd-raw-return.txt, which also
+ contains a 2000-query n = 1e5 self test and a drift check that reproduces
+ run 1 (SPC 137.5 ns/probe, branchless 14.2) after the three timed runs.

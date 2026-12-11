@@ -1,0 +1,33 @@
+=========================================================
+ CONTROLLED CV SWEEP -- is gap dispersion the CAUSE?
+ n = 10000000   log2n = 23.25   queries = 20000   mean gap = 100
+ gaps ~ Gamma(k, mu/k), so target CV = 1/sqrt(k) exactly
+ SPC: alpha=0, clamp off, C=3, rho=0.5, beta=0.5  (bound 3.00*log2n)
+ binary search is the CONTROL: it ignores key values, so its
+ probe count must stay flat across every row.
+=========================================================
+
+    target  realised     kappa       SPC     binary  advantage  SPC cmps   wrong
+        CV        CV    1/CV^2    probes     probes          x                  
+  --------------------------------------------------------------------------------
+     0.100     0.101   98.9408      2.44      22.31       9.14x      5.44       0
+     0.200     0.201   24.7496      2.86      22.31       7.81x      5.86       0
+     0.300     0.302   11.0006      3.25      22.31       6.87x      6.25       0
+     0.400     0.402    6.1881      3.56      22.31       6.27x      6.56       0
+     0.500     0.502    3.9604      3.79      22.31       5.89x      6.79       0
+     1.000     1.005    0.9896      4.93      22.31       4.53x      7.93       0
+     2.000     2.002    0.2495      6.81      22.31       3.28x      9.81       0
+     3.000     2.991    0.1118      8.42      22.31       2.65x     11.42       0
+     4.000     3.979    0.0632      9.74      22.31       2.29x     12.74       0
+    10.000     9.900    0.0102     14.79      22.31       1.51x     17.79       0
+
+  Reference points from results/gap-dispersion.txt (real data,
+  median CV in a 512-key window, SPC mean probes at n=2e8):
+    books   CV 1.08  kappa 0.857   9.17 probes
+    wiki_ts CV 1.32  kappa 0.578  10.80 probes
+    fb      CV 3.13  kappa 0.102  20.38 probes
+
+  Read the SPC column against the binary column. If SPC rises
+  monotonically with CV while binary stays flat, gap dispersion
+  is established as the controlling variable, and the ordering
+  of the three real datasets stops being a coincidence.

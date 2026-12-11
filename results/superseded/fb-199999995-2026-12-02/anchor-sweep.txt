@@ -1,0 +1,127 @@
+=========================================================
+ WHY FOUR ANCHORS?
+ Every other SPC constant has a sweep behind it. This one
+ was chosen as "not too little and not too much". The
+ polynomial degree is anchors-1, and a high-degree fit
+ through spread-out points is exactly what alpha-sweep
+ showed hurts on real data.
+=========================================================
+
+=========================================================
+ ANCHOR SWEEP -- linear
+ n = 10000   1000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2         1.30       4.00        2         1.30       4.00        2
+        3         1.30       5.00        2         1.30       5.00        2
+        4         1.30       6.00        2         1.30       6.00        2
+        5         1.30       7.00        2         1.30       7.00        2
+        6         1.30       8.00        2         1.30       8.00        2
+        8         1.30      10.00        2         1.30      10.00        2
+
+  C=2: anchors=4 gives   1.30;  best is   1.30 at anchors=2  ->  tie (1.000x)
+  C=3: anchors=4 gives   1.30;  best is   1.30 at anchors=2  ->  tie (1.000x)
+
+=========================================================
+ ANCHOR SWEEP -- cubic
+ n = 10000   1000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2         9.77      15.42       23        10.95      16.40       33
+        3        11.27      17.82       23        10.54      16.92       33
+        4        10.79      18.29       23        10.58      17.97       33
+        5         9.70      18.21       23         9.44      17.90       33
+        6        10.75      20.26       23         9.53      19.12       33
+        8        10.07      21.57       23         9.56      20.92       33
+
+  C=2: anchors=4 gives  10.79;  best is   9.70 at anchors=5  ->  4 IS NOT OPTIMAL (1.112x)
+  C=3: anchors=4 gives  10.58;  best is   9.44 at anchors=5  ->  4 IS NOT OPTIMAL (1.121x)
+
+=========================================================
+ ANCHOR SWEEP -- quadratic
+ n = 5000   1000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2         8.59      11.29       19         6.18       8.88       15
+        3         7.97      11.68       19         5.56       9.27       12
+        4         6.74      11.44       19         4.91       9.62       12
+        5         6.72      12.42       19         4.79      10.50       12
+        6         6.90      13.60       19         4.69      11.39       12
+        8         6.59      15.30       19         4.61      13.32       12
+
+  C=2: anchors=4 gives   6.74;  best is   6.59 at anchors=8  ->  4 IS NOT OPTIMAL (1.022x)
+  C=3: anchors=4 gives   4.91;  best is   4.61 at anchors=8  ->  4 IS NOT OPTIMAL (1.065x)
+
+=========================================================
+ ANCHOR SWEEP -- uniform_random
+ n = 10000   1000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2         5.09       7.80       15         4.38       7.08        9
+        3         5.46       9.16       16         4.55       8.25        9
+        4         5.17       9.87       15         4.22       8.93        9
+        5         4.47      10.18       13         4.04       9.75        8
+        6         4.43      11.14       13         4.02      10.72        9
+        8         4.44      13.15       15         4.02      12.72       10
+
+  C=2: anchors=4 gives   5.17;  best is   4.43 at anchors=6  ->  4 IS NOT OPTIMAL (1.166x)
+  C=3: anchors=4 gives   4.22;  best is   4.02 at anchors=6  ->  4 IS NOT OPTIMAL (1.051x)
+
+=========================================================
+ ANCHOR SWEEP -- books_FULL_200M
+ n = 200000000   5000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2        14.40      17.21       41        12.17      14.98       51
+        3        13.73      17.53       41        11.41      15.21       57
+        4        11.79      16.60       41         9.26      14.07       57
+        5        13.43      19.23       42        10.55      16.35       51
+        6        12.36      19.16       41        10.08      16.89       57
+        8        11.98      20.79       43         9.59      18.39       51
+
+  C=2: anchors=4 gives  11.79;  best is  11.79 at anchors=4  ->  4 IS OPTIMAL (1.000x)
+  C=3: anchors=4 gives   9.26;  best is   9.26 at anchors=4  ->  4 IS OPTIMAL (1.000x)
+
+=========================================================
+ ANCHOR SWEEP -- wiki_ts_FULL_200M
+ n = 200000000   5000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2        14.76      19.43       39        13.20      17.91       51
+        3        11.44      17.10       36         9.16      14.79       52
+        4        12.71      19.35       36        10.83      17.53       52
+        5        12.04      19.69       36        10.10      17.78       52
+        6        12.34      21.03       41        10.14      18.86       56
+        8        12.20      22.86       36        10.49      21.17       52
+
+  C=2: anchors=4 gives  12.71;  best is  11.44 at anchors=3  ->  4 IS NOT OPTIMAL (1.111x)
+  C=3: anchors=4 gives  10.83;  best is   9.16 at anchors=3  ->  4 IS NOT OPTIMAL (1.183x)
+
+=========================================================
+ ANCHOR SWEEP -- fb_FULL_200M
+ n = 199999995   5000 queries, 30% absent   alpha=0, rho=beta=0.5
+ polynomial degree = anchors-1;  2 = linear, 4 = cubic
+=========================================================
+  anchors   C=2 probes  C=2 reads  C=2 max   C=3 probes  C=3 reads  C=3 max
+  ---------------------------------------------------------------------------
+        2        24.77      27.50       45        26.95      29.67       78
+        3        21.13      24.86       46        20.50      24.22       77
+        4        21.00      25.73       48        20.49      25.21       76
+        5        21.42      27.15       46        21.56      27.29       76
+        6        20.81      27.53       48        20.58      27.31       75
+        8        21.29      30.02       45        20.89      29.62       76
+
+  C=2: anchors=4 gives  21.00;  best is  20.81 at anchors=6  ->  4 IS NOT OPTIMAL (1.009x)
+  C=3: anchors=4 gives  20.49;  best is  20.49 at anchors=4  ->  4 IS OPTIMAL (1.000x)

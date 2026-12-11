@@ -1,0 +1,223 @@
+=========================================================
+ IF WE KNEW THE DATASET'S EQUATION, WOULD IT HELP?
+
+ Interpolation search predicts INDEX FROM KEY, so the form
+ that matters is the INVERSE of the key-generating law. For
+ A[i] = i^2 the right model is a SQUARE ROOT, not a
+ quadratic. sqrt, log and a free-exponent power law are in
+ this table precisely because the shipped polynomial basis
+ cannot express them at ANY anchor count.
+
+ Every model is fitted over the whole array, offline and
+ free. A deployable predictor must estimate its coefficients
+ from a few probed points and lands strictly worse, so each
+ row is an UPPER BOUND on its family.
+=========================================================
+
+=========================================================
+ MODEL FAMILY SWEEP -- linear
+ n = 10000   1000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.5   p99 0.99   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)              0             1        1.30        1.30     6.00
+  linear                       0             1        1.30        1.30     4.00
+  quadratic                    0             1        1.30        1.30     4.00
+  cubic                        0             1        1.30        1.30     4.00
+  quartic                      0             1        1.30        1.30     4.00
+  sqrt                       453           746        2.36        2.29     5.07
+  log                       1162          1954        2.33        2.30     5.03
+  power u^p                    0             1        1.30        1.30     4.00   p=1.00
+  exact rank                   0             0        1.30        1.30     4.00
+
+  C=2: shipped 1.30  ->  best fitted model 1.30 (linear)  =  1.000x
+  C=2: floor (exact rank handed in) 1.30 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  A PERFECTLY FITTED MODEL BUYS ESSENTIALLY NOTHING HERE.
+
+=========================================================
+ MODEL FAMILY SWEEP -- quadratic
+ n = 5000   1000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.25   p99 0.98   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)            290           797        6.74        4.91    11.44
+  linear                     311           534        6.15        4.62     8.86
+  quadratic                  140           221        6.30        4.29     9.00
+  cubic                       79           153        6.04        4.05     8.74
+  quartic                     52           115        5.43        3.83     8.13
+  sqrt                         0             1        1.29        1.29     4.00
+  log                        571           939        5.57        5.58     8.28
+  power u^p                    0             1        1.29        1.29     4.00   p=0.50
+  exact rank                   0             0        1.59        1.59     4.29
+
+  C=2: shipped 6.74  ->  best fitted model 1.29 (sqrt)  =  5.204x
+  C=2: floor (exact rank handed in) 1.59 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  a matched family helps -- worth following up
+
+=========================================================
+ MODEL FAMILY SWEEP -- cubic
+ n = 10000   1000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.125   p99 0.971   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)           1828         16737       10.79       10.58    18.29
+  linear                    1023          1754        8.96        8.15    14.46
+  quadratic                  589          1033        8.49        7.48    14.14
+  cubic                      388           707        8.37        6.96    14.17
+  quartic                    272           588        8.39        6.88    13.85
+  sqrt                       344           608        7.98        6.62    13.54
+  log                       1146          1872        7.84        8.90    13.33
+  power u^p                   37            68        6.91        5.65    12.49   p=0.35
+  exact rank                   0             0        3.35        3.35     6.05
+
+  C=2: shipped 10.79  ->  best fitted model 6.91 (power u^p)  =  1.560x
+  C=2: floor (exact rank handed in) 3.35 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  a matched family helps -- worth following up
+
+=========================================================
+ MODEL FAMILY SWEEP -- exponential
+ n = 10000   1000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.000791   p99 0.868   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)          22201     139822116       13.21       11.92    17.91
+  linear                    2116          3374       11.19       10.03    13.90
+  quadratic                 1843          2920       10.76       10.32    13.46
+  cubic                     1611          2684       10.50       10.33    13.21
+  quartic                   1424          2507       10.55       10.30    13.26
+  sqrt                      1696          2689       10.61       10.31    13.32
+  log                        103           183        5.66        4.98     8.36
+  power u^p                  195           309        7.64        5.43    10.35   p=0.05
+  exact rank                   0             0        1.80        1.80     4.51
+
+  C=2: shipped 13.21  ->  best fitted model 5.66 (log)  =  2.335x
+  C=2: floor (exact rank handed in) 1.80 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  a matched family helps -- worth following up
+
+=========================================================
+ MODEL FAMILY SWEEP -- uniform_random
+ n = 10000   1000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.502   p99 0.99   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)             14            53        5.17        4.22     9.87
+  linear                      15            32        4.63        4.10     7.34
+  quadratic                   15            31        4.65        4.19     7.35
+  cubic                       14            30        4.67        4.15     7.38
+  quartic                      9            21        4.47        3.98     7.17
+  sqrt                       470           758        6.44        5.10     9.14
+  log                       1161          1982        6.00        5.13     8.71
+  power u^p                   15            32        4.63        4.10     7.34   p=1.00
+  exact rank                   0             0        1.42        1.42     4.12
+
+  C=2: shipped 5.17  ->  best fitted model 4.47 (quartic)  =  1.157x
+  C=2: floor (exact rank handed in) 1.42 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  a matched family helps -- worth following up
+
+=========================================================
+ MODEL FAMILY SWEEP -- books_FULL_200M
+ n = 200000000   5000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.0585   p99 0.219   max 0.25
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)        1677293       7956012       11.83        9.26    16.64
+  linear                13147906      21763307       13.02        9.81    15.83
+  quadratic              1749733       3329140       11.50        8.71    14.30
+  cubic                  1019865       1595449       11.32        8.74    14.12
+  quartic                1047426       1527412       11.38        8.82    14.18
+  sqrt                   5319650       7647276       11.77        9.28    14.57
+  log                   17662314      26548458       12.21        9.53    15.02
+  power u^p              5319650       7647276       11.77        9.28    14.57   p=0.50
+  exact rank                   0             0        1.30        1.30     4.11
+
+  C=2: shipped 11.83  ->  best fitted model 11.32 (cubic)  =  1.045x
+  C=2: floor (exact rank handed in) 1.30 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  A PERFECTLY FITTED MODEL BUYS ESSENTIALLY NOTHING HERE.
+
+=========================================================
+ MODEL FAMILY SWEEP -- wiki_ts_FULL_200M
+ n = 200000000   5000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 0.819   p99 0.996   max 1
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)         891478      21408346       12.89       10.98    19.55
+  linear                12429101      18473715       12.62       10.13    17.31
+  quadratic              3028337       4847656       12.29        9.91    16.96
+  cubic                  2988256       4776063       12.31        9.91    16.95
+  quartic                 971516       2173607       11.92        9.64    16.60
+  sqrt                  16486745      25641585       12.89       10.16    17.56
+  log                   21115673      34013103       13.35       10.25    18.02
+  power u^p              3578942       6727937       11.98        9.70    16.65   p=3.00
+  exact rank                   0             0        1.06        1.06     4.00
+
+  C=2: shipped 12.89  ->  best fitted model 11.92 (quartic)  =  1.081x
+  C=2: floor (exact rank handed in) 1.06 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  a matched family helps -- worth following up
+
+=========================================================
+ MODEL FAMILY SWEEP -- fb_FULL_200M
+ n = 199999991   5000 queries, 30% absent   rho=beta=0.5, alpha=0
+ every model fitted by least squares over the WHOLE array,
+ offline and untimed -- these are CEILINGS, not algorithms
+ normalised key u = (k-k0)/span:  p50 3.44e-05   p99 6.8e-05   max 6.87e-05
+=========================================================
+  first-probe model     |err| p50     |err| p90  C=2 probes  C=3 probes    reads
+  ----------------------------------------------------------------------------
+  shipped (cubic)          54928        270715       21.16       20.66    25.89
+  linear                  104276        242946       20.77       20.30    23.50
+  quadratic                42353        124144       20.31       19.69    23.04
+  cubic               degenerate   (normal equations singular: u^k underflows at this key spread)
+  quartic             degenerate   (normal equations singular: u^k underflows at this key spread)
+  sqrt                   9503135      16783390       21.95       22.41    24.68
+  log                   23464112      40354495       22.06       21.71    24.79
+  power u^p               104276        242946       20.77       20.30    23.50   p=1.00
+  exact rank                   0             0        1.32        1.32     4.05
+
+  C=2: shipped 21.16  ->  best fitted model 20.31 (quadratic)  =  1.042x
+  C=2: floor (exact rank handed in) 1.32 probes
+       [exact rank predicts lower_bound, which for an ABSENT
+        query is the insertion point, so it is not a strict
+        floor -- an exact model can land one probe better]
+  A PERFECTLY FITTED MODEL BUYS ESSENTIALLY NOTHING HERE.

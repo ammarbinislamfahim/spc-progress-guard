@@ -1,0 +1,216 @@
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.088 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               11.61     14.61       1.26     16.61       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.89x the expensive comparisons of binary (lower_bound),
+            1.98x of binary (branchless), 1.65x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.53x, SPC/binbl -> 0.50x, SPC/S&S -> 0.61x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1850       1642       1269        817 |     1.46x     2.26x     1.13x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253785388053)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.089 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               12.66     17.62       1.39     19.62       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.59x the expensive comparisons of binary (lower_bound),
+            1.65x of binary (branchless), 1.32x of S&S
+  branchless/lower_bound comparisons: 1.03x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.63x, SPC/binbl -> 0.61x, SPC/S&S -> 0.76x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       2155       1917       1276        846 |     1.69x     2.55x     1.12x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253750015765)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 3.088 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               20.86     23.86       1.14     25.86       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.16x the expensive comparisons of binary (lower_bound),
+            1.22x of binary (branchless), 1.31x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.86x, SPC/binbl -> 0.82x, SPC/S&S -> 0.77x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       2866       2410       1269        844 |     2.26x     3.39x     1.19x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253753376277)
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.088 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)                9.17     12.17       1.33     14.17       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 2.27x the expensive comparisons of binary (lower_bound),
+            2.38x of binary (branchless), 1.98x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.44x, SPC/binbl -> 0.42x, SPC/S&S -> 0.51x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1556       1651       1274        839 |     1.22x     1.86x     0.94x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253785388053)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.089 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               10.80     15.82       1.46     17.82       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.77x the expensive comparisons of binary (lower_bound),
+            1.83x of binary (branchless), 1.47x of S&S
+  branchless/lower_bound comparisons: 1.03x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.56x, SPC/binbl -> 0.55x, SPC/S&S -> 0.68x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1916       1926       1267        841 |     1.51x     2.28x     0.99x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253750015765)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 3.089 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               20.38     23.38       1.15     25.38       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.18x the expensive comparisons of binary (lower_bound),
+            1.24x of binary (branchless), 1.33x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST   grid = ZERO COST ONLY (X5/X12 dispersion run)
+  comparison-dominated limits: SPC/binlb -> 0.85x, SPC/binbl -> 0.81x, SPC/S&S -> 0.75x
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       2774       2414       1270        839 |     2.18x     3.31x     1.15x
+
+  => ZERO COST ONLY: no crossover bracket measured here.
+     Brackets come from the full THRESHOLD-grid run of this
+     harness. See scripts/dispersion.py --harness crossover.
+
+(sink 985514253753376277)

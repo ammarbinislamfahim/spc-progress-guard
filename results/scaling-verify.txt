@@ -1,0 +1,60 @@
+=========================================================
+ THE ADVERSARIAL-PLATEAU TABLE, RE-RUN UNDER THE
+ EVALUATED CONFIGURATION
+
+ The version of this table in earlier drafts came from the
+ v1 listing (alpha = 0.7, rho = 0.20, clamp on), whose bound
+ 9.32*log2(n) is about three times looser than the evaluated
+ C*ceil(log2 n) + 1. A HIGHER ratio here is therefore the
+ bound becoming honest, not the algorithm degrading.
+=========================================================
+
+=========================================================
+ ADVERSARIAL PLATEAU -- EVALUATED CONFIG, C = 2
+ alpha = 0, rho = beta = 0.50, slope clamp off, anchors = 4
+ 90% plateau at key 100, ascending tail, query = 101
+=========================================================
+           n       probes   log2(n)        bound      ratio      guard  correct
+  --------------------------------------------------------------------------------
+          50            8      5.64           13      0.615          3      yes
+         100           11      6.64           15      0.733          4      yes
+         500           12      8.97           19      0.632          5      yes
+        1000           12      9.97           21      0.571          5      yes
+        5000           12     12.29           27      0.444          5      yes
+       10000           12     13.29           29      0.414          5      yes
+       50000           12     15.61           33      0.364          5      yes
+      100000           12     16.61           35      0.343          5      yes
+      300000           12     18.19           39      0.308          5      yes
+     1000000           12     19.93           41      0.293          5      yes
+     5000000           12     22.25           47      0.255          5      yes
+    10000000           12     23.25           49      0.245          5      yes
+    50000000           12     25.58           53      0.226          5      yes
+   100000000           12     26.58           55      0.218          5      yes
+   200000000           12     27.58           57      0.211          5      yes
+
+  worst ratio to bound: 0.733   bound never breached: yes   all answers correct: yes
+
+=========================================================
+ ADVERSARIAL PLATEAU -- EVALUATED CONFIG, C = 3
+ alpha = 0, rho = beta = 0.50, slope clamp off, anchors = 4
+ 90% plateau at key 100, ascending tail, query = 101
+=========================================================
+           n       probes   log2(n)        bound      ratio      guard  correct
+  --------------------------------------------------------------------------------
+          50           10      5.64           19      0.526          0      yes
+         100           12      6.64           22      0.545          3      yes
+         500           18      8.97           28      0.643          5      yes
+        1000           24      9.97           31      0.774          6      yes
+        5000           28     12.29           40      0.700          9      yes
+       10000           27     13.29           43      0.628          8      yes
+       50000           41     15.61           49      0.837         12      yes
+      100000           43     16.61           52      0.827         13      yes
+      300000           44     18.19           58      0.759         14      yes
+     1000000           54     19.93           61      0.885         17      yes
+     5000000           51     22.25           70      0.729         16      yes
+    10000000           63     23.25           73      0.863         20      yes
+    50000000           68     25.58           79      0.861         22      yes
+   100000000           66     26.58           82      0.805         21      yes
+   200000000           76     27.58           85      0.894         24      yes
+
+  worst ratio to bound: 0.894   bound never breached: yes   all answers correct: yes

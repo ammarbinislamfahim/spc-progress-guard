@@ -1,0 +1,84 @@
+% Mathematics preamble, shared by BOTH PDF builds (revision item B5).
+%
+%   scripts/build_acmart.py   inlines this file into journal-acmart.tex
+%   scripts/generate_pdf.sh   passes it to pandoc as -H
+%
+% One file, two consumers, so the theorem numbering can never differ between
+% the submission PDF and the readable draft. Edit here, not in either build.
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+% ---------------------------------------------------------------------------
+%  THEOREM ENVIRONMENTS
+%
+%  acmart defines theorem/lemma/corollary itself, but off ONE shared counter
+%  numbered <section>.<n> -- which would print "Lemma 5.1 / Theorem 5.2 /
+%  Corollary 5.3". journal.md names them "Lemma 1", "Theorem 1" and
+%  "Corollary 1" in fourteen places of running prose, so each needs its OWN
+%  counter, numbered flat. Every acmart definition is guarded by
+%  \@ifundefined, so defining them here is what suppresses acmart's; the
+%  acmthm class option is deliberately left alone.
+%
+%  There is exactly one lemma, one theorem and one corollary in the paper, so
+%  each prints "1" by construction and the prose can name them literally. If a
+%  second one is ever added, convert those mentions to \ref -- the \label on
+%  each environment below is already in place for that.
+% ---------------------------------------------------------------------------
+
+\makeatletter
+% acmart supplies two theorem styles of its own. The generic draft build has
+% neither, so select acmplain only where amsthm has actually been told about
+% it (\newtheoremstyle{acmplain} is what defines \th@acmplain).
+\@ifundefined{th@acmplain}{}{\theoremstyle{acmplain}}
+\makeatother
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\makeatletter
+\@ifundefined{th@acmdefinition}{\theoremstyle{definition}}%
+                               {\theoremstyle{acmdefinition}}
+\makeatother
+% Unnumbered on purpose: the Remark is referred to as "the Remark", never by
+% number, and numbering it would introduce a figure the manuscript never cites.
+\newtheorem*{remark}{Remark}
+
+\makeatletter
+\@ifundefined{th@acmplain}{}{\theoremstyle{acmplain}}
+\makeatother
+
+% ---------------------------------------------------------------------------
+%  OPEN/CLOSE COMMANDS -- why these exist, because it is not obvious.
+%
+%  pandoc parses a complete `\begin{env} ... \end{env}` as ONE raw LaTeX block
+%  and then does NOT convert the Markdown inside it: backticks, *emphasis* and
+%  [@citations] reach the PDF literally. Verified 2026-11-27 with both a
+%  blank-line-separated and a tight form; both swallow the body.
+%
+%  Splitting each environment into two single commands defeats that: pandoc
+%  sees two unremarkable raw inline commands and converts everything between
+%  them as ordinary Markdown. Unbalanced \begin/\end inside macros is legal --
+%  \begin's \begingroup simply closes in the matching \...close command.
+%
+%  Names avoid the \end<env> pattern: \endlemma and friends are already
+%  defined by \newtheorem and \newcommand would refuse to redefine them.
+% ---------------------------------------------------------------------------
+
+\newcommand{\lemmaopen}{\begin{lemma}\label{lem:window}}
+\newcommand{\lemmaclose}{\end{lemma}}
+\newcommand{\theoremopen}{\begin{theorem}\label{thm:bound}}
+\newcommand{\theoremclose}{\end{theorem}}
+% Corollary 1 and the Remark both carry a parenthesised note, so these two
+% take it as a mandatory argument -- an empty optional one would typeset "()".
+\newcommand{\corollaryopen}[1]{\begin{corollary}[#1]\label{cor:comparisons}}
+\newcommand{\corollaryclose}{\end{corollary}}
+\newcommand{\remarkopen}[1]{\begin{remark}[#1]}
+\newcommand{\remarkclose}{\end{remark}}
+% amsthm's proof environment appends the QED tombstone itself, which is why
+% journal.md no longer carries a literal U+25A1 and build_acmart.py no longer
+% maps one.
+\newcommand{\proofopen}{\begin{proof}}
+\newcommand{\proofclose}{\end{proof}}

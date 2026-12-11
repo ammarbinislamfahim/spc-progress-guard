@@ -1,0 +1,35 @@
+=== ITP baseline verification ===
+  budget = ceil(log2 n) + 1 (relaxed variant, equation 7)
+  'iters' counts ITP bracketing queries only; 'probes' also
+  includes first-occurrence resolution on duplicates.
+
+  input family                             n queries   budget   maxIt    meanIt maxProbe   status
+  ------------------------------------------------------------------------------------------------
+  linear y=x                           10000    2000       15       5      4.94        5   ok
+  linear y=10x                         10000    2000       15       5      4.94        5   ok
+  uniform random                       10000    2000       15       8      4.23        9   ok
+  quadratic y=x^2                      10000    2000       15      15      9.04       15   ok
+  cubic y=(x/8)^3                      10000    2000       15      12      8.28       19   ok
+  plateau (100x100 duplicates)         10000    2000       15       1      1.00       14   ok
+  all-equal                            10000     500       15       1      1.00       23   ok
+  absent + out-of-range keys           10000    1002       15       4      3.98        4   ok
+  large values                           501     502       10      10      5.30       10   ok
+  int64 extremes                         502     502       10      10      8.75       10   ok
+  tiny n=1                                 1       8        0       0      0.00        0   ok
+  tiny n=2                                 2      11        2       0      0.00        0   ok
+  tiny n=3                                 3      14        3       1      0.50        1   ok
+  tiny n=4                                 4      17        3       2      0.82        2   ok
+  tiny n=5                                 5      20        4       2      0.95        2   ok
+  tiny n=6                                 6      23        4       3      1.22        3   ok
+  power of two n=2^8                     256    1000        9       3      2.97        3   ok
+  power of two n=2^9                     512    1000       10       4      3.96        4   ok
+  power of two n=2^10                   1024    1000       11       5      4.48        5   ok
+  power of two n=2^14                  16384    1000       15       5      4.98        5   ok
+
+  ------------------------------------------------------------------------------------------------
+  queries checked  : 18599
+  wrong answers    : 0
+  bound violations : 0
+
+RESULT: ITP returns the correct first occurrence on every query
+        and never exceeds ceil(log2 n) + 1 bracketing queries.

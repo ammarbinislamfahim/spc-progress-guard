@@ -1,0 +1,67 @@
+HOST STATE AT THE END OF THE SWEEP
+printf '  no_turbo      %s (want 1)\n'  "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo n/a)"
+printf '  min_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null || echo n/a)"
+printf '  max_perf_pct  %s (want 45)\n' "$(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null || echo n/a)"
+printf '  governors     %s (want performance)\n' "$(cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | tr '\n' ' ')"
+printf '  cpu0 MHz      %s (want ~1300, sampled under load)\n' "$(taskset -c 0 sh -c 'while :; do :; done' >/dev/null 2>&1 & P=$!; sleep 1; awk '/MHz/{print $4; exit}' /proc/cpuinfo; kill $P >/dev/null 2>&1)"
+printf '  taskset       %s\n' "taskset -c 0"
+printf '  huge pages    %s (want ~100%%, 1.6 GB probe; <95%% means REBOOT before quoting ns)\n' \
+  "$(python3 -c "import re;f=lambda:int(re.search(r'AnonHugePages: *([0-9]+)',open('/proc/meminfo').read()).group(1));b=f();x=bytearray(1600*1024*1024);[x.__setitem__(i,1) for i in range(0,len(x),4096)];print('%.0f%%'%(100*((f()-b)/1024)/1600))" 2>/dev/null || echo n/a)"
+
+MEDIAN AND IQR OF 10 PINNED RUNS -- ns/query
+harness: prefetch
+sources: results/prefetch-variants-run1.txt, results/prefetch-variants-run2.txt, results/prefetch-variants-run3.txt, results/prefetch-variants-run4.txt, results/prefetch-variants-run5.txt, results/prefetch-variants-run6.txt, results/prefetch-variants-run7.txt, results/prefetch-variants-run8.txt, results/prefetch-variants-run9.txt, results/prefetch-variants-run10.txt
+quartiles: statistics.quantiles(method='inclusive') = Hyndman-Fan type 7 = numpy.percentile default
+calibration: 30 blocks, ns/burn-iter 3.089-3.113, spread 0.78%
+
+algorithm                            min      q1  median      q3     max     IQR   IQR%  range%  /base
+------------------------------------------------------------------------------------------------------
+
+[books C=2]   base = none at 1833 ns
+bracket                             1713  1731.2    1763  1778.8    1835    47.6   2.7%    6.9%   0.96  <-- unstable range  <-- unstable IQR
+none                                1812  1813.7    1833  1845.2    1894    31.6   1.7%    4.5%   1.00
+pred+mid                            1700  1714.2    1756  1769.9    1798    55.6   3.2%    5.6%   0.96  <-- unstable range  <-- unstable IQR
+predicted                           1809  1828.9    1843  1864.2    1899    35.4   1.9%    4.9%   1.01
+
+[books C=3]   base = none at 1553 ns
+bracket                             1497  1511.4    1552  1570.7    1603    59.3   3.8%    6.9%   1.00  <-- unstable range  <-- unstable IQR
+none                                1532  1538.3    1553  1566.6    1594    28.3   1.8%    4.0%   1.00
+pred+mid                            1481  1497.1    1542  1547.4    1582    50.3   3.3%    6.5%   0.99  <-- unstable range  <-- unstable IQR
+predicted                           1501  1534.1    1558  1567.6    1572    33.6   2.2%    4.5%   1.00  <-- unstable IQR
+
+[wiki_ts C=2]   base = none at 2171 ns
+bracket                             2070  2083.2    2103  2132.9    2164    49.8   2.4%    4.5%   0.97  <-- unstable IQR
+none                                2154  2162.9    2171  2184.6    2216    21.7   1.0%    2.8%   1.00
+pred+mid                            2042  2057.2    2061  2088.5    2109    31.3   1.5%    3.3%   0.95
+predicted                           2145  2162.1    2184  2201.1    2221    39.0   1.8%    3.5%   1.01
+
+[wiki_ts C=3]   base = none at 1934 ns
+bracket                             1918  1929.1    1969  2004.5    2020    75.4   3.8%    5.2%   1.02  <-- unstable range  <-- unstable IQR
+none                                1897  1907.1    1934  1944.9    2001    37.8   2.0%    5.4%   1.00  <-- unstable range
+pred+mid                            1879  1886.2    1926  1952.1    1968    66.0   3.4%    4.6%   1.00  <-- unstable IQR
+predicted                           1892  1910.5    1932  1956.9    1966    46.3   2.4%    3.8%   1.00  <-- unstable IQR
+
+[fb C=2]   base = none at 2865 ns
+bracket                             2487  2497.4    2521  2532.2    2562    34.8   1.4%    3.0%   0.88
+none                                2821  2828.4    2865  2884.2    2923    55.8   1.9%    3.6%   1.00
+pred+mid                            2475  2484.3    2521  2542.8    2550    58.5   2.3%    3.0%   0.88  <-- unstable IQR
+predicted                           2809  2820.8    2872  2892.8    2924    72.0   2.5%    4.0%   1.00  <-- unstable IQR
+
+[fb C=3]   base = none at 2795 ns
+bracket                             2450  2465.9    2511  2517.7    2533    51.8   2.1%    3.3%   0.90  <-- unstable IQR
+none                                2757  2765.2    2795  2801.1    2861    35.9   1.3%    3.7%   1.00
+pred+mid                            2477  2479.5    2501  2534.7    2557    55.2   2.2%    3.2%   0.89  <-- unstable IQR
+predicted                           2740  2749.4    2789  2815.6    2823    66.3   2.4%    3.0%   1.00  <-- unstable IQR
+
+READING THIS TABLE
+  median  the figure to quote. Replaces the median of three.
+  IQR     q3 - q1 in ns. The dispersion to quote beside it.
+  range%  (max-min)/median, the statistic family-median.py printed,
+          kept so the 3-run instability flags can be checked against
+          ten runs. A range that shrinks under more runs was one run.
+  IQR%    IQR/median. >2% marks a timing a single run cannot pin down.
+
+Every row is the MINIMUM of the harness's internal reps, so this
+dispersion is BETWEEN-RUN only: it measures host state drift and page
+cache placement, not per-query variance. Query-level percentiles are
+revision item X6 and are not this file.

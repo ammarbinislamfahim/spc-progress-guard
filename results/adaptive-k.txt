@@ -1,0 +1,30 @@
+=========================================================
+ CAN k BE DERIVED FROM GAP DISPERSION?
+ n = 20000000  5000 queries  C = 3   ns/query, CPU pinned
+ gaps ~ Gamma(shape, mu/shape), so CV = 1/sqrt(shape) exactly
+=========================================================
+       CV  realised   k=0    k=4    k=8    k=10   k=12   k=14   k=16   k=18   k=20   k=22   best k
+  -------------------------------------------------------------------------------------------------
+     0.25     0.250    285    309    347    373    392    457    551    698    845    898        0
+     0.50     0.500    382    392    438    468    484    553    628    775    901    912        0
+     0.75     0.750    432    455    505    560    580    696    663    796    917    900        0
+     1.00     1.000    490    503    547    575    647    764    725    859    948    906        0
+     1.50     1.498    583    593    637    645    657    787    769    938   1034    939        0
+     2.00     1.995    647    722    745    715    731    768    810    916   1013    958        0
+     3.00     2.984    805    788    839    833    845    881    907    989   1079    983        4
+     4.00     3.973    881    872    893    910    928   1044   1001   1094   1037    944        4
+     6.00     5.945   1015   1027   1097   1040   1047   1165   1427   1020    993    916       22
+    10.00     9.904   1749   1876   1203   1474   1166   1191    977    902    932    901       22
+
+  HOW TO READ THIS
+    If best-k rises monotonically with CV, k is determined by
+    dispersion and can be made self-tuning from one cheap pass.
+    If it is flat, k is NOT set by dispersion alone and the
+    paper must keep it as a stated tuning parameter, and say so.
+    Real-data reference (median local gap CV at W=512, and the
+    k measured optimal in results/family-comparison.txt):
+      books   CV 1.08 -> k 12
+      wiki_ts CV 1.32 -> k 16
+      fb      CV 3.13 -> k 22
+    NOTE n here is 20000000, not 2e8, so k is shifted by
+    log2(2e8/n) = 3.3 relative to the real-data numbers.

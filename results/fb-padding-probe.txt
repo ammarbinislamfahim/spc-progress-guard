@@ -1,0 +1,24 @@
+=============================================================
+ WHAT THE NINE SYNTHETIC TAIL KEYS OF `fb` COST
+
+ Real keys end at index 199,999,990 (value 2^50). The last
+ nine entries are a linear ramp of constant gap 2^64/9 ending
+ exactly at UINT64_MAX -- generated padding. The evaluated
+ prefix n = 199,999,995 keeps FOUR of them.
+
+ Same query set in every row: 20000 present keys drawn only from
+ the real-key region. Keys loaded as uint64_t throughout.
+ Binary search is the control: it cannot care about the span.
+=============================================================
+  prefix                                  n    SPC C=2      fires    SPC C=3      fires     binary    wrong
+  --------------------------------------------------------------------------------------------------------
+  real keys only                  199999991      20.75       5.75      20.20       3.21      26.66        0
+  evaluated (4 padding keys)      199999995      20.77       5.77      20.37       3.26      26.66        0
+  whole file (9 padding keys)     200000000      24.36       7.55      25.51       5.02      26.66        0
+
+  SPC C=2: evaluated 20.77 vs real-only 20.75  =>  padding costs +0.02 probes (+0.1%)
+  SPC C=3: evaluated 20.37 vs real-only 20.20  =>  padding costs +0.17 probes (+0.9%)
+  binary : evaluated 26.66 vs real-only 26.66  (control; should move only with ceil(log2 n))
+  whole file, SPC C=2: 24.36  (all nine padding keys)
+
+  wrong answers across all rows: 0  (first-occurrence semantics verified)

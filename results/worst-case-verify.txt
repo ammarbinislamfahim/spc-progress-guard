@@ -1,0 +1,21 @@
+Max probes, alpha=0, rho=0.5, beta=0.5, no clamp; swept over C
+bound = C*ceil(log2 n / log2(1/max(1-rho,1-beta))) + 1  -- the '+1' is the probe on the last surviving element
+
+  plateau 100-runs           C=2 n=100000     bound=   35.0  mean=  1.00  MAX=   1 (3% of bound)  breach=0 wrong=0
+  plateau 100-runs           C=3 n=100000     bound=   52.0  mean=  1.00  MAX=   1 (2% of bound)  breach=0 wrong=0
+  plateau 100-runs           C=4 n=100000     bound=   69.0  mean=  1.00  MAX=   1 (1% of bound)  breach=0 wrong=0
+  cubic                      C=2 n=100000     bound=   35.0  mean= 10.08  MAX=  25 (71% of bound)  breach=0 wrong=0
+  cubic                      C=3 n=100000     bound=   52.0  mean=  9.78  MAX=  36 (69% of bound)  breach=0 wrong=0
+  cubic                      C=4 n=100000     bound=   69.0  mean=  9.07  MAX=  44 (64% of bound)  breach=0 wrong=0
+  single huge outlier        C=2 n=100000     bound=   35.0  mean=  1.00  MAX=   1 (3% of bound)  breach=0 wrong=0
+  single huge outlier        C=3 n=100000     bound=   52.0  mean=  1.00  MAX=   1 (2% of bound)  breach=0 wrong=0
+  single huge outlier        C=4 n=100000     bound=   69.0  mean=  1.00  MAX=   1 (1% of bound)  breach=0 wrong=0
+  books FULL 200M            C=2 n=200000000  bound=   57.0  mean= 11.59  MAX=  44 (77% of bound)  breach=0 wrong=0
+  books FULL 200M            C=3 n=200000000  bound=   85.0  mean=  9.16  MAX=  66 (78% of bound)  breach=0 wrong=0
+  books FULL 200M            C=4 n=200000000  bound=  113.0  mean=  8.68  MAX=  39 (35% of bound)  breach=0 wrong=0
+  wiki_ts FULL 200M          C=2 n=200000000  bound=   57.0  mean= 12.65  MAX=  41 (72% of bound)  breach=0 wrong=0
+  wiki_ts FULL 200M          C=3 n=200000000  bound=   85.0  mean= 10.80  MAX=  70 (82% of bound)  breach=0 wrong=0
+  wiki_ts FULL 200M          C=4 n=200000000  bound=  113.0  mean=  9.56  MAX=  57 (50% of bound)  breach=0 wrong=0
+  fb FULL 200M               C=2 n=199999991  bound=   57.0  mean= 20.85  MAX=  50 (88% of bound)  breach=0 wrong=0
+  fb FULL 200M               C=3 n=199999991  bound=   85.0  mean= 20.44  MAX=  76 (89% of bound)  breach=0 wrong=0
+  fb FULL 200M               C=4 n=199999991  bound=  113.0  mean= 15.50  MAX=  42 (37% of bound)  breach=0 wrong=0

@@ -1,0 +1,216 @@
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=2
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.095 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               11.61     14.61       1.26     16.61       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+
+  SPC saves 1.89x the expensive comparisons of binary, 1.65x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       1960       1726       1275 |     1.54x     1.14x
+           2        6.2 |       1980       1772       1413 |     1.40x     1.12x
+           5       15.5 |       1997       1845       1333 |     1.50x     1.08x
+          10       31.0 |       2012       1865       1431 |     1.41x     1.08x
+          15       46.4 |       2105       1927       1732 |     1.22x     1.09x
+          20       61.9 |       2086       2091       2082 |     1.00x     1.00x
+          30       92.9 |       2274       2971       2873 |     0.79x     0.77x
+          45      139.3 |       2546       3574       4155 |     0.61x     0.71x
+          70      216.7 |       3494       5414       6323 |     0.55x     0.65x
+         110      340.5 |       5123       8352       9741 |     0.53x     0.61x
+
+  => SPC beats BINARY in wall clock from about 93 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 62 ns per comparison
+
+(sink 989517863719376053)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=2
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.092 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               12.66     17.62       1.39     19.62       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+
+  SPC saves 1.59x the expensive comparisons of binary, 1.32x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       2350       2075       1283 |     1.83x     1.13x
+           2        6.2 |       2402       2139       1372 |     1.75x     1.12x
+           5       15.5 |       2403       2197       1341 |     1.79x     1.09x
+          10       30.9 |       2448       2236       1485 |     1.65x     1.09x
+          15       46.4 |       2538       2301       1788 |     1.42x     1.10x
+          20       61.8 |       2602       2399       2137 |     1.22x     1.08x
+          30       92.7 |       2791       3072       2938 |     0.95x     0.91x
+          45      139.1 |       3119       3525       4191 |     0.74x     0.88x
+          70      216.4 |       4213       5266       6419 |     0.66x     0.80x
+         110      340.1 |       6168       8110       9881 |     0.62x     0.76x
+
+  => SPC beats BINARY in wall clock from about 93 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 93 ns per comparison
+
+(sink 989517863573465365)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=2
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 3.099 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               20.86     23.86       1.14     25.86       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+
+  SPC saves 1.16x the expensive comparisons of binary, 1.31x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       2997       2506       1285 |     2.33x     1.20x
+           2        6.2 |       3031       2532       1370 |     2.21x     1.20x
+           5       15.5 |       3038       2532       1351 |     2.25x     1.20x
+          10       31.0 |       3089       2588       1454 |     2.12x     1.19x
+          15       46.5 |       3152       2654       1754 |     1.80x     1.19x
+          20       62.0 |       3237       2815       2134 |     1.52x     1.15x
+          30       93.0 |       3402       3475       2885 |     1.18x     0.98x
+          45      139.5 |       3924       4602       4125 |     0.95x     0.85x
+          70      217.0 |       5634       6976       6337 |     0.89x     0.81x
+         110      340.9 |       8357      10825       9740 |     0.86x     0.77x
+
+  => SPC beats BINARY in wall clock from about 139 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 93 ns per comparison
+
+(sink 989517863587327477)
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=3
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.090 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)                9.17     12.17       1.33     14.17       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+
+  SPC saves 2.27x the expensive comparisons of binary, 1.98x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       1645       1728       1274 |     1.29x     0.95x
+           2        6.2 |       1693       1823       1371 |     1.23x     0.93x
+           5       15.4 |       1711       1898       1348 |     1.27x     0.90x
+          10       30.9 |       1723       1913       1447 |     1.19x     0.90x
+          15       46.3 |       1759       1961       1764 |     1.00x     0.90x
+          20       61.8 |       1806       2102       2081 |     0.87x     0.86x
+          30       92.7 |       1881       2895       2886 |     0.65x     0.65x
+          45      139.0 |       2142       3535       4119 |     0.52x     0.61x
+          70      216.3 |       2909       5406       6324 |     0.46x     0.54x
+         110      339.9 |       4245       8369       9736 |     0.44x     0.51x
+
+  => SPC beats BINARY in wall clock from about 46 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 0 ns per comparison
+
+(sink 989517863719376053)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=3
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 3.107 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               10.80     15.82       1.46     17.82       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+
+  SPC saves 1.77x the expensive comparisons of binary, 1.47x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       2027       2034       1290 |     1.57x     1.00x
+           2        6.2 |       2078       2088       1364 |     1.52x     1.00x
+           5       15.5 |       2070       2143       1351 |     1.53x     0.97x
+          10       31.1 |       2134       2229       1479 |     1.44x     0.96x
+          15       46.6 |       2193       2257       1750 |     1.25x     0.97x
+          20       62.1 |       2259       2350       2123 |     1.06x     0.96x
+          30       93.2 |       2457       2858       2892 |     0.85x     0.86x
+          45      139.8 |       2846       3485       4182 |     0.68x     0.82x
+          70      217.5 |       3803       5267       6413 |     0.59x     0.72x
+         110      341.7 |       5534       8119       9878 |     0.56x     0.68x
+
+  => SPC beats BINARY in wall clock from about 93 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 0 ns per comparison
+
+(sink 989517863573465365)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=3
+ all three algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+=========================================================
+
+[1] CORRECTNESS
+  147201 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 3.091 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               20.38     23.38       1.15     25.38       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+
+  SPC saves 1.18x the expensive comparisons of binary, 1.33x of S&S
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  binary ns |   SPC/bin   SPC/S&S
+  ----------------------------------------------------------------------------------------
+           0        0.0 |       2884       2537       1279 |     2.25x     1.14x
+           2        6.2 |       2910       2533       1372 |     2.12x     1.15x
+           5       15.5 |       2919       2517       1347 |     2.17x     1.16x
+          10       30.9 |       2971       2634       1466 |     2.03x     1.13x
+          15       46.4 |       2984       2644       1733 |     1.72x     1.13x
+          20       61.8 |       3059       2826       2094 |     1.46x     1.08x
+          30       92.7 |       3232       3469       2883 |     1.12x     0.93x
+          45      139.1 |       3862       4630       4133 |     0.93x     0.83x
+          70      216.4 |       5536       6963       6318 |     0.88x     0.80x
+         110      340.0 |       8175      10823       9728 |     0.84x     0.76x
+
+  => SPC beats BINARY in wall clock from about 139 ns per comparison
+  => SPC beats SANTORO-SIDNEY from about 93 ns per comparison
+
+(sink 989517863587327477)

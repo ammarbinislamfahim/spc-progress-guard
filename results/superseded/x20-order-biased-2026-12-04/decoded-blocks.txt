@@ -1,0 +1,1135 @@
+  no_turbo      1 (want 1)
+  min_perf_pct  45 (want 45)
+  max_perf_pct  45 (want 45)
+  governors     performance  (want performance)
+  cpu0 MHz      1300.000 (want ~1300, sampled under load)
+  taskset       taskset -c 0
+  huge pages    100% (want ~100%, 1.6 GB probe; <95% means REBOOT before quoting ns)
+=========================================================
+ DECODED BLOCK COLUMN -- books FULL 200M C=2
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 2, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   full     80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   partial  80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 200000000
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62     14.62      1827       0       0
+  IBS 2021                         57     17.61     22.61     20.61      1695       0       0
+  Adaptive Search 2015             56     23.42     28.42     26.42      2170       0       0
+  Santoro-Sidney 1985              84     21.09     26.09     24.09      1598       0       0
+  Willard 1985                     84     23.69     28.69     26.69      1805       0       0
+  IOBS 2024                        29     27.55     32.55     30.55      2083       0       0
+  ITP 2026                         29     21.78     21.78     21.78      3325       0       0
+  binary (lower_bound)             28     26.66     27.66     27.66      1211       0       0
+  binary (branchless)              28     29.00     29.00     29.00       812       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91     10.69      1321       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22    137.26     11420    1481       0
+  SPC / best binary on the raw array: 2.25x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 2.25x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 2.25x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62      12.49    1599.3     11963     0.78x       0       0
+  IBS 2021                         57     17.61     22.61      19.73    2524.9     17609     1.15x       0       0
+  Adaptive Search 2015             56     23.42     28.42      23.72    3036.1     21432     1.40x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      20.81    2663.5     19384     1.27x       0       0
+  Willard 1985                     84     23.69     28.69      21.10    2701.3     19362     1.27x       0       0
+  IOBS 2024                        29     27.55     32.55      26.35    3373.0     23221     1.52x       0       0
+  ITP 2026                         29     21.78     21.78      19.20    2457.0     17867     1.17x       0       0
+  binary (lower_bound)             28     26.66     27.66      21.46    2746.3     16917     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.1     15277     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91      23.34    2987.9     18896     1.24x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.77    9315.1     67815     4.44x    1481       0
+  => cache    1 full block     SPC/best binary 0.78x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.78x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.78x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62      12.49     831.2      7612     0.82x       0       0
+  IBS 2021                         57     17.61     22.61      19.73    1278.4     10994     1.19x       0       0
+  Adaptive Search 2015             56     23.42     28.42      23.72    1546.5     13259     1.44x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      20.81    1363.3     12147     1.32x       0       0
+  Willard 1985                     84     23.69     28.69      21.10    1351.0     11879     1.29x       0       0
+  IOBS 2024                        29     27.55     32.55      26.35    1731.5     15285     1.66x       0       0
+  ITP 2026                         29     21.78     21.78      19.20    2172.9     16808     1.82x       0       0
+  binary (lower_bound)             28     26.66     27.66      21.46    1539.6     10798     1.17x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1541.2      9233     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91      23.34    1404.7     10455     1.13x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.77    4825.7     42164     4.57x    1481       0
+  => cache    1 up to offset   SPC/best binary 0.82x  SPC WINS
+  => cache    1 up to offset   SPC/best BOUNDED rival 0.82x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 up to offset   SPC/best of family 0.82x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62       7.74     991.3      8345     0.64x       0       0
+  IBS 2021                         57     17.61     22.61      13.56    1735.8     13250     1.02x       0       0
+  Adaptive Search 2015             56     23.42     28.42      15.31    1959.2     15392     1.19x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      16.28    2083.4     15932     1.23x       0       0
+  Willard 1985                     84     23.69     28.69      13.32    1705.5     13634     1.05x       0       0
+  IOBS 2024                        29     27.55     32.55      21.94    2808.6     19851     1.53x       0       0
+  ITP 2026                         29     21.78     21.78      17.88    2288.5     17009     1.31x       0       0
+  binary (lower_bound)             28     26.66     27.66      17.88    2288.5     14468     1.12x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    2289.6     12951     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       6.02     770.8      6234     0.48x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.42    9269.4     67262     5.19x    1481       0
+  => cache   64 full block     SPC/best binary 0.64x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.64x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 full block     SPC/best of family 1.34x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62       7.74     519.2      5722     0.74x       0       0
+  IBS 2021                         57     17.61     22.61      13.56     896.7      8738     1.13x       0       0
+  Adaptive Search 2015             56     23.42     28.42      15.31    1017.5     10156     1.31x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      16.28    1077.7     10348     1.34x       0       0
+  Willard 1985                     84     23.69     28.69      13.32     891.3      9141     1.18x       0       0
+  IOBS 2024                        29     27.55     32.55      21.94    1461.5     13395     1.73x       0       0
+  ITP 2026                         29     21.78     21.78      17.88    2141.3     16688     2.16x       0       0
+  binary (lower_bound)             28     26.66     27.66      17.88    1236.3      9126     1.18x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    1237.1      7724     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       6.02     399.6      4204     0.54x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.42    4823.3     41949     5.43x    1481       0
+  => cache   64 up to offset   SPC/best binary 0.74x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 0.74x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 up to offset   SPC/best of family 1.36x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62       7.32     937.4      7959     0.78x       0       0
+  IBS 2021                         57     17.61     22.61      13.19    1688.3     12902     1.26x       0       0
+  Adaptive Search 2015             56     23.42     28.42      14.88    1905.1     14954     1.47x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      15.86    2030.3     15572     1.53x       0       0
+  Willard 1985                     84     23.69     28.69      12.48    1596.8     13000     1.27x       0       0
+  IOBS 2024                        29     27.55     32.55      21.40    2738.6     19392     1.90x       0       0
+  ITP 2026                         29     21.78     21.78      17.81    2280.0     16987     1.66x       0       0
+  binary (lower_bound)             28     26.66     27.66      13.51    1728.7     11588     1.14x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     10207     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       5.48     701.7      5871     0.58x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      71.76    9185.0     66239     6.49x    1481       0
+  => cache 1024 full block     SPC/best binary 0.78x  SPC WINS
+  => cache 1024 full block     SPC/best BOUNDED rival 0.78x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 1.36x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     11.62     16.62       7.32     492.2      5502     0.91x       0       0
+  IBS 2021                         57     17.61     22.61      13.19     873.9      8483     1.40x       0       0
+  Adaptive Search 2015             56     23.42     28.42      14.88     991.4      9818     1.62x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      15.86    1051.9     10139     1.67x       0       0
+  Willard 1985                     84     23.69     28.69      12.48     834.7      8755     1.44x       0       0
+  IOBS 2024                        29     27.55     32.55      21.40    1427.7     13055     2.15x       0       0
+  ITP 2026                         29     21.78     21.78      17.81    2139.9     16577     2.73x       0       0
+  binary (lower_bound)             28     26.66     27.66      13.51     919.7      7337     1.21x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     920.6      6074     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       5.48     369.1      3993     0.66x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      71.76    4819.6     41654     6.86x    1481       0
+  => cache 1024 up to offset   SPC/best binary 0.91x  SPC WINS
+  => cache 1024 up to offset   SPC/best BOUNDED rival 0.91x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 up to offset   SPC/best of family 1.38x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+[4] T3 VERDICT -- books FULL 200M C=2
+  raw array:      SPC/best binary 2.25x  (SPC LOSES)
+  cache    1 full block     0.78x  (SPC 11963 ns, best binary 15277 ns)  SPC WINS
+  cache    1 up to offset   0.82x  (SPC 7612 ns, best binary 9233 ns)  SPC WINS
+  cache   64 full block     0.64x  (SPC 8345 ns, best binary 12951 ns)  SPC WINS
+  cache   64 up to offset   0.74x  (SPC 5722 ns, best binary 7724 ns)  SPC WINS
+  cache 1024 full block     0.78x  (SPC 7959 ns, best binary 10207 ns)  SPC WINS
+  cache 1024 up to offset   0.91x  (SPC 5502 ns, best binary 6074 ns)  SPC WINS
+  => SPC faster than the best BINARY SEARCH in 6 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, books FULL 200M C=2
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.78x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.82x vs binary (branchless)    SPC WINS
+  cache   64 full block     0.64x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   0.74x vs binary (branchless)    SPC WINS
+  cache 1024 full block     0.78x vs binary (branchless)    SPC WINS
+  cache 1024 up to offset   0.91x vs binary (branchless)    SPC WINS
+  => SPC faster than every BOUNDED rival in 6 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.78x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.82x vs binary (branchless)    SPC WINS
+  cache   64 full block     1.34x vs TIP 2019 (guard=4)     SPC LOSES
+  cache   64 up to offset   1.36x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 full block     1.36x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 up to offset   1.38x vs TIP 2019 (guard=4)     SPC LOSES
+  => SPC faster than EVERY other method in 2 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    "the fastest method with a worst-case bound" -- NOT
+    "faster than the alternatives". SPC leads every
+    bounded rival in all 6 configurations, and an
+    UNBOUNDED method is faster in 4 of them. Name it,
+    and cite 6.3 for where the unbounded methods break:
+    that is the trade the paper is actually selling.
+
+(sink 6158077943585120)
+=========================================================
+ DECODED BLOCK COLUMN -- wiki_ts FULL 200M C=2
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 2, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=64   full     80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   partial  80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 200000000
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59     17.59      2138       0       0
+  IBS 2021                         57     17.42     24.18     22.18      1812       0       0
+  Adaptive Search 2015             56     16.64     23.40     21.40      1764       0       0
+  Santoro-Sidney 1985              84     18.59     25.33     23.33      1855       0       0
+  Willard 1985                     84     25.74     32.71     30.71      2072       0       0
+  IOBS 2024                        29     25.87     32.72     30.72      2048       0       0
+  ITP 2026                         29     22.36     22.36     22.36      3520       0       0
+  binary (lower_bound)             28     25.23     28.05     28.05      1210       0       0
+  binary (branchless)              28     29.00     29.00     29.00       810       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92     11.28      1455       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06    111.13      4289    6522       0
+  SPC / best binary on the raw array: 2.64x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 2.64x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 2.64x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59      14.89    1906.4     13882     0.92x       0       0
+  IBS 2021                         57     17.42     24.18      20.64    2642.3     17959     1.19x       0       0
+  Adaptive Search 2015             56     16.64     23.40      19.80    2534.3     17924     1.19x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      19.61    2510.4     17788     1.18x       0       0
+  Willard 1985                     84     25.74     32.71      23.36    2990.1     21267     1.41x       0       0
+  IOBS 2024                        29     25.87     32.72      26.08    3338.5     22509     1.50x       0       0
+  ITP 2026                         29     22.36     22.36      19.11    2446.6     17861     1.19x       0       0
+  binary (lower_bound)             28     25.23     28.05      21.41    2740.1     16517     1.10x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.3     15042     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92      25.33    3241.8     19719     1.31x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      27.46    3514.9     26012     1.73x    6522       0
+  => cache    1 full block     SPC/best binary 0.92x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.92x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.92x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59      14.89     959.3      8723     0.96x       0       0
+  IBS 2021                         57     17.42     24.18      20.64    1336.4     11211     1.23x       0       0
+  Adaptive Search 2015             56     16.64     23.40      19.80    1282.3     11075     1.22x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      19.61    1284.7     11077     1.22x       0       0
+  Willard 1985                     84     25.74     32.71      23.36    1497.8     12862     1.41x       0       0
+  IOBS 2024                        29     25.87     32.72      26.08    1712.3     14538     1.60x       0       0
+  ITP 2026                         29     22.36     22.36      19.11     454.3      6583     0.72x       0       0
+  binary (lower_bound)             28     25.23     28.05      21.41    1536.0     10504     1.15x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1541.3      9098     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92      25.33    1374.4      9626     1.06x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      27.46    1803.3     16340     1.80x    6522       0
+  => cache    1 up to offset   SPC/best binary 0.96x  SPC WINS
+  => cache    1 up to offset   SPC/best BOUNDED rival 1.33x  SPC LOSES   (ITP 2026, bound 29)
+  => cache    1 up to offset   SPC/best of family 1.33x  SPC LOSES   (fastest rival: ITP 2026, bound 29)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59      10.14    1298.1     10561     0.82x       0       0
+  IBS 2021                         57     17.42     24.18      15.23    1950.1     14388     1.12x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.42    1845.6     14334     1.12x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      15.11    1934.5     14715     1.15x       0       0
+  Willard 1985                     84     25.74     32.71      15.19    1944.0     15322     1.20x       0       0
+  IOBS 2024                        29     25.87     32.72      21.70    2778.2     19460     1.52x       0       0
+  ITP 2026                         29     22.36     22.36      17.83    2282.3     17022     1.33x       0       0
+  binary (lower_bound)             28     25.23     28.05      17.86    2286.3     14226     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    2289.6     12810     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       7.11     910.3      7171     0.56x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.62    3406.9     25364     1.98x    6522       0
+  => cache   64 full block     SPC/best binary 0.82x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.82x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 full block     SPC/best of family 0.82x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59      10.14     670.1      7129     0.93x       0       0
+  IBS 2021                         57     17.42     24.18      15.23    1003.9      9530     1.25x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.42     950.3      9358     1.22x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      15.11    1001.9      9650     1.26x       0       0
+  Willard 1985                     84     25.74     32.71      15.19    1016.5     10327     1.35x       0       0
+  IOBS 2024                        29     25.87     32.72      21.70    1445.8     13151     1.72x       0       0
+  ITP 2026                         29     22.36     22.36      17.83     332.4      5940     0.78x       0       0
+  binary (lower_bound)             28     25.23     28.05      17.86    1234.3      9009     1.18x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    1237.2      7649     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       7.11     462.9      4741     0.62x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.62    1793.6     16262     2.13x    6522       0
+  => cache   64 up to offset   SPC/best binary 0.93x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 1.20x  SPC LOSES   (ITP 2026, bound 29)
+  => cache   64 up to offset   SPC/best of family 1.20x  SPC LOSES   (fastest rival: ITP 2026, bound 29)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59       9.60    1228.5     10106     1.01x       0       0
+  IBS 2021                         57     17.42     24.18      14.83    1898.1     14028     1.40x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.03    1795.9     14014     1.40x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      14.72    1883.7     14353     1.43x       0       0
+  Willard 1985                     84     25.74     32.71      14.18    1815.1     14522     1.45x       0       0
+  IOBS 2024                        29     25.87     32.72      21.17    2709.2     18935     1.89x       0       0
+  ITP 2026                         29     22.36     22.36      17.75    2271.5     16966     1.69x       0       0
+  binary (lower_bound)             28     25.23     28.05      13.49    1726.5     11296     1.13x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     10011     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       6.47     828.6      6659     0.67x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.17    3349.6     24862     2.48x    6522       0
+  => cache 1024 full block     SPC/best binary 1.01x  SPC LOSES
+  => cache 1024 full block     SPC/best BOUNDED rival 1.01x  SPC LOSES   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 1.01x  SPC LOSES   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     12.63     19.59       9.60     634.8      6906     1.15x       0       0
+  IBS 2021                         57     17.42     24.18      14.83     977.4      9347     1.56x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.03     924.8      9184     1.53x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      14.72     975.8      9456     1.57x       0       0
+  Willard 1985                     84     25.74     32.71      14.18     947.4      9858     1.64x       0       0
+  IOBS 2024                        29     25.87     32.72      21.17    1410.3     12845     2.14x       0       0
+  ITP 2026                         29     22.36     22.36      17.75     323.3      5929     0.99x       0       0
+  binary (lower_bound)             28     25.23     28.05      13.49     917.8      7278     1.21x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     920.7      6009     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       6.47     429.2      4514     0.75x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.17    1775.8     15990     2.66x    6522       0
+  => cache 1024 up to offset   SPC/best binary 1.15x  SPC LOSES
+  => cache 1024 up to offset   SPC/best BOUNDED rival 1.16x  SPC LOSES   (ITP 2026, bound 29)
+  => cache 1024 up to offset   SPC/best of family 1.16x  SPC LOSES   (fastest rival: ITP 2026, bound 29)
+
+[4] T3 VERDICT -- wiki_ts FULL 200M C=2
+  raw array:      SPC/best binary 2.64x  (SPC LOSES)
+  cache    1 full block     0.92x  (SPC 13882 ns, best binary 15042 ns)  SPC WINS
+  cache    1 up to offset   0.96x  (SPC 8723 ns, best binary 9098 ns)  SPC WINS
+  cache   64 full block     0.82x  (SPC 10561 ns, best binary 12810 ns)  SPC WINS
+  cache   64 up to offset   0.93x  (SPC 7129 ns, best binary 7649 ns)  SPC WINS
+  cache 1024 full block     1.01x  (SPC 10106 ns, best binary 10011 ns)  SPC LOSES
+  cache 1024 up to offset   1.15x  (SPC 6906 ns, best binary 6009 ns)  SPC LOSES
+  => SPC faster than the best BINARY SEARCH in 4 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, wiki_ts FULL 200M C=2
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.92x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.33x vs ITP 2026               SPC LOSES
+  cache   64 full block     0.82x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   1.20x vs ITP 2026               SPC LOSES
+  cache 1024 full block     1.01x vs binary (branchless)    SPC LOSES
+  cache 1024 up to offset   1.16x vs ITP 2026               SPC LOSES
+  => SPC faster than every BOUNDED rival in 2 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.92x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.33x vs ITP 2026               SPC LOSES
+  cache   64 full block     0.82x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   1.20x vs ITP 2026               SPC LOSES
+  cache 1024 full block     1.01x vs binary (branchless)    SPC LOSES
+  cache 1024 up to offset   1.16x vs ITP 2026               SPC LOSES
+  => SPC faster than EVERY other method in 2 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    CONDITIONAL even among bounded rivals: SPC leads in
+    2 of 6. Name the rival and the configuration; the
+    cache size is part of the claim, not a footnote.
+
+(sink 6172107616240552)
+=========================================================
+ DECODED BLOCK COLUMN -- fb FULL 200M C=2
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 2, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=64   full     80007 indices x3 orders, 0 mismatches, 1.40 bytes/key
+  ok  B=128 cache=64   partial  80007 indices x3 orders, 0 mismatches, 1.40 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 199999991
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84     23.84      2787       0       0
+  IBS 2021                         57     26.82     31.82     29.82      2395       0       0
+  Adaptive Search 2015             56     27.57     32.57     30.57      2430       0       0
+  Santoro-Sidney 1985              84     29.21     34.21     32.21      2361       0       0
+  Willard 1985                     84     23.95     28.95     26.95      2174       0       0
+  IOBS 2024                        29     27.66     32.66     30.66      1540       0       0
+  ITP 2026                         29     24.90     24.90     24.90      3717       0       0
+  binary (lower_bound)             28     26.67     27.67     27.67      1209       0       0
+  binary (branchless)              28     29.00     29.00     29.00       782       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00     24.44      2152       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39    999.99    121871   99999       0
+  SPC / best binary on the raw array: 3.57x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 3.57x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 3.57x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      18.10    2307.0     23491     0.96x       0       0
+  IBS 2021                         57     26.82     31.82      26.07    3318.9     31117     1.28x       0       0
+  Adaptive Search 2015             56     27.57     32.57      26.27    3345.0     32504     1.33x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      26.58    3384.8     32846     1.35x       0       0
+  Willard 1985                     84     23.95     28.95      20.22    2569.8     24825     1.02x       0       0
+  IOBS 2024                        29     27.66     32.66      26.46    3368.8     31015     1.27x       0       0
+  ITP 2026                         29     24.90     24.90      20.79    2652.3     27499     1.13x       0       0
+  binary (lower_bound)             28     26.67     27.67      21.46    2746.5     26496     1.09x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.4     24368     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00      35.37    4484.8     40412     1.66x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.99  127486.7   1334227    54.75x   99999       0
+  => cache    1 full block     SPC/best binary 0.96x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.96x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.96x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      18.10    1188.1     14241     1.04x       0       0
+  IBS 2021                         57     26.82     31.82      26.07    1685.2     18143     1.32x       0       0
+  Adaptive Search 2015             56     27.57     32.57      26.27    1701.7     18734     1.37x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      26.58    1742.9     19097     1.39x       0       0
+  Willard 1985                     84     23.95     28.95      20.22    1340.8     14911     1.09x       0       0
+  IOBS 2024                        29     27.66     32.66      26.46    1720.3     18190     1.33x       0       0
+  ITP 2026                         29     24.90     24.90      20.79    2161.9     24049     1.75x       0       0
+  binary (lower_bound)             28     26.67     27.67      21.46    1515.2     15340     1.12x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1514.0     13715     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00      35.37    2615.2     24282     1.77x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.99   64277.1    699748    51.02x   99999       0
+  => cache    1 up to offset   SPC/best binary 1.04x  SPC LOSES
+  => cache    1 up to offset   SPC/best BOUNDED rival 1.04x  SPC LOSES   (binary (branchless), bound 28)
+  => cache    1 up to offset   SPC/best of family 1.04x  SPC LOSES   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      11.47    1466.5     17315     0.82x       0       0
+  IBS 2021                         57     26.82     31.82      17.73    2267.8     24089     1.14x       0       0
+  Adaptive Search 2015             56     27.57     32.57      17.54    2242.7     24655     1.17x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      18.97    2426.0     26001     1.23x       0       0
+  Willard 1985                     84     23.95     28.95      12.44    1590.4     18332     0.87x       0       0
+  IOBS 2024                        29     27.66     32.66      21.62    2764.4     26927     1.27x       0       0
+  ITP 2026                         29     24.90     24.90      19.14    2441.2     25700     1.22x       0       0
+  binary (lower_bound)             28     26.67     27.67      17.89    2289.8     23032     1.09x       0       0
+  binary (branchless)              28     29.00     29.00      17.90    2290.8     21131     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       9.74    1244.8     14278     0.68x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.95  127481.4   1317560    62.35x   99999       0
+  => cache   64 full block     SPC/best binary 0.82x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.94x  SPC WINS   (Willard 1985, bound 84)
+  => cache   64 full block     SPC/best of family 1.21x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      11.47     792.5     11244     0.94x       0       0
+  IBS 2021                         57     26.82     31.82      17.73    1211.5     14849     1.24x       0       0
+  Adaptive Search 2015             56     27.57     32.57      17.54    1203.1     15166     1.27x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      18.97    1305.8     16052     1.34x       0       0
+  Willard 1985                     84     23.95     28.95      12.44     860.1     11735     0.98x       0       0
+  IOBS 2024                        29     27.66     32.66      21.62    1447.3     16306     1.37x       0       0
+  ITP 2026                         29     24.90     24.90      19.14    2111.6     23399     1.96x       0       0
+  binary (lower_bound)             28     26.67     27.67      17.89    1222.8     13518     1.13x       0       0
+  binary (branchless)              28     29.00     29.00      17.90    1222.4     11936     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       9.74     676.6      9134     0.77x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.95   64275.0    685312    57.42x   99999       0
+  => cache   64 up to offset   SPC/best binary 0.94x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 0.96x  SPC WINS   (Willard 1985, bound 84)
+  => cache   64 up to offset   SPC/best of family 1.23x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      10.84    1387.5     16742     1.01x       0       0
+  IBS 2021                         57     26.82     31.82      15.38    1968.9     21577     1.30x       0       0
+  Adaptive Search 2015             56     27.57     32.57      15.18    1942.7     22057     1.33x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      15.59    1996.0     22299     1.34x       0       0
+  Willard 1985                     84     23.95     28.95      11.39    1458.0     17245     1.04x       0       0
+  IOBS 2024                        29     27.66     32.66      16.82    2153.0     22053     1.33x       0       0
+  ITP 2026                         29     24.90     24.90      18.54    2364.5     25020     1.51x       0       0
+  binary (lower_bound)             28     26.67     27.67      13.51    1728.8     18451     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     16616     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       8.95    1145.1     13461     0.81x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     983.35  125868.6   1306099    78.60x   99999       0
+  => cache 1024 full block     SPC/best binary 1.01x  SPC LOSES
+  => cache 1024 full block     SPC/best BOUNDED rival 1.01x  SPC LOSES   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 1.24x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.84     25.84      10.84     754.9     10965     1.14x       0       0
+  IBS 2021                         57     26.82     31.82      15.38    1081.3     13889     1.44x       0       0
+  Adaptive Search 2015             56     27.57     32.57      15.18    1072.5     14155     1.47x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      15.59    1112.9     14507     1.50x       0       0
+  Willard 1985                     84     23.95     28.95      11.39     789.5     11190     1.16x       0       0
+  IOBS 2024                        29     27.66     32.66      16.82    1179.1     14153     1.47x       0       0
+  ITP 2026                         29     24.90     24.90      18.54    2081.9     23138     2.40x       0       0
+  binary (lower_bound)             28     26.67     27.67      13.51     917.7     11184     1.16x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     918.6      9646     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       8.95     615.8      8657     0.90x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     983.35   63739.1    687823    71.31x   99999       0
+  => cache 1024 up to offset   SPC/best binary 1.14x  SPC LOSES
+  => cache 1024 up to offset   SPC/best BOUNDED rival 1.14x  SPC LOSES   (binary (branchless), bound 28)
+  => cache 1024 up to offset   SPC/best of family 1.27x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+[4] T3 VERDICT -- fb FULL 200M C=2
+  raw array:      SPC/best binary 3.57x  (SPC LOSES)
+  cache    1 full block     0.96x  (SPC 23491 ns, best binary 24368 ns)  SPC WINS
+  cache    1 up to offset   1.04x  (SPC 14241 ns, best binary 13715 ns)  SPC LOSES
+  cache   64 full block     0.82x  (SPC 17315 ns, best binary 21131 ns)  SPC WINS
+  cache   64 up to offset   0.94x  (SPC 11244 ns, best binary 11936 ns)  SPC WINS
+  cache 1024 full block     1.01x  (SPC 16742 ns, best binary 16616 ns)  SPC LOSES
+  cache 1024 up to offset   1.14x  (SPC 10965 ns, best binary 9646 ns)  SPC LOSES
+  => SPC faster than the best BINARY SEARCH in 3 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, fb FULL 200M C=2
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.96x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.04x vs binary (branchless)    SPC LOSES
+  cache   64 full block     0.94x vs Willard 1985           SPC WINS
+  cache   64 up to offset   0.96x vs Willard 1985           SPC WINS
+  cache 1024 full block     1.01x vs binary (branchless)    SPC LOSES
+  cache 1024 up to offset   1.14x vs binary (branchless)    SPC LOSES
+  => SPC faster than every BOUNDED rival in 3 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.96x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.04x vs binary (branchless)    SPC LOSES
+  cache   64 full block     1.21x vs TIP 2019 (guard=4)     SPC LOSES
+  cache   64 up to offset   1.23x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 full block     1.24x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 up to offset   1.27x vs TIP 2019 (guard=4)     SPC LOSES
+  => SPC faster than EVERY other method in 1 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    CONDITIONAL even among bounded rivals: SPC leads in
+    3 of 6. Name the rival and the configuration; the
+    cache size is part of the claim, not a footnote.
+
+(sink 5613220182169208)
+=========================================================
+ DECODED BLOCK COLUMN -- books FULL 200M C=3
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 3, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   full     80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   partial  80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 200000000
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18     12.18      1509       0       0
+  IBS 2021                         57     17.61     22.61     20.61      1682       0       0
+  Adaptive Search 2015             56     23.42     28.42     26.42      2163       0       0
+  Santoro-Sidney 1985              84     21.09     26.09     24.09      1578       0       0
+  Willard 1985                     84     23.69     28.69     26.69      1797       0       0
+  IOBS 2024                        29     27.55     32.55     30.55      2079       0       0
+  ITP 2026                         29     21.78     21.78     21.78      3324       0       0
+  binary (lower_bound)             28     26.66     27.66     27.66      1208       0       0
+  binary (branchless)              28     29.00     29.00     29.00       781       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91     10.69      1283       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22    137.26     11221    1481       0
+  SPC / best binary on the raw array: 1.93x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 1.93x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 1.93x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18      10.10    1292.2      9442     0.62x       0       0
+  IBS 2021                         57     17.61     22.61      19.73    2524.9     17408     1.15x       0       0
+  Adaptive Search 2015             56     23.42     28.42      23.72    3036.1     21187     1.40x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      20.81    2663.5     19133     1.26x       0       0
+  Willard 1985                     84     23.69     28.69      21.10    2701.3     19223     1.27x       0       0
+  IOBS 2024                        29     27.55     32.55      26.35    3373.0     22966     1.52x       0       0
+  ITP 2026                         29     21.78     21.78      19.20    2457.0     17619     1.16x       0       0
+  binary (lower_bound)             28     26.66     27.66      21.46    2746.3     16678     1.10x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.1     15136     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91      23.34    2987.9     18777     1.24x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.77    9315.1     66917     4.42x    1481       0
+  => cache    1 full block     SPC/best binary 0.62x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.62x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.62x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18      10.10     675.1      6055     0.66x       0       0
+  IBS 2021                         57     17.61     22.61      19.73    1278.4     10836     1.18x       0       0
+  Adaptive Search 2015             56     23.42     28.42      23.72    1546.5     13058     1.43x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      20.81    1363.3     11998     1.31x       0       0
+  Willard 1985                     84     23.69     28.69      21.10    1351.0     11740     1.28x       0       0
+  IOBS 2024                        29     27.55     32.55      26.35    1731.5     15029     1.64x       0       0
+  ITP 2026                         29     21.78     21.78      19.20    2172.9     16660     1.82x       0       0
+  binary (lower_bound)             28     26.66     27.66      21.46    1539.6     10584     1.16x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1541.2      9158     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91      23.34    1404.7     10417     1.14x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.77    4825.7     41576     4.54x    1481       0
+  => cache    1 up to offset   SPC/best binary 0.66x  SPC WINS
+  => cache    1 up to offset   SPC/best BOUNDED rival 0.66x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 up to offset   SPC/best of family 0.66x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18       5.93     759.1      6424     0.50x       0       0
+  IBS 2021                         57     17.61     22.61      13.56    1735.8     13129     1.02x       0       0
+  Adaptive Search 2015             56     23.42     28.42      15.31    1959.2     15226     1.18x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      16.28    2083.4     15803     1.23x       0       0
+  Willard 1985                     84     23.69     28.69      13.32    1705.5     13536     1.05x       0       0
+  IOBS 2024                        29     27.55     32.55      21.94    2808.6     19664     1.53x       0       0
+  ITP 2026                         29     21.78     21.78      17.88    2288.5     16782     1.30x       0       0
+  binary (lower_bound)             28     26.66     27.66      17.88    2288.5     14280     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    2289.6     12860     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       6.02     770.8      6187     0.48x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.42    9269.4     66598     5.18x    1481       0
+  => cache   64 full block     SPC/best binary 0.50x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.50x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 full block     SPC/best of family 1.04x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18       5.93     398.6      4428     0.58x       0       0
+  IBS 2021                         57     17.61     22.61      13.56     896.7      8607     1.13x       0       0
+  Adaptive Search 2015             56     23.42     28.42      15.31    1017.5     10030     1.31x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      16.28    1077.7     10211     1.34x       0       0
+  Willard 1985                     84     23.69     28.69      13.32     891.3      9064     1.19x       0       0
+  IOBS 2024                        29     27.55     32.55      21.94    1461.5     13216     1.73x       0       0
+  ITP 2026                         29     21.78     21.78      17.88    2141.3     16483     2.16x       0       0
+  binary (lower_bound)             28     26.66     27.66      17.88    1236.3      8985     1.18x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    1237.1      7632     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       6.02     399.6      4166     0.55x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      72.42    4823.3     41360     5.42x    1481       0
+  => cache   64 up to offset   SPC/best binary 0.58x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 0.58x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 up to offset   SPC/best of family 1.06x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18       5.61     717.5      6161     0.61x       0       0
+  IBS 2021                         57     17.61     22.61      13.19    1688.3     12812     1.27x       0       0
+  Adaptive Search 2015             56     23.42     28.42      14.88    1905.1     14845     1.47x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      15.86    2030.3     15422     1.53x       0       0
+  Willard 1985                     84     23.69     28.69      12.48    1596.8     12856     1.27x       0       0
+  IOBS 2024                        29     27.55     32.55      21.40    2738.6     19173     1.90x       0       0
+  ITP 2026                         29     21.78     21.78      17.81    2280.0     16772     1.66x       0       0
+  binary (lower_bound)             28     26.66     27.66      13.51    1728.7     11371     1.12x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     10112     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       5.48     701.7      5768     0.57x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      71.76    9185.0     66132     6.54x    1481       0
+  => cache 1024 full block     SPC/best binary 0.61x  SPC WINS
+  => cache 1024 full block     SPC/best BOUNDED rival 0.61x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 1.07x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent      9.18     14.18       5.61     377.8      4318     0.71x       0       0
+  IBS 2021                         57     17.61     22.61      13.19     873.9      8493     1.40x       0       0
+  Adaptive Search 2015             56     23.42     28.42      14.88     991.4      9831     1.62x       0       0
+  Santoro-Sidney 1985              84     21.09     26.09      15.86    1051.9     10059     1.66x       0       0
+  Willard 1985                     84     23.69     28.69      12.48     834.7      8717     1.44x       0       0
+  IOBS 2024                        29     27.55     32.55      21.40    1427.7     12988     2.14x       0       0
+  ITP 2026                         29     21.78     21.78      17.81    2139.9     16534     2.73x       0       0
+  binary (lower_bound)             28     26.66     27.66      13.51     919.7      7321     1.21x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     920.6      6065     1.00x       0       0
+  TIP 2019 (guard=4)             none      9.69     33.91       5.48     369.1      3978     0.66x       0       0
+  SIP 2019 (guard=4)             none    136.27    222.22      71.76    4819.6     41481     6.84x    1481       0
+  => cache 1024 up to offset   SPC/best binary 0.71x  SPC WINS
+  => cache 1024 up to offset   SPC/best BOUNDED rival 0.71x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 up to offset   SPC/best of family 1.09x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+[4] T3 VERDICT -- books FULL 200M C=3
+  raw array:      SPC/best binary 1.93x  (SPC LOSES)
+  cache    1 full block     0.62x  (SPC 9442 ns, best binary 15136 ns)  SPC WINS
+  cache    1 up to offset   0.66x  (SPC 6055 ns, best binary 9158 ns)  SPC WINS
+  cache   64 full block     0.50x  (SPC 6424 ns, best binary 12860 ns)  SPC WINS
+  cache   64 up to offset   0.58x  (SPC 4428 ns, best binary 7632 ns)  SPC WINS
+  cache 1024 full block     0.61x  (SPC 6161 ns, best binary 10112 ns)  SPC WINS
+  cache 1024 up to offset   0.71x  (SPC 4318 ns, best binary 6065 ns)  SPC WINS
+  => SPC faster than the best BINARY SEARCH in 6 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, books FULL 200M C=3
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.62x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.66x vs binary (branchless)    SPC WINS
+  cache   64 full block     0.50x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   0.58x vs binary (branchless)    SPC WINS
+  cache 1024 full block     0.61x vs binary (branchless)    SPC WINS
+  cache 1024 up to offset   0.71x vs binary (branchless)    SPC WINS
+  => SPC faster than every BOUNDED rival in 6 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.62x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.66x vs binary (branchless)    SPC WINS
+  cache   64 full block     1.04x vs TIP 2019 (guard=4)     SPC LOSES
+  cache   64 up to offset   1.06x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 full block     1.07x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 up to offset   1.09x vs TIP 2019 (guard=4)     SPC LOSES
+  => SPC faster than EVERY other method in 2 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    "the fastest method with a worst-case bound" -- NOT
+    "faster than the alternatives". SPC leads every
+    bounded rival in all 6 configurations, and an
+    UNBOUNDED method is faster in 4 of them. Name it,
+    and cite 6.3 for where the unbounded methods break:
+    that is the trade the paper is actually selling.
+
+(sink 6158077943585120)
+=========================================================
+ DECODED BLOCK COLUMN -- wiki_ts FULL 200M C=3
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 3, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.34 bytes/key
+  ok  B=128 cache=64   full     80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   partial  80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 200000000
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80     15.80      1891       0       0
+  IBS 2021                         57     17.42     24.18     22.18      1801       0       0
+  Adaptive Search 2015             56     16.64     23.40     21.40      1750       0       0
+  Santoro-Sidney 1985              84     18.59     25.33     23.33      1830       0       0
+  Willard 1985                     84     25.74     32.71     30.71      2062       0       0
+  IOBS 2024                        29     25.87     32.72     30.72      2047       0       0
+  ITP 2026                         29     22.36     22.36     22.36      3478       0       0
+  binary (lower_bound)             28     25.23     28.05     28.05      1198       0       0
+  binary (branchless)              28     29.00     29.00     29.00       781       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92     11.28      1441       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06    111.13      4244    6522       0
+  SPC / best binary on the raw array: 2.42x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 2.42x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 2.42x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80      12.92    1653.2     11939     0.79x       0       0
+  IBS 2021                         57     17.42     24.18      20.64    2642.3     17902     1.19x       0       0
+  Adaptive Search 2015             56     16.64     23.40      19.80    2534.3     17876     1.19x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      19.61    2510.4     17738     1.18x       0       0
+  Willard 1985                     84     25.74     32.71      23.36    2990.1     21242     1.41x       0       0
+  IOBS 2024                        29     25.87     32.72      26.08    3338.5     22437     1.49x       0       0
+  ITP 2026                         29     22.36     22.36      19.11    2446.6     17801     1.18x       0       0
+  binary (lower_bound)             28     25.23     28.05      21.41    2740.1     16476     1.10x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.3     15043     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92      25.33    3241.8     19713     1.31x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      27.46    3514.9     25905     1.72x    6522       0
+  => cache    1 full block     SPC/best binary 0.79x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.79x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.79x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80      12.92     829.0      7423     0.82x       0       0
+  IBS 2021                         57     17.42     24.18      20.64    1336.4     11159     1.23x       0       0
+  Adaptive Search 2015             56     16.64     23.40      19.80    1282.3     11035     1.21x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      19.61    1284.7     11038     1.21x       0       0
+  Willard 1985                     84     25.74     32.71      23.36    1497.8     12841     1.41x       0       0
+  IOBS 2024                        29     25.87     32.72      26.08    1712.3     14538     1.60x       0       0
+  ITP 2026                         29     22.36     22.36      19.11     454.3      6556     0.72x       0       0
+  binary (lower_bound)             28     25.23     28.05      21.41    1536.0     10493     1.15x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1541.3      9090     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92      25.33    1374.4      9608     1.06x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      27.46    1803.3     16273     1.79x    6522       0
+  => cache    1 up to offset   SPC/best binary 0.82x  SPC WINS
+  => cache    1 up to offset   SPC/best BOUNDED rival 1.13x  SPC LOSES   (ITP 2026, bound 29)
+  => cache    1 up to offset   SPC/best of family 1.13x  SPC LOSES   (fastest rival: ITP 2026, bound 29)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80       8.44    1080.8      8874     0.69x       0       0
+  IBS 2021                         57     17.42     24.18      15.23    1950.1     14346     1.12x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.42    1845.6     14295     1.12x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      15.11    1934.5     14674     1.15x       0       0
+  Willard 1985                     84     25.74     32.71      15.19    1944.0     15288     1.20x       0       0
+  IOBS 2024                        29     25.87     32.72      21.70    2778.2     19416     1.52x       0       0
+  ITP 2026                         29     22.36     22.36      17.83    2282.3     17029     1.33x       0       0
+  binary (lower_bound)             28     25.23     28.05      17.86    2286.3     14156     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    2289.6     12771     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       7.11     910.3      7142     0.56x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.62    3406.9     25264     1.98x    6522       0
+  => cache   64 full block     SPC/best binary 0.69x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.69x  SPC WINS   (binary (branchless), bound 28)
+  => cache   64 full block     SPC/best of family 0.69x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80       8.44     559.2      6001     0.79x       0       0
+  IBS 2021                         57     17.42     24.18      15.23    1003.9      9452     1.25x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.42     950.3      9303     1.23x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      15.11    1001.9      9548     1.26x       0       0
+  Willard 1985                     84     25.74     32.71      15.19    1016.5     10239     1.35x       0       0
+  IOBS 2024                        29     25.87     32.72      21.70    1445.8     13049     1.72x       0       0
+  ITP 2026                         29     22.36     22.36      17.83     332.4      5925     0.78x       0       0
+  binary (lower_bound)             28     25.23     28.05      17.86    1234.3      8937     1.18x       0       0
+  binary (branchless)              28     29.00     29.00      17.89    1237.2      7587     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       7.11     462.9      4715     0.62x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.62    1793.6     16114     2.12x    6522       0
+  => cache   64 up to offset   SPC/best binary 0.79x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 1.01x  SPC LOSES   (ITP 2026, bound 29)
+  => cache   64 up to offset   SPC/best of family 1.01x  SPC LOSES   (fastest rival: ITP 2026, bound 29)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80       7.99    1022.7      8501     0.85x       0       0
+  IBS 2021                         57     17.42     24.18      14.83    1898.1     14033     1.40x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.03    1795.9     13997     1.40x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      14.72    1883.7     14359     1.43x       0       0
+  Willard 1985                     84     25.74     32.71      14.18    1815.1     14529     1.45x       0       0
+  IOBS 2024                        29     25.87     32.72      21.17    2709.2     18944     1.89x       0       0
+  ITP 2026                         29     22.36     22.36      17.75    2271.5     17028     1.70x       0       0
+  binary (lower_bound)             28     25.23     28.05      13.49    1726.5     11288     1.13x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     10021     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       6.47     828.6      6668     0.67x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.17    3349.6     24901     2.48x    6522       0
+  => cache 1024 full block     SPC/best binary 0.85x  SPC WINS
+  => cache 1024 full block     SPC/best BOUNDED rival 0.85x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 0.85x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     10.78     17.80       7.99     529.7      5846     0.97x       0       0
+  IBS 2021                         57     17.42     24.18      14.83     977.4      9354     1.55x       0       0
+  Adaptive Search 2015             56     16.64     23.40      14.03     924.8      9204     1.53x       0       0
+  Santoro-Sidney 1985              84     18.59     25.33      14.72     975.8      9449     1.57x       0       0
+  Willard 1985                     84     25.74     32.71      14.18     947.4      9873     1.64x       0       0
+  IOBS 2024                        29     25.87     32.72      21.17    1410.3     12862     2.13x       0       0
+  ITP 2026                         29     22.36     22.36      17.75     323.3      5951     0.99x       0       0
+  binary (lower_bound)             28     25.23     28.05      13.49     917.8      7272     1.21x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     920.7      6030     1.00x       0       0
+  TIP 2019 (guard=4)             none      8.62     35.92       6.47     429.2      4533     0.75x       1       0
+  SIP 2019 (guard=4)             none    107.12    142.06      26.17    1775.8     15998     2.65x    6522       0
+  => cache 1024 up to offset   SPC/best binary 0.97x  SPC WINS
+  => cache 1024 up to offset   SPC/best BOUNDED rival 0.98x  SPC WINS   (ITP 2026, bound 29)
+  => cache 1024 up to offset   SPC/best of family 0.98x  SPC WINS   (fastest rival: ITP 2026, bound 29)
+
+[4] T3 VERDICT -- wiki_ts FULL 200M C=3
+  raw array:      SPC/best binary 2.42x  (SPC LOSES)
+  cache    1 full block     0.79x  (SPC 11939 ns, best binary 15043 ns)  SPC WINS
+  cache    1 up to offset   0.82x  (SPC 7423 ns, best binary 9090 ns)  SPC WINS
+  cache   64 full block     0.69x  (SPC 8874 ns, best binary 12771 ns)  SPC WINS
+  cache   64 up to offset   0.79x  (SPC 6001 ns, best binary 7587 ns)  SPC WINS
+  cache 1024 full block     0.85x  (SPC 8501 ns, best binary 10021 ns)  SPC WINS
+  cache 1024 up to offset   0.97x  (SPC 5846 ns, best binary 6030 ns)  SPC WINS
+  => SPC faster than the best BINARY SEARCH in 6 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, wiki_ts FULL 200M C=3
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.79x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.13x vs ITP 2026               SPC LOSES
+  cache   64 full block     0.69x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   1.01x vs ITP 2026               SPC LOSES
+  cache 1024 full block     0.85x vs binary (branchless)    SPC WINS
+  cache 1024 up to offset   0.98x vs ITP 2026               SPC WINS
+  => SPC faster than every BOUNDED rival in 4 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.79x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   1.13x vs ITP 2026               SPC LOSES
+  cache   64 full block     0.69x vs binary (branchless)    SPC WINS
+  cache   64 up to offset   1.01x vs ITP 2026               SPC LOSES
+  cache 1024 full block     0.85x vs binary (branchless)    SPC WINS
+  cache 1024 up to offset   0.98x vs ITP 2026               SPC WINS
+  => SPC faster than EVERY other method in 4 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    CONDITIONAL even among bounded rivals: SPC leads in
+    4 of 6. Name the rival and the configuration; the
+    cache size is part of the claim, not a footnote.
+
+(sink 6172107616240552)
+=========================================================
+ DECODED BLOCK COLUMN -- fb FULL 200M C=3
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 3, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.39 bytes/key
+  ok  B=128 cache=64   full     80007 indices x3 orders, 0 mismatches, 1.40 bytes/key
+  ok  B=128 cache=64   partial  80007 indices x3 orders, 0 mismatches, 1.40 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 199999991
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                     bound    probes     reads      cmps        ns  capped   wrong
+  --------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29     23.29      2693       0       0
+  IBS 2021                         57     26.82     31.82     29.82      2392       0       0
+  Adaptive Search 2015             56     27.57     32.57     30.57      2432       0       0
+  Santoro-Sidney 1985              84     29.21     34.21     32.21      2360       0       0
+  Willard 1985                     84     23.95     28.95     26.95      2171       0       0
+  IOBS 2024                        29     27.66     32.66     30.66      1537       0       0
+  ITP 2026                         29     24.90     24.90     24.90      3747       0       0
+  binary (lower_bound)             28     26.67     27.67     27.67      1211       0       0
+  binary (branchless)              28     29.00     29.00     29.00       782       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00     24.44      2153       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39    999.99    121880   99999       0
+  SPC / best binary on the raw array: 3.44x  (SPC LOSES)
+  SPC / best BOUNDED rival on the raw array: 3.44x  (binary (branchless))  (SPC LOSES)
+  SPC / best of the family on the raw array: 3.44x  (fastest rival: binary (branchless))  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29      16.72    2130.3     21223     0.87x       0       0
+  IBS 2021                         57     26.82     31.82      26.07    3318.9     31105     1.28x       0       0
+  Adaptive Search 2015             56     27.57     32.57      26.27    3345.0     32409     1.33x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      26.58    3384.8     32845     1.35x       0       0
+  Willard 1985                     84     23.95     28.95      20.22    2569.8     24829     1.02x       0       0
+  IOBS 2024                        29     27.66     32.66      26.46    3368.8     31064     1.27x       0       0
+  ITP 2026                         29     24.90     24.90      20.79    2652.3     27488     1.13x       0       0
+  binary (lower_bound)             28     26.67     27.67      21.46    2746.5     26410     1.08x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    2750.4     24373     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00      35.37    4484.8     40360     1.66x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.99  127486.7   1335621    54.80x   99999       0
+  => cache    1 full block     SPC/best binary 0.87x  SPC WINS
+  => cache    1 full block     SPC/best BOUNDED rival 0.87x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 full block     SPC/best of family 0.87x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29      16.72    1104.0     12939     0.94x       0       0
+  IBS 2021                         57     26.82     31.82      26.07    1685.2     18070     1.32x       0       0
+  Adaptive Search 2015             56     27.57     32.57      26.27    1701.7     18701     1.36x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      26.58    1742.9     19020     1.39x       0       0
+  Willard 1985                     84     23.95     28.95      20.22    1340.8     14889     1.09x       0       0
+  IOBS 2024                        29     27.66     32.66      26.46    1720.3     18252     1.33x       0       0
+  ITP 2026                         29     24.90     24.90      20.79    2161.9     24049     1.75x       0       0
+  binary (lower_bound)             28     26.67     27.67      21.46    1515.2     15353     1.12x       0       0
+  binary (branchless)              28     29.00     29.00      21.49    1514.0     13722     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00      35.37    2615.2     24236     1.77x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.99   64277.1    699547    50.98x   99999       0
+  => cache    1 up to offset   SPC/best binary 0.94x  SPC WINS
+  => cache    1 up to offset   SPC/best BOUNDED rival 0.94x  SPC WINS   (binary (branchless), bound 28)
+  => cache    1 up to offset   SPC/best of family 0.94x  SPC WINS   (fastest rival: binary (branchless), bound 28)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29       9.91    1266.8     15164     0.72x       0       0
+  IBS 2021                         57     26.82     31.82      17.73    2267.8     24059     1.14x       0       0
+  Adaptive Search 2015             56     27.57     32.57      17.54    2242.7     24661     1.17x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      18.97    2426.0     25992     1.23x       0       0
+  Willard 1985                     84     23.95     28.95      12.44    1590.4     18316     0.87x       0       0
+  IOBS 2024                        29     27.66     32.66      21.62    2764.4     26953     1.27x       0       0
+  ITP 2026                         29     24.90     24.90      19.14    2441.2     25700     1.22x       0       0
+  binary (lower_bound)             28     26.67     27.67      17.89    2289.8     23023     1.09x       0       0
+  binary (branchless)              28     29.00     29.00      17.90    2290.8     21151     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       9.74    1244.8     14284     0.68x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.95  127481.4   1319299    62.38x   99999       0
+  => cache   64 full block     SPC/best binary 0.72x  SPC WINS
+  => cache   64 full block     SPC/best BOUNDED rival 0.83x  SPC WINS   (Willard 1985, bound 84)
+  => cache   64 full block     SPC/best of family 1.06x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29       9.91     692.6     10031     0.84x       0       0
+  IBS 2021                         57     26.82     31.82      17.73    1211.5     14828     1.24x       0       0
+  Adaptive Search 2015             56     27.57     32.57      17.54    1203.1     15142     1.27x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      18.97    1305.8     16017     1.34x       0       0
+  Willard 1985                     84     23.95     28.95      12.44     860.1     11723     0.98x       0       0
+  IOBS 2024                        29     27.66     32.66      21.62    1447.3     16346     1.37x       0       0
+  ITP 2026                         29     24.90     24.90      19.14    2111.6     23387     1.96x       0       0
+  binary (lower_bound)             28     26.67     27.67      17.89    1222.8     13519     1.13x       0       0
+  binary (branchless)              28     29.00     29.00      17.90    1222.4     11930     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       9.74     676.6      9141     0.77x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     995.95   64275.0    685964    57.50x   99999       0
+  => cache   64 up to offset   SPC/best binary 0.84x  SPC WINS
+  => cache   64 up to offset   SPC/best BOUNDED rival 0.86x  SPC WINS   (Willard 1985, bound 84)
+  => cache   64 up to offset   SPC/best of family 1.10x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29       9.36    1197.9     14687     0.89x       0       0
+  IBS 2021                         57     26.82     31.82      15.38    1968.9     21608     1.30x       0       0
+  Adaptive Search 2015             56     27.57     32.57      15.18    1942.7     22080     1.33x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      15.59    1996.0     22325     1.35x       0       0
+  Willard 1985                     84     23.95     28.95      11.39    1458.0     17232     1.04x       0       0
+  IOBS 2024                        29     27.66     32.66      16.82    2153.0     22075     1.33x       0       0
+  ITP 2026                         29     24.90     24.90      18.54    2364.5     25036     1.51x       0       0
+  binary (lower_bound)             28     26.67     27.67      13.51    1728.8     18443     1.11x       0       0
+  binary (branchless)              28     29.00     29.00      13.51    1729.9     16590     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       8.95    1145.1     13451     0.81x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     983.35  125868.6   1307359    78.80x   99999       0
+  => cache 1024 full block     SPC/best binary 0.89x  SPC WINS
+  => cache 1024 full block     SPC/best BOUNDED rival 0.89x  SPC WINS   (binary (branchless), bound 28)
+  => cache 1024 full block     SPC/best of family 1.09x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.40 bytes/key
+  algorithm                     bound    probes     reads  decodes/q    keys/q        ns vs binary  capped   wrong
+  --------------------------------------------------------------------------------------------------------------------
+  SPC                     C-dependent     20.29     25.29       9.36     659.7      9797     1.02x       0       0
+  IBS 2021                         57     26.82     31.82      15.38    1081.3     13864     1.44x       0       0
+  Adaptive Search 2015             56     27.57     32.57      15.18    1072.5     14120     1.46x       0       0
+  Santoro-Sidney 1985              84     29.21     34.21      15.59    1112.9     14486     1.50x       0       0
+  Willard 1985                     84     23.95     28.95      11.39     789.5     11187     1.16x       0       0
+  IOBS 2024                        29     27.66     32.66      16.82    1179.1     14189     1.47x       0       0
+  ITP 2026                         29     24.90     24.90      18.54    2081.9     23178     2.40x       0       0
+  binary (lower_bound)             28     26.67     27.67      13.51     917.7     11188     1.16x       0       0
+  binary (branchless)              28     29.00     29.00      13.51     918.6      9639     1.00x       0       0
+  TIP 2019 (guard=4)             none     23.44     61.00       8.95     615.8      8655     0.90x       0       0
+  SIP 2019 (guard=4)             none    999.99   2000.39     983.35   63739.1    687378    71.31x   99999       0
+  => cache 1024 up to offset   SPC/best binary 1.02x  SPC LOSES
+  => cache 1024 up to offset   SPC/best BOUNDED rival 1.02x  SPC LOSES   (binary (branchless), bound 28)
+  => cache 1024 up to offset   SPC/best of family 1.13x  SPC LOSES   (fastest rival: TIP 2019 (guard=4), bound none)
+
+[4] T3 VERDICT -- fb FULL 200M C=3
+  raw array:      SPC/best binary 3.44x  (SPC LOSES)
+  cache    1 full block     0.87x  (SPC 21223 ns, best binary 24373 ns)  SPC WINS
+  cache    1 up to offset   0.94x  (SPC 12939 ns, best binary 13722 ns)  SPC WINS
+  cache   64 full block     0.72x  (SPC 15164 ns, best binary 21151 ns)  SPC WINS
+  cache   64 up to offset   0.84x  (SPC 10031 ns, best binary 11930 ns)  SPC WINS
+  cache 1024 full block     0.89x  (SPC 14687 ns, best binary 16590 ns)  SPC WINS
+  cache 1024 up to offset   1.02x  (SPC 9797 ns, best binary 9639 ns)  SPC LOSES
+  => SPC faster than the best BINARY SEARCH in 5 of 6 encoded configurations
+
+[5] X20 VERDICT -- the whole Table 4 family, fb FULL 200M C=3
+    [4] above answers "does SPC beat binary search in a
+    compressed column". This answers "does anything beat
+    SPC there", which is what Section 7.4 claims.
+
+  (a) against every method that HAS a worst-case bound:
+  cache    1 full block     0.87x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.94x vs binary (branchless)    SPC WINS
+  cache   64 full block     0.83x vs Willard 1985           SPC WINS
+  cache   64 up to offset   0.86x vs Willard 1985           SPC WINS
+  cache 1024 full block     0.89x vs binary (branchless)    SPC WINS
+  cache 1024 up to offset   1.02x vs binary (branchless)    SPC LOSES
+  => SPC faster than every BOUNDED rival in 5 of 6 encoded configurations
+
+  (b) against every method, bounded or not:
+  cache    1 full block     0.87x vs binary (branchless)    SPC WINS
+  cache    1 up to offset   0.94x vs binary (branchless)    SPC WINS
+  cache   64 full block     1.06x vs TIP 2019 (guard=4)     SPC LOSES
+  cache   64 up to offset   1.10x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 full block     1.09x vs TIP 2019 (guard=4)     SPC LOSES
+  cache 1024 up to offset   1.13x vs TIP 2019 (guard=4)     SPC LOSES
+  => SPC faster than EVERY other method in 2 of 6 encoded configurations
+
+  WHAT SECTION 7.4 MAY SAY:
+    CONDITIONAL even among bounded rivals: SPC leads in
+    5 of 6. Name the rival and the configuration; the
+    cache size is part of the claim, not a footnote.
+
+(sink 5613220182169208)

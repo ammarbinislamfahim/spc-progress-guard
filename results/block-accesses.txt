@@ -1,0 +1,90 @@
+=========================================================
+ DISTINCT BLOCKS TOUCHED PER QUERY -- books FULL 200M
+ n = 200000000   log2n = 27.58   20000 queries (0 absent, 0%)
+ query skew: 0% of queries into a scattered hot set of 0 keys
+ sampling: contiguous random window (local structure intact)
+ traced by pointer identity on real operands; algorithms unmodified
+ a repeat touch inside an already-fetched block is FREE off-DRAM
+=========================================================
+
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.65    27.65       26.99       24.38       21.48       18.49       16.48       0
+  Santoro-Sidney 1985       21.00    47.00       23.44       20.63       18.39       16.66       15.59       0
+  Adaptive Search 2015      23.39    51.79       22.58       19.74       17.49       15.65       14.67       0
+  SPC v4 (C=3)               9.13    25.26       13.69       11.27        9.88        9.01        8.59       0
+
+  working set over the whole query stream (distinct 64B lines):
+    binary    203778   S&S    369622   AS    352050   SPC    144713
+    -> SPC 1.41x SMALLER than binary
+    -> SPC 2.55x SMALLER than S&S
+    -> SPC 2.43x SMALLER than AS
+
+  SPC advantage in DISTINCT BLOCKS:
+    keys           1.97x vs binary    1.71x vs S&S    1.65x vs AS
+    64B line       2.16x vs binary    1.83x vs S&S    1.75x vs AS
+    512B           2.17x vs binary    1.86x vs S&S    1.77x vs AS
+    4KiB page      2.05x vs binary    1.85x vs S&S    1.74x vs AS
+    16KiB page     1.92x vs binary    1.82x vs S&S    1.71x vs AS
+
+(sink 7952590598728)
+=========================================================
+ DISTINCT BLOCKS TOUCHED PER QUERY -- wiki_ts FULL 200M
+ n = 200000000   log2n = 27.58   20000 queries (0 absent, 0%)
+ query skew: 0% of queries into a scattered hot set of 0 keys
+ sampling: contiguous random window (local structure intact)
+ traced by pointer identity on real operands; algorithms unmodified
+ a repeat touch inside an already-fetched block is FREE off-DRAM
+=========================================================
+
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      25.23    28.05       27.13       24.22       21.44       18.49       16.48       0
+  Santoro-Sidney 1985       18.61    43.93       22.40       19.33       17.28       15.59       14.43       0
+  Adaptive Search 2015      16.66    40.08       20.48       17.81       16.43       15.19       14.27       0
+  SPC v4 (C=3)              10.76    30.52       16.84       13.56       12.26       11.39       10.82       0
+
+  working set over the whole query stream (distinct 64B lines):
+    binary    200539   S&S    344080   AS    313992   SPC    190292
+    -> SPC 1.05x SMALLER than binary
+    -> SPC 1.81x SMALLER than S&S
+    -> SPC 1.65x SMALLER than AS
+
+  SPC advantage in DISTINCT BLOCKS:
+    keys           1.61x vs binary    1.33x vs S&S    1.22x vs AS
+    64B line       1.79x vs binary    1.43x vs S&S    1.31x vs AS
+    512B           1.75x vs binary    1.41x vs S&S    1.34x vs AS
+    4KiB page      1.62x vs binary    1.37x vs S&S    1.33x vs AS
+    16KiB page     1.52x vs binary    1.33x vs S&S    1.32x vs AS
+
+(sink 7952590443996)
+=========================================================
+ DISTINCT BLOCKS TOUCHED PER QUERY -- fb FULL 200M
+ n = 199999991   log2n = 27.58   20000 queries (0 absent, 0%)
+ query skew: 0% of queries into a scattered hot set of 0 keys
+ sampling: contiguous random window (local structure intact)
+ traced by pointer identity on real operands; algorithms unmodified
+ a repeat touch inside an already-fetched block is FREE off-DRAM
+=========================================================
+
+  algorithm                probes  touches        keys    64B line        512B   4KiB page  16KiB page   wrong
+  ------------------------------------------------------------------------------------------------------------
+  Binary (lower_bound)      26.64    27.64       26.98       24.37       21.47       18.49       16.48       0
+  Santoro-Sidney 1985       29.19    63.39       31.68       27.22       22.49       17.17       14.01       0
+  Adaptive Search 2015      27.70    60.39       29.50       25.42       20.85       16.51       13.94       0
+  SPC v4 (C=3)              20.40    47.79       24.95       18.83       14.55       11.35        9.76       0
+
+  working set over the whole query stream (distinct 64B lines):
+    binary    203680   S&S    387559   AS    390201   SPC    294518
+    -> SPC 1.45x LARGER than binary   <-- SPC loses here
+    -> SPC 1.32x SMALLER than S&S
+    -> SPC 1.32x SMALLER than AS
+
+  SPC advantage in DISTINCT BLOCKS:
+    keys           1.08x vs binary    1.27x vs S&S    1.18x vs AS
+    64B line       1.29x vs binary    1.45x vs S&S    1.35x vs AS
+    512B           1.48x vs binary    1.55x vs S&S    1.43x vs AS
+    4KiB page      1.63x vs binary    1.51x vs S&S    1.46x vs AS
+    16KiB page     1.69x vs binary    1.43x vs S&S    1.43x vs AS
+
+(sink 7952590241020)

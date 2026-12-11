@@ -1,0 +1,84 @@
+
+=================================================================
+ SPECULATIVE PREFETCH VARIANTS -- books   n = 200000000   50000 queries
+ best of 3 repeats, rep-major; query seed 20261105
+ 3.090 ns/burn-iter   (pinning tell only -- verify huge pages separately)
+ A prefetch is a hint: probes, reads and answers MUST match `none`.
+=================================================================
+  variant      C   ns/query   vs none       probes        reads   wrong    same
+  --------------------------------------------------------------------------------
+  none         2     1813.5    1.000x       579364       829364       0     yes
+PFROW books none 2 1813.5169 579364 829364 0 same
+  predicted    2     1817.5    1.002x       579364       829364       0     yes
+PFROW books predicted 2 1817.4674 579364 829364 0 same
+  pred+mid     2     1726.7    0.952x       579364       829364       0     yes
+PFROW books pred+mid 2 1726.6926 579364 829364 0 same
+  bracket      2     1729.6    0.954x       579364       829364       0     yes
+PFROW books bracket 2 1729.5799 579364 829364 0 same
+  none         3     1537.3    1.000x       457968       707968       0     yes
+PFROW books none 3 1537.3144 457968 707968 0 same
+  predicted    3     1501.1    0.976x       457968       707968       0     yes
+PFROW books predicted 3 1501.0532 457968 707968 0 same
+  pred+mid     3     1481.1    0.963x       457968       707968       0     yes
+PFROW books pred+mid 3 1481.0914 457968 707968 0 same
+  bracket      3     1528.1    0.994x       457968       707968       0     yes
+PFROW books bracket 3 1528.0643 457968 707968 0 same
+
+  Counters identical across all four variants at both C: the
+  only difference measured is the prefetch hints themselves.
+
+=================================================================
+ SPECULATIVE PREFETCH VARIANTS -- wiki_ts   n = 200000000   50000 queries
+ best of 3 repeats, rep-major; query seed 20261105
+ 3.091 ns/burn-iter   (pinning tell only -- verify huge pages separately)
+ A prefetch is a hint: probes, reads and answers MUST match `none`.
+=================================================================
+  variant      C   ns/query   vs none       probes        reads   wrong    same
+  --------------------------------------------------------------------------------
+  none         2     2162.5    1.000x       632990       980576       0     yes
+PFROW wiki_ts none 2 2162.5006 632990 980576 0 same
+  predicted    2     2165.8    1.002x       632990       980576       0     yes
+PFROW wiki_ts predicted 2 2165.8129 632990 980576 0 same
+  pred+mid     2     2057.1    0.951x       632990       980576       0     yes
+PFROW wiki_ts pred+mid 2 2057.0608 632990 980576 0 same
+  bracket      2     2069.6    0.957x       632990       980576       0     yes
+PFROW wiki_ts bracket 2 2069.5774 632990 980576 0 same
+  none         3     1919.9    1.000x       541125       891711       0     yes
+PFROW wiki_ts none 3 1919.8730 541125 891711 0 same
+  predicted    3     1891.9    0.985x       541125       891711       0     yes
+PFROW wiki_ts predicted 3 1891.9268 541125 891711 0 same
+  pred+mid     3     1884.9    0.982x       541125       891711       0     yes
+PFROW wiki_ts pred+mid 3 1884.8636 541125 891711 0 same
+  bracket      3     1928.7    1.005x       541125       891711       0     yes
+PFROW wiki_ts bracket 3 1928.7458 541125 891711 0 same
+
+  Counters identical across all four variants at both C: the
+  only difference measured is the prefetch hints themselves.
+
+=================================================================
+ SPECULATIVE PREFETCH VARIANTS -- fb   n = 199999991   50000 queries
+ best of 3 repeats, rep-major; query seed 20261105
+ 3.093 ns/burn-iter   (pinning tell only -- verify huge pages separately)
+ A prefetch is a hint: probes, reads and answers MUST match `none`.
+=================================================================
+  variant      C   ns/query   vs none       probes        reads   wrong    same
+  --------------------------------------------------------------------------------
+  none         2     2827.4    1.000x      1043101      1293101       0     yes
+PFROW fb none 2 2827.4188 1043101 1293101 0 same
+  predicted    2     2809.3    0.994x      1043101      1293101       0     yes
+PFROW fb predicted 2 2809.2631 1043101 1293101 0 same
+  pred+mid     2     2493.6    0.882x      1043101      1293101       0     yes
+PFROW fb pred+mid 2 2493.5981 1043101 1293101 0 same
+  bracket      2     2492.6    0.882x      1043101      1293101       0     yes
+PFROW fb bracket 2 2492.5597 1043101 1293101 0 same
+  none         3     2758.7    1.000x      1019240      1269240       0     yes
+PFROW fb none 3 2758.7152 1019240 1269240 0 same
+  predicted    3     2740.0    0.993x      1019240      1269240       0     yes
+PFROW fb predicted 3 2740.0004 1019240 1269240 0 same
+  pred+mid     3     2478.8    0.899x      1019240      1269240       0     yes
+PFROW fb pred+mid 3 2478.8180 1019240 1269240 0 same
+  bracket      3     2449.6    0.888x      1019240      1269240       0     yes
+PFROW fb bracket 3 2449.5590 1019240 1269240 0 same
+
+  Counters identical across all four variants at both C: the
+  only difference measured is the prefetch hints themselves.

@@ -1,0 +1,390 @@
+=========================================================
+ DOES SPC'S WINDOWED GUARD EARN ITS WORSE BOUND?
+ Adaptive Search (Bonasera et al. 2015) is SPC's guard at
+ C = 1: it adds a halving probe whenever an interpolation
+ probe fails to halve the interval. SPC checks the same
+ condition over a window of C cycles, at a bound of
+ C/log2(1/max(1-rho,1-beta)) instead of AS's 2*ceil(log2 n).
+ 30% of queries are for absent keys.
+=========================================================
+
+=========================================================
+ GUARD ABLATION -- analytic: linear (n=10000)
+ n = 10000   log2n = 13.29   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    12.32    13.32    13.32     14     0.00       0
+  Interpolation (unguarded)       -     1.07     4.07     6.07      2     0.00       0
+  Adaptive Search 2015        2.00     1.11     4.11     6.11      5     0.04       0
+  Santoro-Sidney 1985         3.00     3.00     6.00     8.00      3     0.00       0
+  SPC C=1 (=AS rate)          1.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=2                     2.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=3 (shipped)           3.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=4                     4.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=5                     5.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=6                     6.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=8                     8.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=12                   12.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=16                   16.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=24                   24.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=32                   32.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=64                   64.00     1.00     4.00     6.00      1     0.00       0
+  SPC C=128                 128.00     1.00     4.00     6.00      1     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 1.11x
+           maxima: SPC C=3 (shipped) 1  vs  Adaptive Search 2015 5
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 1.00 probes vs Adaptive Search 1.11 (ratio 0.90x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- analytic: cubic (n=10000)
+ n = 10000   log2n = 13.29   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00     9.32    14.67    14.67     11     0.00       0
+  Interpolation (unguarded)       -    58.35    63.15    65.15    584     0.00       0
+  Adaptive Search 2015        2.00     7.49    14.04    16.04     20     2.85       0
+  Santoro-Sidney 1985         3.00    10.42    17.36    19.36     23     0.00       0
+  SPC C=1 (=AS rate)          1.00     9.74    16.83    18.83     12     8.54       0
+  SPC C=2                     2.00     9.16    16.18    18.18     19     2.35       0
+  SPC C=3 (shipped)           3.00     8.84    15.57    17.57     27     1.06       0
+  SPC C=4                     4.00     8.44    15.36    17.36     32     0.42       0
+  SPC C=5                     5.00     8.63    15.53    17.53     30     0.35       0
+  SPC C=6                     6.00     9.23    16.13    18.13     36     0.38       0
+  SPC C=8                     8.00     9.59    16.58    18.57     48     0.30       0
+  SPC C=12                   12.00    10.01    16.86    18.86     46     0.17       0
+  SPC C=16                   16.00    10.31    17.27    19.26     55     0.13       0
+  SPC C=24                   24.00    10.97    17.89    19.89     59     0.07       0
+  SPC C=32                   32.00    11.18    18.09    20.09     64     0.04       0
+  SPC C=64                   64.00    11.44    18.32    20.32     64     0.00       0
+  SPC C=128                 128.00    11.44    18.32    20.32     64     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: Adaptive Search WINS 1.18x
+           maxima: SPC C=3 (shipped) 27  vs  Adaptive Search 2015 20
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 9.74 probes vs Adaptive Search 7.49 (ratio 1.30x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- analytic: quadratic (n=5000)
+ n = 5000   log2n = 12.29   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    11.27    12.27    12.27     13     0.00       0
+  Interpolation (unguarded)       -    14.88    17.88    19.88     96     0.00       0
+  Adaptive Search 2015        2.00    18.23    21.23    23.23     20     8.46       0
+  Santoro-Sidney 1985         3.00    12.12    15.12    17.12     24     0.00       0
+  SPC C=1 (=AS rate)          1.00    10.24    13.24    15.24     14     8.38       0
+  SPC C=2                     2.00     6.47     9.47    11.47     19     1.21       0
+  SPC C=3 (shipped)           3.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=4                     4.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=5                     5.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=6                     6.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=8                     8.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=12                   12.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=16                   16.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=24                   24.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=32                   32.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=64                   64.00     4.69     7.68     9.68     11     0.00       0
+  SPC C=128                 128.00     4.69     7.68     9.68     11     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 3.89x
+           maxima: SPC C=3 (shipped) 11  vs  Adaptive Search 2015 20
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 10.24 probes vs Adaptive Search 18.23 (ratio 0.56x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- analytic: exponential (n=30)
+ n = 30   log2n = 4.91   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00     4.14     5.11     5.11      5     0.00       0
+  Interpolation (unguarded)       -    13.12    16.06    17.99     25     0.00       0
+  Adaptive Search 2015        2.00     6.16     9.10    11.04      8     2.70       0
+  Santoro-Sidney 1985         3.00     6.03     8.97    10.91      9     0.00       0
+  SPC C=1 (=AS rate)          1.00     4.54     7.47     9.41      6     3.57       0
+  SPC C=2                     2.00     5.63     8.57    10.50      9     1.86       0
+  SPC C=3 (shipped)           3.00     6.21     9.15    11.09     11     1.10       0
+  SPC C=4                     4.00     7.09    10.02    11.96     11     0.98       0
+  SPC C=5                     5.00     6.93     9.87    11.81     13     0.59       0
+  SPC C=6                     6.00     7.42    10.36    12.30     13     0.47       0
+  SPC C=8                     8.00     7.84    10.78    12.72     14     0.39       0
+  SPC C=12                   12.00     9.27    12.21    14.14     19     0.00       0
+  SPC C=16                   16.00     9.27    12.21    14.14     19     0.00       0
+  SPC C=24                   24.00     9.27    12.21    14.14     19     0.00       0
+  SPC C=32                   32.00     9.27    12.21    14.14     19     0.00       0
+  SPC C=64                   64.00     9.27    12.21    14.14     19     0.00       0
+  SPC C=128                 128.00     9.27    12.21    14.14     19     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: no meaningful difference (within 2%)
+           maxima: SPC C=3 (shipped) 11  vs  Adaptive Search 2015 8
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 4.54 probes vs Adaptive Search 6.16 (ratio 0.74x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- analytic: plateau (n=10000)
+ n = 10000   log2n = 13.29   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00     5.77    17.77    17.77      7     0.00       0
+  Interpolation (unguarded)       -     0.99    14.61    16.59      1     0.00       0
+  Adaptive Search 2015        2.00     0.99    14.61    16.59      1     0.00       0
+  Santoro-Sidney 1985         3.00     2.39    16.32    18.30      3     0.00       0
+  SPC C=1 (=AS rate)          1.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=2                     2.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=3 (shipped)           3.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=4                     4.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=5                     5.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=6                     6.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=8                     8.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=12                   12.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=16                   16.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=24                   24.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=32                   32.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=64                   64.00     0.99    14.61    16.59      1     0.00       0
+  SPC C=128                 128.00     0.99    14.61    16.59      1     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: no meaningful difference (within 2%)
+           maxima: SPC C=3 (shipped) 1  vs  Adaptive Search 2015 1
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 0.99 probes vs Adaptive Search 0.99 (ratio 1.00x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- analytic: uniform_random (n=10000)
+ n = 10000   log2n = 13.29   1000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    12.32    13.32    13.32     14     0.00       0
+  Interpolation (unguarded)       -     3.08     6.08     8.08      7     0.00       0
+  Adaptive Search 2015        2.00     7.20    10.20    12.20     25     2.64       0
+  Santoro-Sidney 1985         3.00     7.19    10.19    12.19     11     0.00       0
+  SPC C=1 (=AS rate)          1.00     8.31    11.31    13.31     15     6.39       0
+  SPC C=2                     2.00     3.17     6.17     8.17      9     0.14       0
+  SPC C=3 (shipped)           3.00     3.03     6.03     8.03      7     0.02       0
+  SPC C=4                     4.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=5                     5.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=6                     6.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=8                     8.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=12                   12.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=16                   16.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=24                   24.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=32                   32.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=64                   64.00     3.01     6.01     8.01      7     0.00       0
+  SPC C=128                 128.00     3.01     6.01     8.01      7     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 2.37x
+           maxima: SPC C=3 (shipped) 7  vs  Adaptive Search 2015 25
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 8.31 probes vs Adaptive Search 7.20 (ratio 1.15x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- synthetic gap CV=0.5 (easy)
+ n = 10000000   log2n = 23.25   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    22.62    23.32    23.32     24     0.00       0
+  Interpolation (unguarded)       -     4.01     6.72     8.72      8     0.00       0
+  Adaptive Search 2015        2.00    11.67    14.37    16.37     44     4.62       0
+  Santoro-Sidney 1985         3.00     9.59    12.29    14.29     13     0.00       0
+  SPC C=1 (=AS rate)          1.00    18.13    20.83    22.83     25    16.17       0
+  SPC C=2                     2.00     4.92     7.62     9.62     21     0.54       0
+  SPC C=3 (shipped)           3.00     4.01     6.71     8.71      9     0.08       0
+  SPC C=4                     4.00     3.92     6.62     8.62      8     0.01       0
+  SPC C=5                     5.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=6                     6.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=8                     8.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=12                   12.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=16                   16.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=24                   24.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=32                   32.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=64                   64.00     3.90     6.60     8.60      8     0.00       0
+  SPC C=128                 128.00     3.90     6.60     8.60      8     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 2.91x
+           maxima: SPC C=3 (shipped) 9  vs  Adaptive Search 2015 44
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 18.13 probes vs Adaptive Search 11.67 (ratio 1.55x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- synthetic gap CV=1.0
+ n = 10000000   log2n = 23.25   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    22.62    23.32    23.32     24     0.00       0
+  Interpolation (unguarded)       -     4.84     7.55     9.55     12     0.00       0
+  Adaptive Search 2015        2.00    12.35    15.06    17.06     45     5.00       0
+  Santoro-Sidney 1985         3.00     9.82    12.53    14.53     15     0.00       0
+  SPC C=1 (=AS rate)          1.00    19.77    22.48    24.48     25    17.99       0
+  SPC C=2                     2.00     7.03     9.74    11.74     33     1.14       0
+  SPC C=3 (shipped)           3.00     5.15     7.86     9.86     15     0.18       0
+  SPC C=4                     4.00     4.98     7.69     9.69     12     0.05       0
+  SPC C=5                     5.00     4.95     7.65     9.65     11     0.01       0
+  SPC C=6                     6.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=8                     8.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=12                   12.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=16                   16.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=24                   24.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=32                   32.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=64                   64.00     4.94     7.64     9.64     11     0.00       0
+  SPC C=128                 128.00     4.94     7.64     9.64     11     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 2.40x
+           maxima: SPC C=3 (shipped) 15  vs  Adaptive Search 2015 45
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 19.77 probes vs Adaptive Search 12.35 (ratio 1.60x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- synthetic gap CV=3.0 (hard)
+ n = 10000000   log2n = 23.25   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    22.46    23.32    23.32     24     0.00       0
+  Interpolation (unguarded)       -     8.85    11.72    13.72     38     0.00       0
+  Adaptive Search 2015        2.00    14.23    17.09    19.09     45     5.76       0
+  Santoro-Sidney 1985         3.00    11.45    14.31    16.31     44     0.00       0
+  SPC C=1 (=AS rate)          1.00    19.61    22.47    24.47     25    17.63       0
+  SPC C=2                     2.00    10.97    13.83    15.83     39     2.33       0
+  SPC C=3 (shipped)           3.00     8.58    11.44    13.44     38     0.68       0
+  SPC C=4                     4.00     8.08    10.94    12.94     25     0.20       0
+  SPC C=5                     5.00     8.00    10.87    12.87     29     0.09       0
+  SPC C=6                     6.00     7.97    10.83    12.83     27     0.04       0
+  SPC C=8                     8.00     7.95    10.82    12.82     28     0.00       0
+  SPC C=12                   12.00     7.95    10.81    12.81     29     0.00       0
+  SPC C=16                   16.00     7.95    10.81    12.81     29     0.00       0
+  SPC C=24                   24.00     7.95    10.81    12.81     29     0.00       0
+  SPC C=32                   32.00     7.95    10.81    12.81     29     0.00       0
+  SPC C=64                   64.00     7.95    10.81    12.81     29     0.00       0
+  SPC C=128                 128.00     7.95    10.81    12.81     29     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 1.66x
+           maxima: SPC C=3 (shipped) 38  vs  Adaptive Search 2015 45
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 19.61 probes vs Adaptive Search 14.23 (ratio 1.38x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- books_FULL_200M
+ n = 200000000   log2n = 27.58   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    26.85    27.66    27.66     28     0.00       0
+  Interpolation (unguarded)       -   229.39   232.20   234.20   1000     0.00       0  GAVE UP on 67/20000 queries at the 1000-probe cap -- this mean is a LOWER BOUND
+  Adaptive Search 2015        2.00    24.28    27.08    29.08     54    10.87       0
+  Santoro-Sidney 1985         3.00    21.19    24.00    26.00     62     0.00       0
+  SPC C=1 (=AS rate)          1.00    24.58    27.39    29.39     29    22.60       0
+  SPC C=2                     2.00    11.68    14.48    16.48     43     1.82       0
+  SPC C=3 (shipped)           3.00     9.26    12.07    14.07     66     0.52       0
+  SPC C=4                     4.00     8.76    11.56    13.56     37     0.19       0
+  SPC C=5                     5.00     8.74    11.55    13.55     40     0.09       0
+  SPC C=6                     6.00     8.79    11.60    13.60     44     0.01       0
+  SPC C=8                     8.00     8.78    11.59    13.59     41     0.00       0
+  SPC C=12                   12.00     8.78    11.59    13.59     45     0.00       0
+  SPC C=16                   16.00     8.78    11.59    13.59     45     0.00       0
+  SPC C=24                   24.00     8.78    11.59    13.59     45     0.00       0
+  SPC C=32                   32.00     8.78    11.59    13.59     45     0.00       0
+  SPC C=64                   64.00     8.78    11.59    13.59     45     0.00       0
+  SPC C=128                 128.00     8.78    11.59    13.59     45     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 2.62x
+           maxima: SPC C=3 (shipped) 66  vs  Adaptive Search 2015 54
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 24.58 probes vs Adaptive Search 24.28 (ratio 1.01x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+
+=========================================================
+ GUARD ABLATION -- wiki_ts_FULL_200M
+ n = 200000000   log2n = 27.58   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    25.46    28.00    28.00     28     0.00       0
+  Interpolation (unguarded)       -    67.73    73.48    75.48    419     0.00       0
+  Adaptive Search 2015        2.00    16.99    21.46    23.46     50     7.09       0
+  Santoro-Sidney 1985         3.00    18.82    23.29    25.29     47     0.00       0
+  SPC C=1 (=AS rate)          1.00    25.29    29.88    31.88     29    23.81       0
+  SPC C=2                     2.00    12.82    17.48    19.48     41     2.20       0
+  SPC C=3 (shipped)           3.00    10.99    15.71    17.71     51     1.03       0
+  SPC C=4                     4.00     9.71    14.40    16.40     35     0.22       0
+  SPC C=5                     5.00     9.47    14.15    16.15     34     0.07       0
+  SPC C=6                     6.00     9.43    14.11    16.11     36     0.03       0
+  SPC C=8                     8.00     9.39    14.07    16.07     37     0.00       0
+  SPC C=12                   12.00     9.39    14.08    16.08     76     0.00       0
+  SPC C=16                   16.00     9.39    14.08    16.08     78     0.00       0
+  SPC C=24                   24.00     9.39    14.08    16.08     96     0.00       0
+  SPC C=32                   32.00     9.39    14.08    16.08     96     0.00       0
+  SPC C=64                   64.00     9.39    14.08    16.08     96     0.00       0
+  SPC C=128                 128.00     9.39    14.08    16.08     96     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 1.55x
+           maxima: SPC C=3 (shipped) 51  vs  Adaptive Search 2015 50
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 25.29 probes vs Adaptive Search 16.99 (ratio 1.49x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.
+=========================================================
+ DOES SPC'S WINDOWED GUARD EARN ITS WORSE BOUND?
+ Adaptive Search (Bonasera et al. 2015) is SPC's guard at
+ C = 1: it adds a halving probe whenever an interpolation
+ probe fails to halve the interval. SPC checks the same
+ condition over a window of C cycles, at a bound of
+ C/log2(1/max(1-rho,1-beta)) instead of AS's 2*ceil(log2 n).
+ 30% of queries are for absent keys.
+=========================================================
+
+=========================================================
+ GUARD ABLATION -- fb_FULL_200M
+ n = 199999995   log2n = 27.58   20000 queries
+ all algorithms charged minimum comparisons (keyed-search.h)
+=========================================================
+  method                     bound   probes     cmps    reads    max guards/q   wrong
+  ------------------------------------------------------------------------------------
+  Binary (lower_bound)        1.00    26.94    27.67    27.67     28     0.00       0
+  Interpolation (unguarded)       -  1000.00  1002.00  1004.00   1000     0.00       0  GAVE UP on 20000/20000 queries at the 1000-probe cap -- this mean is a LOWER BOUND
+  Adaptive Search 2015        2.00    28.07    30.80    32.80     54    12.54       0
+  Santoro-Sidney 1985         3.00    28.43    31.15    33.15     75     0.00       0
+  SPC C=1 (=AS rate)          1.00    25.92    28.65    30.65     29    24.12       0
+  SPC C=2                     2.00    21.08    23.81    25.81     50     5.86       0
+  SPC C=3 (shipped)           3.00    20.64    23.37    25.37     75     3.33       0
+  SPC C=4                     4.00    15.67    18.40    20.40     48     0.63       0
+  SPC C=5                     5.00    15.35    18.08    20.08     50     0.28       0
+  SPC C=6                     6.00    15.23    17.95    19.95     45     0.14       0
+  SPC C=8                     8.00    15.25    17.98    19.98     50     0.05       0
+  SPC C=12                   12.00    15.31    18.03    20.03     60     0.01       0
+  SPC C=16                   16.00    15.33    18.06    20.06     68     0.00       0
+  SPC C=24                   24.00    15.34    18.07    20.07     68     0.00       0
+  SPC C=32                   32.00    15.34    18.07    20.07     62     0.00       0
+  SPC C=64                   64.00    15.34    18.07    20.07     62     0.00       0
+  SPC C=128                 128.00    15.34    18.07    20.07     62     0.00       0
+
+  VERDICT  SPC C=3 (shipped) vs Adaptive Search 2015 on probes: window WINS 1.36x
+           maxima: SPC C=3 (shipped) 75  vs  Adaptive Search 2015 54
+           bounds: SPC C=3 (shipped) 3.00*log2n  vs  Adaptive Search 2015 2.00*log2n   (SPC's bound is WORSE)
+  SELF-CHECK  SPC C=1 25.92 probes vs Adaptive Search 28.07 (ratio 0.92x) -- these should be CLOSE;
+              a large gap means 'AS = SPC at C=1' is not mechanically exact and the paper must not say so.

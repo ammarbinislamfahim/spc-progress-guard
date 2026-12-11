@@ -1,0 +1,330 @@
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 0.933 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               11.61     14.61       1.26     16.61       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.89x the expensive comparisons of binary (lower_bound),
+            1.98x of binary (branchless), 1.65x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |        884        813        478        435 |     1.85x     2.03x     1.09x
+           2        1.9 |        872        851        595        456 |     1.46x     1.91x     1.02x
+           5        4.7 |        880        884        564        473 |     1.56x     1.86x     1.00x
+          10        9.3 |        895        868        604        537 |     1.48x     1.67x     1.03x
+          15       14.0 |        893        898        704        623 |     1.27x     1.43x     0.99x
+          18       16.8 |        895        957        781        680 |     1.15x     1.32x     0.94x
+          20       18.7 |        937        944        837        791 |     1.12x     1.18x     0.99x
+          22       20.5 |        956        975        864        770 |     1.11x     1.24x     0.98x
+          24       22.4 |        970        981        901        813 |     1.08x     1.19x     0.99x
+          26       24.3 |        961       1014        940        895 |     1.02x     1.07x     0.95x
+          28       26.1 |        975       1294       1010        897 |     0.97x     1.09x     0.75x
+          30       28.0 |        976       1340       1127        935 |     0.87x     1.04x     0.73x
+          33       30.8 |       1014       1374       1116       1001 |     0.91x     1.01x     0.74x
+          36       33.6 |       1017       1395       1173       1086 |     0.87x     0.94x     0.73x
+          40       37.3 |       1053       1423       1292       1206 |     0.82x     0.87x     0.74x
+          45       42.0 |       1052       1486       1424       1335 |     0.74x     0.79x     0.71x
+          55       51.3 |       1184       1625       1673       1610 |     0.71x     0.74x     0.73x
+          70       65.3 |       1382       2138       2127       2007 |     0.65x     0.69x     0.65x
+          90       84.0 |       1573       2390       2662       2560 |     0.59x     0.61x     0.66x
+         110      102.6 |       1811       2785       3172       3148 |     0.57x     0.58x     0.65x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 31 and 34 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 24 and 26 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 2 and 5 ns per comparison
+
+(sink 997685227984711573)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 0.919 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               12.66     17.62       1.39     19.62       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.59x the expensive comparisons of binary (lower_bound),
+            1.65x of binary (branchless), 1.32x of S&S
+  branchless/lower_bound comparisons: 1.03x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1006        949        484        432 |     2.08x     2.33x     1.06x
+           2        1.8 |       1037        964        583        456 |     1.78x     2.28x     1.08x
+           5        4.6 |       1035       1020        594        475 |     1.74x     2.18x     1.01x
+          10        9.2 |       1085       1029        619        539 |     1.75x     2.01x     1.05x
+          15       13.8 |       1059       1001        694        618 |     1.53x     1.71x     1.06x
+          18       16.5 |       1071       1034        754        657 |     1.42x     1.63x     1.04x
+          20       18.4 |       1098       1031        784        684 |     1.40x     1.60x     1.07x
+          22       20.2 |       1096       1057        835        740 |     1.31x     1.48x     1.04x
+          24       22.1 |       1107       1089        974        786 |     1.14x     1.41x     1.02x
+          26       23.9 |       1174       1166        950        835 |     1.24x     1.41x     1.01x
+          28       25.7 |       1171       1250        994        878 |     1.18x     1.33x     0.94x
+          30       27.6 |       1191       1259       1045        925 |     1.14x     1.29x     0.95x
+          33       30.3 |       1206       1280       1117       1001 |     1.08x     1.20x     0.94x
+          36       33.1 |       1231       1316       1195       1084 |     1.03x     1.14x     0.94x
+          40       36.8 |       1252       1377       1309       1185 |     0.96x     1.06x     0.91x
+          45       41.4 |       1291       1422       1423       1331 |     0.91x     0.97x     0.91x
+          55       50.6 |       1440       1539       1681       1602 |     0.86x     0.90x     0.94x
+          70       64.4 |       1696       2127       2154       2026 |     0.79x     0.84x     0.80x
+          90       82.7 |       1904       2376       2656       2598 |     0.72x     0.73x     0.80x
+         110      101.1 |       2197       2739       3196       3142 |     0.69x     0.70x     0.80x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 37 and 41 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 33 and 37 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 24 and 26 ns per comparison
+
+(sink 997685227613302549)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=2
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 0.914 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=2)               20.86     23.86       1.14     25.86       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.16x the expensive comparisons of binary (lower_bound),
+            1.22x of binary (branchless), 1.31x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1413       1177        585        490 |     2.42x     2.89x     1.20x
+           2        1.8 |       1415       1219        706        508 |     2.00x     2.78x     1.16x
+           5        4.6 |       1423       1207        656        521 |     2.17x     2.73x     1.18x
+          10        9.1 |       1451       1215        667        575 |     2.17x     2.52x     1.19x
+          15       13.7 |       1476       1248        743        649 |     1.99x     2.27x     1.18x
+          18       16.4 |       1493       1296        801        694 |     1.86x     2.15x     1.15x
+          20       18.3 |       1490       1300        841        740 |     1.77x     2.01x     1.15x
+          22       20.1 |       1504       1332        869        767 |     1.73x     1.96x     1.13x
+          24       21.9 |       1511       1367        929        812 |     1.63x     1.86x     1.11x
+          26       23.8 |       1531       1408        953        855 |     1.61x     1.79x     1.09x
+          28       25.6 |       1550       1508       1030        891 |     1.51x     1.74x     1.03x
+          30       27.4 |       1579       1529       1063        956 |     1.49x     1.65x     1.03x
+          33       30.2 |       1600       1622       1131       1016 |     1.41x     1.57x     0.99x
+          36       32.9 |       1613       1637       1206       1091 |     1.34x     1.48x     0.99x
+          40       36.6 |       1630       1716       1287       1193 |     1.27x     1.37x     0.95x
+          45       41.1 |       1709       1782       1412       1337 |     1.21x     1.28x     0.96x
+          55       50.3 |       1892       2030       1704       1618 |     1.11x     1.17x     0.93x
+          70       64.0 |       2254       2622       2151       2039 |     1.05x     1.11x     0.86x
+          90       82.2 |       2542       3130       2687       2596 |     0.95x     0.98x     0.81x
+         110      100.5 |       2967       3646       3217       3108 |     0.92x     0.95x     0.81x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 64 and 82 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 64 and 82 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 27 and 30 ns per comparison
+
+(sink 997685227648587925)
+=========================================================
+ Minimum-comparison rewrite: books FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 1.052 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)                9.17     12.17       1.33     14.17       0
+  Santoro-Sidney 1985        21.07     24.07       1.14     26.07       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 2.27x the expensive comparisons of binary (lower_bound),
+            2.38x of binary (branchless), 1.98x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |        776        885        578        483 |     1.34x     1.61x     0.88x
+           2        2.1 |        774        950        651        519 |     1.19x     1.49x     0.81x
+           5        5.3 |        796        959        656        534 |     1.21x     1.49x     0.83x
+          10       10.5 |        795        933        672        585 |     1.18x     1.36x     0.85x
+          15       15.8 |        794        956        748        655 |     1.06x     1.21x     0.83x
+          18       18.9 |        827       1000        806        701 |     1.03x     1.18x     0.83x
+          20       21.0 |        823       1013        855        741 |     0.96x     1.11x     0.81x
+          22       23.2 |        843       1047        869        787 |     0.97x     1.07x     0.81x
+          24       25.3 |        851       1053        914        821 |     0.93x     1.04x     0.81x
+          26       27.4 |        829       1081        953        863 |     0.87x     0.96x     0.77x
+          28       29.5 |        874       1439       1024        906 |     0.85x     0.96x     0.61x
+          30       31.6 |        853       1468       1089        942 |     0.78x     0.91x     0.58x
+          33       34.7 |        867       1445       1115       1015 |     0.78x     0.85x     0.60x
+          36       37.9 |        891       1520       1213       1090 |     0.73x     0.82x     0.59x
+          40       42.1 |        938       1538       1289       1192 |     0.73x     0.79x     0.61x
+          45       47.4 |        956       1578       1405       1336 |     0.68x     0.72x     0.61x
+          55       57.9 |       1017       1715       1727       1614 |     0.59x     0.63x     0.59x
+          70       73.7 |       1201       2242       2152       2041 |     0.56x     0.59x     0.54x
+          90       94.7 |       1349       2543       2672       2583 |     0.51x     0.52x     0.53x
+         110      115.8 |       1522       2902       3195       3188 |     0.48x     0.48x     0.52x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 25 and 27 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 19 and 21 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 0 and 0 ns per comparison
+
+(sink 997685227984711573)
+=========================================================
+ Minimum-comparison rewrite: wiki_ts FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 200000000, log2n = 27.58, 1.057 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               10.80     15.82       1.46     17.82       0
+  Santoro-Sidney 1985        18.58     23.32       1.25     25.32       0
+  Binary (lower_bound)       25.23     28.05       1.11     28.05       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.77x the expensive comparisons of binary (lower_bound),
+            1.83x of binary (branchless), 1.47x of S&S
+  branchless/lower_bound comparisons: 1.03x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |        949        974        538        487 |     1.76x     1.95x     0.97x
+           2        2.1 |        942       1071        657        518 |     1.43x     1.82x     0.88x
+           5        5.3 |       1020       1065        643        531 |     1.59x     1.92x     0.96x
+          10       10.6 |       1008       1093        669        585 |     1.51x     1.72x     0.92x
+          15       15.8 |       1034       1082        738        653 |     1.40x     1.59x     0.96x
+          18       19.0 |       1025       1114        810        701 |     1.27x     1.46x     0.92x
+          20       21.1 |       1033       1150        848        738 |     1.22x     1.40x     0.90x
+          22       23.2 |       1050       1155        875        771 |     1.20x     1.36x     0.91x
+          24       25.4 |       1064       1164        922        811 |     1.15x     1.31x     0.91x
+          26       27.5 |       1070       1187        968        852 |     1.10x     1.26x     0.90x
+          28       29.6 |       1096       1328       1044        904 |     1.05x     1.21x     0.83x
+          30       31.7 |       1101       1347       1117        947 |     0.99x     1.16x     0.82x
+          33       34.9 |       1140       1367       1142       1021 |     1.00x     1.12x     0.83x
+          36       38.0 |       1136       1395       1238       1096 |     0.92x     1.04x     0.81x
+          40       42.3 |       1168       1438       1317       1198 |     0.89x     0.97x     0.81x
+          45       47.5 |       1203       1481       1433       1334 |     0.84x     0.90x     0.81x
+          55       58.1 |       1374       1642       1725       1620 |     0.80x     0.85x     0.84x
+          70       74.0 |       1556       2255       2154       2050 |     0.72x     0.76x     0.69x
+          90       95.1 |       1735       2438       2690       2611 |     0.64x     0.66x     0.71x
+         110      116.2 |       1965       2769       3256       3159 |     0.60x     0.62x     0.71x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 38 and 42 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 30 and 32 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 0 and 0 ns per comparison
+
+(sink 997685227613302549)
+=========================================================
+ Minimum-comparison rewrite: fb FULL 200M C=3
+ all four algorithms charge 2 bounds + 1 cmp/probe + O(log d)
+ bookkeeping runs on a cheap numeric key view (free)
+ BRANCHLESS BINARY IS THE FOURTH ALGORITHM (revision item X4).
+ Its comparisons are COUNTED here, not assumed: family-comparison.cpp
+ hardcodes ceil(log2 n) = 28 for it and charges nothing for the
+ lower_bound fixup or the membership test. See keyed-search.h.
+=========================================================
+
+[1] CORRECTNESS
+  196268 checks over 49 shapes, 0 failures -> PASS
+
+[2] COMPARISON ACCOUNTING   n = 199999995, log2n = 27.58, 1.103 ns/burn-iter
+  algorithm                 probes      cmps   cmps/prb     reads   wrong
+  ------------------------------------------------------------------------
+  SPC v3 (C=3)               20.38     23.38       1.15     25.38       0
+  Santoro-Sidney 1985        28.19     31.19       1.11     33.19       0
+  Binary (lower_bound)       26.65     27.65       1.04     27.65       0
+  Binary (branchless)        29.00     29.00       1.00     29.00       0
+
+  SPC saves 1.18x the expensive comparisons of binary (lower_bound),
+            1.24x of binary (branchless), 1.33x of S&S
+  branchless/lower_bound comparisons: 1.05x  (ceil(log2 n) = 28)
+
+[3] WALL CLOCK vs PER-COMPARISON COST
+    burn it.    cost ns |     SPC ns     S&S ns  bin_lb ns  bin_bl ns | SPC/binlb SPC/binbl   SPC/S&S
+  ----------------------------------------------------------------------------------------------------------------
+           0        0.0 |       1292       1142        567        479 |     2.28x     2.70x     1.13x
+           2        2.2 |       1285       1179        676        514 |     1.90x     2.50x     1.09x
+           5        5.5 |       1317       1174        657        523 |     2.00x     2.52x     1.12x
+          10       11.0 |       1311       1197        661        573 |     1.98x     2.29x     1.10x
+          15       16.5 |       1308       1214        723        643 |     1.81x     2.03x     1.08x
+          18       19.8 |       1318       1264        778        678 |     1.69x     1.94x     1.04x
+          20       22.1 |       1341       1275        808        704 |     1.66x     1.90x     1.05x
+          22       24.3 |       1341       1277        844        757 |     1.59x     1.77x     1.05x
+          24       26.5 |       1358       1302        885        808 |     1.53x     1.68x     1.04x
+          26       28.7 |       1382       1347        929        842 |     1.49x     1.64x     1.03x
+          28       30.9 |       1378       1465        997        884 |     1.38x     1.56x     0.94x
+          30       33.1 |       1408       1495       1033        936 |     1.36x     1.50x     0.94x
+          33       36.4 |       1414       1559       1109       1001 |     1.27x     1.41x     0.91x
+          36       39.7 |       1463       1572       1176       1084 |     1.24x     1.35x     0.93x
+          40       44.1 |       1482       1660       1284       1195 |     1.15x     1.24x     0.89x
+          45       49.6 |       1549       1743       1408       1333 |     1.10x     1.16x     0.89x
+          55       60.7 |       1719       1976       1658       1615 |     1.04x     1.06x     0.87x
+          70       77.2 |       2075       2535       2109       2036 |     0.98x     1.02x     0.82x
+          90       99.2 |       2435       3032       2640       2559 |     0.92x     0.95x     0.80x
+         110      121.3 |       2827       3592       3167       3147 |     0.89x     0.90x     0.79x
+
+  => X4 HEADLINE: SPC overtakes BRANCHLESS BINARY in wall clock
+     between 77 and 99 ns per comparison
+  => SPC overtakes BINARY (lower_bound) between 61 and 77 ns per comparison
+  => SPC overtakes SANTORO-SIDNEY between 29 and 31 ns per comparison
+
+(sink 997685227648587925)

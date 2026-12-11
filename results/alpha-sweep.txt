@@ -1,0 +1,141 @@
+=========================================================
+ IS THE GLOBAL/LOCAL SLOPE BLEND INERT?
+ The thesis claims alpha = 0 is optimal and cites a sweep of
+ 324 configurations. That sweep holds alpha AT 0 and never
+ varies it; the only sweep that did vary alpha ran with the
+ slope clamp ON, against a crippled predictor. This settles
+ the question under the harness the paper actually uses.
+=========================================================
+
+=========================================================
+ ALPHA SWEEP -- linear
+ n = 10000   1000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00        1.30        2        1.30        2        1.30        2
+     0.10        1.30        2        1.30        2        1.30        2
+     0.25        1.30        2        1.30        2        1.30        2
+     0.50        1.30        2        1.30        2        1.30        2
+     0.75        1.30        2        1.30        2        1.30        2
+     0.90        1.30        2        1.30        2        1.30        2
+     1.00        1.30        2        1.30        2        1.30        2
+
+  C=2: alpha=0 gives   1.30;  best alpha>0 is   1.30 at alpha=0.10  ->  no difference   (1.000x)
+  C=3: alpha=0 gives   1.30;  best alpha>0 is   1.30 at alpha=0.10  ->  no difference   (1.000x)
+  C=4: alpha=0 gives   1.30;  best alpha>0 is   1.30 at alpha=0.10  ->  no difference   (1.000x)
+
+=========================================================
+ ALPHA SWEEP -- cubic
+ n = 10000   1000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00       10.79       23       10.58       33        9.98       35
+     0.10       10.51       22        9.98       33        9.56       37
+     0.25       10.11       21        9.82       33        9.15       35
+     0.50        9.11       19        9.93       33        9.44       35
+     0.75        8.95       17       10.06       33        9.87       35
+     0.90        9.71       21       11.11       33       11.28       39
+     1.00       10.33       23       11.79       33       12.52       35
+
+  C=2: alpha=0 gives  10.79;  best alpha>0 is   8.95 at alpha=0.75  ->  BLENDING HELPS  (1.205x)
+  C=3: alpha=0 gives  10.58;  best alpha>0 is   9.82 at alpha=0.25  ->  BLENDING HELPS  (1.077x)
+  C=4: alpha=0 gives   9.98;  best alpha>0 is   9.15 at alpha=0.25  ->  BLENDING HELPS  (1.091x)
+
+=========================================================
+ ALPHA SWEEP -- quadratic
+ n = 5000   1000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00        6.74       19        4.91       12        4.90       11
+     0.10        6.55       18        4.89       10        4.83       10
+     0.25        6.07       14        5.21       12        4.90       10
+     0.50        5.87       12        6.28       15        5.61       11
+     0.75        6.18       14        7.10       18        6.96       19
+     0.90        6.62       13        7.48       21        7.65       23
+     1.00        8.00       21        7.68       24        8.06       28
+
+  C=2: alpha=0 gives   6.74;  best alpha>0 is   5.87 at alpha=0.50  ->  BLENDING HELPS  (1.148x)
+  C=3: alpha=0 gives   4.91;  best alpha>0 is   4.89 at alpha=0.10  ->  no difference   (1.005x)
+  C=4: alpha=0 gives   4.90;  best alpha>0 is   4.83 at alpha=0.10  ->  BLENDING HELPS  (1.015x)
+
+=========================================================
+ ALPHA SWEEP -- uniform_random
+ n = 10000   1000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00        5.17       15        4.22        9        4.10        8
+     0.10        5.17       15        4.22        9        4.09        8
+     0.25        5.15       15        4.19        9        4.05        8
+     0.50        5.09       15        4.18        9        4.03        8
+     0.75        4.88       14        4.23        9        4.04        8
+     0.90        4.80       13        4.22        9        4.05        8
+     1.00        4.77       11        4.23        9        4.06       11
+
+  C=2: alpha=0 gives   5.17;  best alpha>0 is   4.77 at alpha=1.00  ->  BLENDING HELPS  (1.083x)
+  C=3: alpha=0 gives   4.22;  best alpha>0 is   4.18 at alpha=0.50  ->  BLENDING HELPS  (1.011x)
+  C=4: alpha=0 gives   4.10;  best alpha>0 is   4.03 at alpha=0.50  ->  BLENDING HELPS  (1.017x)
+
+=========================================================
+ ALPHA SWEEP -- books_FULL_200M
+ n = 200000000   5000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00       11.79       41        9.26       57        8.77       32
+     0.10       12.76       41       11.73       51       10.10       40
+     0.25       12.85       42       12.45       51       11.30       38
+     0.50       12.78       42       13.07       62       12.18       43
+     0.75       12.65       36       13.23       54       12.82       43
+     0.90       12.52       43       13.31       57       13.33       50
+     1.00       13.78       48       13.38       54       13.72       58
+
+  C=2: alpha=0 gives  11.79;  best alpha>0 is  12.52 at alpha=0.90  ->  blending hurts  (0.942x)
+  C=3: alpha=0 gives   9.26;  best alpha>0 is  11.73 at alpha=0.10  ->  blending hurts  (0.789x)
+  C=4: alpha=0 gives   8.77;  best alpha>0 is  10.10 at alpha=0.10  ->  blending hurts  (0.868x)
+
+=========================================================
+ ALPHA SWEEP -- wiki_ts_FULL_200M
+ n = 200000000   5000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00       12.71       36       10.83       52        9.63       63
+     0.10       13.27       39       11.61       56        9.81       71
+     0.25       14.11       41       12.88       57       10.71       72
+     0.50       14.53       40       13.62       45       12.02       68
+     0.75       14.42       39       14.19       55       13.46       67
+     0.90       14.26       41       14.22       54       14.09       69
+     1.00       15.09       40       13.95       39       14.17       59
+
+  C=2: alpha=0 gives  12.71;  best alpha>0 is  13.27 at alpha=0.10  ->  blending hurts  (0.957x)
+  C=3: alpha=0 gives  10.83;  best alpha>0 is  11.61 at alpha=0.10  ->  blending hurts  (0.933x)
+  C=4: alpha=0 gives   9.63;  best alpha>0 is   9.81 at alpha=0.10  ->  blending hurts  (0.982x)
+
+=========================================================
+ ALPHA SWEEP -- fb_FULL_200M
+ n = 199999991   5000 queries, 30% absent   rho = beta = 0.5, clamp off
+ alpha = 0 is the pure LOCAL slope; alpha = 1 the pure GLOBAL slope
+=========================================================
+    alpha  C=2 probes  C=2 max  C=3 probes  C=3 max  C=4 probes  C=4 max
+  -------------------------------------------------------------------------
+     0.00       20.96       46       20.66       76       15.59       36
+     0.10       20.85       47       20.68       76       15.56       37
+     0.25       20.54       47       21.45       76       15.57       43
+     0.50       19.98       46       22.40       77       16.08       46
+     0.75       19.73       44       23.92       77       17.64       55
+     0.90       19.96       47       25.61       76       21.11       75
+     1.00       24.92       53       28.46       78       31.22       99
+
+  C=2: alpha=0 gives  20.96;  best alpha>0 is  19.73 at alpha=0.75  ->  BLENDING HELPS  (1.062x)
+  C=3: alpha=0 gives  20.66;  best alpha>0 is  20.68 at alpha=0.10  ->  no difference   (0.999x)
+  C=4: alpha=0 gives  15.59;  best alpha>0 is  15.56 at alpha=0.10  ->  no difference   (1.002x)

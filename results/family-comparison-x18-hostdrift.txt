@@ -1,0 +1,383 @@
+TOOLCHAIN WALL-CLOCK RATIO CHECK -- revision item X18(a)
+reference  (A): g++ published (table A), 10 runs
+                results/family-comparison-x5-run1.txt
+                results/family-comparison-x5-run2.txt
+                results/family-comparison-x5-run3.txt
+                results/family-comparison-x5-run4.txt
+                results/family-comparison-x5-run5.txt
+                results/family-comparison-x5-run6.txt
+                results/family-comparison-x5-run7.txt
+                results/family-comparison-x5-run8.txt
+                results/family-comparison-x5-run9.txt
+                results/family-comparison-x5-run10.txt
+candidate  (B): g++ this boot, 10 runs
+                results/family-comparison-gcc-x18-run1.txt
+                results/family-comparison-gcc-x18-run2.txt
+                results/family-comparison-gcc-x18-run3.txt
+                results/family-comparison-gcc-x18-run4.txt
+                results/family-comparison-gcc-x18-run5.txt
+                results/family-comparison-gcc-x18-run6.txt
+                results/family-comparison-gcc-x18-run7.txt
+                results/family-comparison-gcc-x18-run8.txt
+                results/family-comparison-gcc-x18-run9.txt
+                results/family-comparison-gcc-x18-run10.txt
+tolerance:      10.0% on the ratio to base
+medians and IQRs recomputed from the run files with dispersion.py's own parse_family/quartiles
+
+*** THE TWO SWEEPS ARE DIFFERENT BOOTS. No nanosecond in A is
+*** compared with a nanosecond in B. The compared quantity is each
+*** algorithm against binary branchless WITHIN ITS OWN SWEEP.
+
+[books]   base = binary, branchless: A 564 ns, B 702 ns (diagnostic only, NOT a comparison)
+algorithm                         A ratio  B ratio    drift  A IQR%  B IQR%
+---------------------------------------------------------------------------
+Adaptive Search 2015                 3.90     3.85    -1.0%    0.4%    0.7%
+IBS 2021 (Mohammed)                  3.03     3.03    -0.3%    1.0%    0.8%
+IOBS 2024 (Lin)                      3.65     3.84     5.1%    0.3%    0.2%
+ITP 2026                             5.97     5.16   -13.5%    0.7%    1.2%  <-- OVER TOLERANCE
+Interpolation-Sequential             1.87     1.67   -10.5%    0.7%    2.2%  <-- OVER TOLERANCE
+SIP 2019 (guard=128)                18.91    19.44     2.8%    0.4%    0.8%
+SIP 2019 (guard=16)                 19.90    20.04     0.7%    0.3%    0.8%
+SIP 2019 (guard=32)                 19.67    19.87     1.0%    1.1%    0.8%
+SIP 2019 (guard=4)                  20.07    20.29     1.1%    0.2%    1.5%
+SIP 2019 (guard=64)                 19.30    19.72     2.2%    0.4%    1.5%
+SIP 2019 (guard=8)                  19.96    20.09     0.6%    0.9%    1.6%
+SPC hybrid (k=10 C=2)                2.24     2.00   -10.6%    0.5%    1.2%  <-- OVER TOLERANCE
+SPC hybrid (k=10 C=3)                1.88     1.65   -12.3%    0.4%    0.6%  <-- OVER TOLERANCE
+SPC hybrid (k=12 C=2)                2.18     2.03    -6.9%    0.2%    0.5%
+SPC hybrid (k=12 C=3)                1.86     1.71    -7.9%    0.6%    0.8%
+SPC hybrid (k=14 C=2)                2.19     2.11    -4.0%    0.3%    0.8%
+SPC hybrid (k=14 C=3)                1.92     1.86    -2.9%    0.4%    0.7%
+SPC hybrid (k=15 C=2)                2.20     2.12    -4.0%    0.4%    0.8%
+SPC hybrid (k=15 C=3)                1.97     1.90    -3.3%    0.6%    0.2%
+SPC hybrid (k=16 C=2)                2.21     2.14    -3.3%    1.0%    0.5%
+SPC hybrid (k=16 C=3)                2.01     1.95    -3.0%    1.3%    0.7%
+SPC hybrid (k=18 C=2)                2.29     2.22    -2.9%    1.0%    1.0%
+SPC hybrid (k=18 C=3)                2.11     2.07    -1.8%    0.5%    0.7%
+SPC hybrid (k=20 C=2)                2.37     2.33    -1.7%    0.9%    0.6%
+SPC hybrid (k=20 C=3)                2.26     2.25    -0.3%    1.6%    0.6%
+SPC hybrid (k=22 C=2)                2.48     2.34    -5.5%    1.9%    0.6%
+SPC hybrid (k=22 C=3)                2.45     2.32    -5.2%    1.4%    1.2%
+SPC pure (C=2)  <-- headline         3.25     3.14    -3.6%    0.4%    0.8%
+SPC pure (C=3)                       3.99     2.57   -35.6%    0.3%    1.1%  <-- OVER TOLERANCE
+Santoro & Sidney 1985                2.81     2.83     0.5%    1.4%    1.2%
+TIP 2019 (guard=128)                 2.12     2.23     5.5%    0.4%    1.1%
+TIP 2019 (guard=16)                  2.22     2.20    -0.8%    0.7%    2.2%
+TIP 2019 (guard=32)                  2.18     2.20     0.8%    0.7%    0.7%
+TIP 2019 (guard=4)                   2.29     2.30     0.3%    0.7%    0.9%
+TIP 2019 (guard=64)                  2.15     2.22     3.6%    0.4%    0.8%
+TIP 2019 (guard=8)                   2.26     2.21    -1.9%    0.7%    1.1%
+Willard 1985 (SIMPLE.RETR)           3.17     2.94    -7.1%    0.3%    0.5%
+binary search                        2.14     2.13    -0.8%    0.2%    0.5%
+binary, branchless                   1.00     1.00     0.0%    1.3%    0.9%
+interpolation (unguarded)           55.94    52.66    -5.9%    0.4%    0.8%
+
+  orderings A resolves: 748 of 780 pairs (32 too close to call in A, excluded)
+  ORDER FLIPS: 40
+    Adaptive Search 2015 vs SPC pure (C=3): A 2197/2249 -> B 2704/1802
+    IBS 2021 (Mohammed) vs SPC pure (C=3): A 1712/2249 -> B 2123/1802
+    IBS 2021 (Mohammed) vs Willard 1985 (SIMPLE.RETR): A 1712/1788 -> B 2123/2064
+    IOBS 2024 (Lin) vs SPC pure (C=3): A 2058/2249 -> B 2690/1802
+    SPC hybrid (k=10 C=2) vs SPC hybrid (k=12 C=2): A 1262/1230 -> B 1402/1424
+    SPC hybrid (k=10 C=2) vs SPC hybrid (k=14 C=2): A 1262/1238 -> B 1402/1478
+    SPC hybrid (k=10 C=2) vs SPC hybrid (k=15 C=2): A 1262/1243 -> B 1402/1484
+    SPC hybrid (k=10 C=2) vs SPC hybrid (k=18 C=3): A 1262/1191 -> B 1402/1454
+    SPC hybrid (k=10 C=2) vs TIP 2019 (guard=128): A 1262/1193 -> B 1402/1566
+    SPC hybrid (k=10 C=2) vs TIP 2019 (guard=32): A 1262/1228 -> B 1402/1540
+    SPC hybrid (k=10 C=2) vs TIP 2019 (guard=64): A 1262/1211 -> B 1402/1560
+    SPC hybrid (k=10 C=2) vs binary search: A 1262/1208 -> B 1402/1492
+    SPC hybrid (k=10 C=3) vs SPC hybrid (k=12 C=3): A 1062/1049 -> B 1158/1202
+    SPC hybrid (k=12 C=2) vs SPC hybrid (k=18 C=3): A 1230/1191 -> B 1424/1454
+    SPC hybrid (k=12 C=2) vs TIP 2019 (guard=128): A 1230/1193 -> B 1424/1566
+    SPC hybrid (k=12 C=2) vs TIP 2019 (guard=64): A 1230/1211 -> B 1424/1560
+    SPC hybrid (k=12 C=2) vs binary search: A 1230/1208 -> B 1424/1492
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=128): A 1238/1193 -> B 1478/1566
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=64): A 1238/1211 -> B 1478/1560
+    SPC hybrid (k=14 C=2) vs binary search: A 1238/1208 -> B 1478/1492
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=128): A 1243/1193 -> B 1484/1566
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=32): A 1243/1228 -> B 1484/1540
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=64): A 1243/1211 -> B 1484/1560
+    SPC hybrid (k=15 C=2) vs binary search: A 1243/1208 -> B 1484/1492
+    SPC hybrid (k=16 C=2) vs TIP 2019 (guard=128): A 1246/1193 -> B 1498/1566
+    SPC hybrid (k=16 C=2) vs TIP 2019 (guard=64): A 1246/1211 -> B 1498/1560
+    SPC hybrid (k=18 C=2) vs TIP 2019 (guard=128): A 1289/1193 -> B 1556/1566
+    SPC hybrid (k=18 C=2) vs TIP 2019 (guard=64): A 1289/1211 -> B 1556/1560
+    SPC hybrid (k=20 C=2) vs SPC hybrid (k=22 C=3): A 1338/1380 -> B 1636/1628
+    SPC pure (C=2)  <-- headline vs SPC pure (C=3): A 1834/2249 -> B 2200/1802
+    SPC pure (C=3) vs Santoro & Sidney 1985: A 2249/1586 -> B 1802/1984
+    SPC pure (C=3) vs Willard 1985 (SIMPLE.RETR): A 2249/1788 -> B 1802/2064
+    TIP 2019 (guard=128) vs TIP 2019 (guard=16): A 1193/1250 -> B 1566/1542
+    TIP 2019 (guard=128) vs TIP 2019 (guard=32): A 1193/1228 -> B 1566/1540
+    TIP 2019 (guard=128) vs TIP 2019 (guard=64): A 1193/1211 -> B 1566/1560
+    TIP 2019 (guard=128) vs TIP 2019 (guard=8): A 1193/1273 -> B 1566/1553
+    TIP 2019 (guard=128) vs binary search: A 1193/1208 -> B 1566/1492
+    TIP 2019 (guard=16) vs TIP 2019 (guard=64): A 1250/1211 -> B 1542/1560
+    TIP 2019 (guard=32) vs TIP 2019 (guard=64): A 1228/1211 -> B 1540/1560
+    TIP 2019 (guard=64) vs TIP 2019 (guard=8): A 1211/1273 -> B 1560/1553
+
+[wiki_ts]   base = binary, branchless: A 563 ns, B 704 ns (diagnostic only, NOT a comparison)
+algorithm                         A ratio  B ratio    drift  A IQR%  B IQR%
+---------------------------------------------------------------------------
+Adaptive Search 2015                 3.19     3.23     1.1%    1.6%    1.2%
+IBS 2021 (Mohammed)                  3.27     3.25    -0.7%    0.8%    4.0%
+IOBS 2024 (Lin)                      3.60     3.73     3.7%    0.3%    0.3%
+ITP 2026                             6.36     5.48   -13.8%    1.2%    1.2%  <-- OVER TOLERANCE
+Interpolation-Sequential             2.29     2.05   -10.6%    0.5%    0.4%  <-- OVER TOLERANCE
+SIP 2019 (guard=128)                 7.55     7.62     0.9%    0.8%    1.2%
+SIP 2019 (guard=16)                  7.53     7.60     0.8%    0.3%    1.5%
+SIP 2019 (guard=32)                  7.55     7.58     0.3%    0.4%    0.8%
+SIP 2019 (guard=4)                   7.58     7.62     0.5%    1.0%    1.3%
+SIP 2019 (guard=64)                  7.51     7.61     1.3%    0.5%    1.1%
+SIP 2019 (guard=8)                   7.56     7.57     0.1%    0.6%    1.2%
+SPC hybrid (k=10 C=2)                2.72     2.48    -8.8%    0.3%    0.9%
+SPC hybrid (k=10 C=3)                2.23     1.99   -10.7%    0.4%    0.3%  <-- OVER TOLERANCE
+SPC hybrid (k=12 C=2)                2.34     2.18    -6.9%    0.4%    0.2%
+SPC hybrid (k=12 C=3)                1.96     1.81    -8.0%    0.3%    0.3%
+SPC hybrid (k=14 C=2)                2.00     1.94    -3.3%    0.3%    0.3%
+SPC hybrid (k=14 C=3)                1.73     1.68    -2.7%    1.2%    1.3%
+SPC hybrid (k=15 C=2)                1.91     1.87    -2.0%    0.6%    0.5%
+SPC hybrid (k=15 C=3)                1.70     1.68    -1.2%    0.6%    0.6%
+SPC hybrid (k=16 C=2)                1.85     1.83    -1.0%    0.6%    0.5%
+SPC hybrid (k=16 C=3)                1.69     1.69    -0.1%    1.2%    0.8%
+SPC hybrid (k=18 C=2)                1.84     1.84    -0.1%    0.8%    0.4%
+SPC hybrid (k=18 C=3)                1.77     1.77     0.3%    1.0%    1.0%
+SPC hybrid (k=20 C=2)                1.97     2.01     2.2%    1.1%    0.6%
+SPC hybrid (k=20 C=3)                1.94     1.99     2.5%    0.8%    1.3%
+SPC hybrid (k=22 C=2)                2.18     2.14    -2.0%    1.3%    0.4%
+SPC hybrid (k=22 C=3)                2.18     2.14    -1.9%    1.2%    0.7%
+SPC pure (C=2)  <-- headline         3.84     3.68    -4.2%    0.3%    0.6%
+SPC pure (C=3)                       4.91     3.29   -33.0%    0.3%    1.2%  <-- OVER TOLERANCE
+Santoro & Sidney 1985                3.31     3.32     0.2%    0.4%    0.5%
+TIP 2019 (guard=128)                 2.33     2.37     1.4%    2.2%    1.7%
+TIP 2019 (guard=16)                  2.33     2.29    -1.8%    1.1%    3.0%
+TIP 2019 (guard=32)                  2.26     2.25    -0.5%    1.5%    1.8%
+TIP 2019 (guard=4)                   2.49     2.51     0.7%    0.4%    0.8%
+TIP 2019 (guard=64)                  2.25     2.30     2.2%    1.6%    2.6%
+TIP 2019 (guard=8)                   2.40     2.36    -1.6%    1.4%    1.9%
+Willard 1985 (SIMPLE.RETR)           3.68     3.44    -6.5%    0.4%    0.6%
+binary search                        2.14     2.12    -1.0%    1.1%    0.4%
+binary, branchless                   1.00     1.00     0.0%    1.8%    1.2%
+interpolation (unguarded)           18.07    17.31    -4.2%    0.3%    0.2%
+
+  orderings A resolves: 742 of 780 pairs (38 too close to call in A, excluded)
+  ORDER FLIPS: 23
+    IOBS 2024 (Lin) vs SPC pure (C=2)  <-- headline: A 2028/2163 -> B 2631/2594
+    IOBS 2024 (Lin) vs SPC pure (C=3): A 2028/2764 -> B 2631/2318
+    IOBS 2024 (Lin) vs Willard 1985 (SIMPLE.RETR): A 2028/2070 -> B 2631/2422
+    Interpolation-Sequential vs SPC hybrid (k=22 C=2): A 1289/1229 -> B 1442/1508
+    Interpolation-Sequential vs SPC hybrid (k=22 C=3): A 1289/1230 -> B 1442/1510
+    Interpolation-Sequential vs binary search: A 1289/1207 -> B 1442/1495
+    SPC hybrid (k=10 C=2) vs TIP 2019 (guard=4): A 1529/1404 -> B 1746/1768
+    SPC hybrid (k=10 C=3) vs SPC hybrid (k=20 C=2): A 1254/1106 -> B 1402/1416
+    SPC hybrid (k=10 C=3) vs SPC hybrid (k=22 C=2): A 1254/1229 -> B 1402/1508
+    SPC hybrid (k=10 C=3) vs SPC hybrid (k=22 C=3): A 1254/1230 -> B 1402/1510
+    SPC hybrid (k=10 C=3) vs binary search: A 1254/1207 -> B 1402/1495
+    SPC hybrid (k=12 C=2) vs TIP 2019 (guard=32): A 1317/1274 -> B 1534/1586
+    SPC hybrid (k=12 C=2) vs TIP 2019 (guard=64): A 1317/1266 -> B 1534/1618
+    SPC hybrid (k=12 C=3) vs SPC hybrid (k=15 C=2): A 1105/1076 -> B 1272/1318
+    SPC hybrid (k=12 C=3) vs SPC hybrid (k=16 C=2): A 1105/1040 -> B 1272/1289
+    SPC hybrid (k=12 C=3) vs SPC hybrid (k=18 C=2): A 1105/1038 -> B 1272/1297
+    SPC hybrid (k=12 C=3) vs SPC hybrid (k=20 C=3): A 1105/1092 -> B 1272/1401
+    SPC hybrid (k=14 C=2) vs SPC hybrid (k=20 C=2): A 1128/1106 -> B 1364/1416
+    SPC hybrid (k=14 C=2) vs SPC hybrid (k=20 C=3): A 1128/1092 -> B 1364/1401
+    SPC pure (C=2)  <-- headline vs SPC pure (C=3): A 2163/2764 -> B 2594/2318
+    SPC pure (C=3) vs Santoro & Sidney 1985: A 2764/1866 -> B 2318/2340
+    SPC pure (C=3) vs Willard 1985 (SIMPLE.RETR): A 2764/2070 -> B 2318/2422
+    TIP 2019 (guard=16) vs TIP 2019 (guard=64): A 1314/1266 -> B 1614/1618
+
+[fb]   base = binary, branchless: A 564 ns, B 690 ns (diagnostic only, NOT a comparison)
+algorithm                         A ratio  B ratio    drift  A IQR%  B IQR%
+---------------------------------------------------------------------------
+Adaptive Search 2015                 4.35     4.19    -3.7%    1.2%    2.0%
+IBS 2021 (Mohammed)                  4.29     4.12    -4.1%    0.2%    1.7%
+IOBS 2024 (Lin)                      2.82     2.66    -5.5%    0.7%    1.7%
+ITP 2026                             6.65     5.66   -14.9%    0.8%    1.8%  <-- OVER TOLERANCE
+Interpolation-Sequential             1.23     1.01   -17.9%    0.1%    0.1%  <-- OVER TOLERANCE
+SIP 2019 (guard=128)               225.32   177.30   -21.3%    0.2%    4.0%  <-- OVER TOLERANCE
+SIP 2019 (guard=16)                225.33   177.83   -21.1%    0.4%    3.1%  <-- OVER TOLERANCE
+SIP 2019 (guard=32)                225.31   177.24   -21.3%    0.4%    4.1%  <-- OVER TOLERANCE
+SIP 2019 (guard=4)                 225.52   177.96   -21.1%    0.3%    1.2%  <-- OVER TOLERANCE
+SIP 2019 (guard=64)                225.16   177.16   -21.3%    0.2%    4.6%  <-- OVER TOLERANCE
+SIP 2019 (guard=8)                 225.12   177.94   -21.0%    0.2%    2.5%  <-- OVER TOLERANCE
+SPC hybrid (k=10 C=2)                4.20     3.76   -10.7%    0.3%    1.3%  <-- OVER TOLERANCE
+SPC hybrid (k=10 C=3)                4.19     3.68   -12.0%    0.4%    1.8%  <-- OVER TOLERANCE
+SPC hybrid (k=12 C=2)                4.01     3.61   -10.1%    0.2%    1.4%  <-- OVER TOLERANCE
+SPC hybrid (k=12 C=3)                4.05     3.62   -10.5%    0.4%    1.0%  <-- OVER TOLERANCE
+SPC hybrid (k=14 C=2)                3.76     3.40    -9.4%    0.4%    1.6%
+SPC hybrid (k=14 C=3)                3.88     3.51    -9.5%    0.6%    1.0%
+SPC hybrid (k=15 C=2)                3.59     3.24    -9.6%    0.2%    1.1%
+SPC hybrid (k=15 C=3)                3.78     3.41    -9.9%    0.6%    1.7%
+SPC hybrid (k=16 C=2)                3.41     3.10    -9.2%    0.9%    0.9%
+SPC hybrid (k=16 C=3)                3.61     3.27    -9.5%    0.3%    1.9%
+SPC hybrid (k=18 C=2)                3.06     2.83    -7.6%    1.0%    2.3%
+SPC hybrid (k=18 C=3)                3.23     2.94    -9.0%    0.9%    1.3%
+SPC hybrid (k=20 C=2)                2.75     2.61    -5.2%    0.8%    1.0%
+SPC hybrid (k=20 C=3)                2.85     2.69    -5.6%    2.1%    1.8%
+SPC hybrid (k=22 C=2)                2.67     2.47    -7.2%    1.1%    1.3%
+SPC hybrid (k=22 C=3)                2.71     2.50    -7.8%    1.1%    1.0%
+SPC pure (C=2)  <-- headline         5.03     4.61    -8.4%    0.8%    0.8%
+SPC pure (C=3)                       7.48     4.37   -41.5%    0.1%    2.0%  <-- OVER TOLERANCE
+Santoro & Sidney 1985                4.25     4.14    -2.7%    1.4%    1.1%
+TIP 2019 (guard=128)                 3.25     3.31     2.0%    0.2%    1.7%
+TIP 2019 (guard=16)                  3.55     3.52    -0.9%    0.7%    1.9%
+TIP 2019 (guard=32)                  3.45     3.45    -0.0%    0.4%    1.5%
+TIP 2019 (guard=4)                   3.70     3.76     1.7%    0.2%    1.6%
+TIP 2019 (guard=64)                  3.35     3.37     0.7%    0.8%    1.8%
+TIP 2019 (guard=8)                   3.62     3.58    -1.2%    0.4%    2.2%
+Willard 1985 (SIMPLE.RETR)           3.85     3.51    -9.0%    0.3%    1.2%
+binary search                        2.15     2.12    -1.1%    0.8%    1.5%
+binary, branchless                   1.00     1.00     0.0%    1.2%    1.2%
+interpolation (unguarded)          289.68   228.18   -21.2%    0.3%    2.0%  <-- OVER TOLERANCE
+
+  orderings A resolves: 752 of 780 pairs (28 too close to call in A, excluded)
+  ORDER FLIPS: 30
+    ITP 2026 vs SPC pure (C=3): A 3752/4216 -> B 3905/3016
+    SPC hybrid (k=10 C=2) vs TIP 2019 (guard=4): A 2372/2084 -> B 2592/2594
+    SPC hybrid (k=10 C=3) vs TIP 2019 (guard=4): A 2362/2084 -> B 2542/2594
+    SPC hybrid (k=12 C=2) vs TIP 2019 (guard=4): A 2262/2084 -> B 2488/2594
+    SPC hybrid (k=12 C=3) vs TIP 2019 (guard=4): A 2282/2084 -> B 2498/2594
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=16): A 2118/2002 -> B 2349/2426
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=32): A 2118/1948 -> B 2349/2383
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=4): A 2118/2084 -> B 2349/2594
+    SPC hybrid (k=14 C=2) vs TIP 2019 (guard=8): A 2118/2042 -> B 2349/2470
+    SPC hybrid (k=14 C=3) vs TIP 2019 (guard=16): A 2188/2002 -> B 2422/2426
+    SPC hybrid (k=14 C=3) vs TIP 2019 (guard=4): A 2188/2084 -> B 2422/2594
+    SPC hybrid (k=14 C=3) vs TIP 2019 (guard=8): A 2188/2042 -> B 2422/2470
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=128): A 2024/1832 -> B 2239/2286
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=16): A 2024/2002 -> B 2239/2426
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=32): A 2024/1948 -> B 2239/2383
+    SPC hybrid (k=15 C=2) vs TIP 2019 (guard=64): A 2024/1888 -> B 2239/2326
+    SPC hybrid (k=15 C=3) vs TIP 2019 (guard=16): A 2134/2002 -> B 2353/2426
+    SPC hybrid (k=15 C=3) vs TIP 2019 (guard=32): A 2134/1948 -> B 2353/2383
+    SPC hybrid (k=15 C=3) vs TIP 2019 (guard=4): A 2134/2084 -> B 2353/2594
+    SPC hybrid (k=15 C=3) vs TIP 2019 (guard=8): A 2134/2042 -> B 2353/2470
+    SPC hybrid (k=16 C=2) vs TIP 2019 (guard=128): A 1922/1832 -> B 2136/2286
+    SPC hybrid (k=16 C=2) vs TIP 2019 (guard=64): A 1922/1888 -> B 2136/2326
+    SPC hybrid (k=16 C=3) vs TIP 2019 (guard=128): A 2038/1832 -> B 2256/2286
+    SPC hybrid (k=16 C=3) vs TIP 2019 (guard=16): A 2038/2002 -> B 2256/2426
+    SPC hybrid (k=16 C=3) vs TIP 2019 (guard=32): A 2038/1948 -> B 2256/2383
+    SPC hybrid (k=16 C=3) vs TIP 2019 (guard=64): A 2038/1888 -> B 2256/2326
+    SPC pure (C=2)  <-- headline vs SPC pure (C=3): A 2840/4216 -> B 3184/3016
+    TIP 2019 (guard=16) vs Willard 1985 (SIMPLE.RETR): A 2002/2173 -> B 2426/2418
+    TIP 2019 (guard=4) vs Willard 1985 (SIMPLE.RETR): A 2084/2173 -> B 2594/2418
+    TIP 2019 (guard=8) vs Willard 1985 (SIMPLE.RETR): A 2042/2173 -> B 2470/2418
+
+largest ratio drift: -41.5%  at [fb] SPC pure (C=3)
+
+FAIL: 116 problem(s)
+  - [books] ITP 2026: ratio 5.97 -> 5.16 (-13.5%, tol 10.0%)
+  - [books] Interpolation-Sequential: ratio 1.87 -> 1.67 (-10.5%, tol 10.0%)
+  - [books] SPC hybrid (k=10 C=2): ratio 2.24 -> 2.00 (-10.6%, tol 10.0%)
+  - [books] SPC hybrid (k=10 C=3): ratio 1.88 -> 1.65 (-12.3%, tol 10.0%)
+  - [books] SPC pure (C=3): ratio 3.99 -> 2.57 (-35.6%, tol 10.0%)
+  - [books] order flip: Adaptive Search 2015 vs SPC pure (C=3)
+  - [books] order flip: IBS 2021 (Mohammed) vs SPC pure (C=3)
+  - [books] order flip: IBS 2021 (Mohammed) vs Willard 1985 (SIMPLE.RETR)
+  - [books] order flip: IOBS 2024 (Lin) vs SPC pure (C=3)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs SPC hybrid (k=12 C=2)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs SPC hybrid (k=14 C=2)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs SPC hybrid (k=15 C=2)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs SPC hybrid (k=18 C=3)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs TIP 2019 (guard=32)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=10 C=2) vs binary search
+  - [books] order flip: SPC hybrid (k=10 C=3) vs SPC hybrid (k=12 C=3)
+  - [books] order flip: SPC hybrid (k=12 C=2) vs SPC hybrid (k=18 C=3)
+  - [books] order flip: SPC hybrid (k=12 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=12 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=12 C=2) vs binary search
+  - [books] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=14 C=2) vs binary search
+  - [books] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=32)
+  - [books] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=15 C=2) vs binary search
+  - [books] order flip: SPC hybrid (k=16 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=16 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=18 C=2) vs TIP 2019 (guard=128)
+  - [books] order flip: SPC hybrid (k=18 C=2) vs TIP 2019 (guard=64)
+  - [books] order flip: SPC hybrid (k=20 C=2) vs SPC hybrid (k=22 C=3)
+  - [books] order flip: SPC pure (C=2)  <-- headline vs SPC pure (C=3)
+  - [books] order flip: SPC pure (C=3) vs Santoro & Sidney 1985
+  - [books] order flip: SPC pure (C=3) vs Willard 1985 (SIMPLE.RETR)
+  - [books] order flip: TIP 2019 (guard=128) vs TIP 2019 (guard=16)
+  - [books] order flip: TIP 2019 (guard=128) vs TIP 2019 (guard=32)
+  - [books] order flip: TIP 2019 (guard=128) vs TIP 2019 (guard=64)
+  - [books] order flip: TIP 2019 (guard=128) vs TIP 2019 (guard=8)
+  - [books] order flip: TIP 2019 (guard=128) vs binary search
+  - [books] order flip: TIP 2019 (guard=16) vs TIP 2019 (guard=64)
+  - [books] order flip: TIP 2019 (guard=32) vs TIP 2019 (guard=64)
+  - [books] order flip: TIP 2019 (guard=64) vs TIP 2019 (guard=8)
+  - [wiki_ts] ITP 2026: ratio 6.36 -> 5.48 (-13.8%, tol 10.0%)
+  - [wiki_ts] Interpolation-Sequential: ratio 2.29 -> 2.05 (-10.6%, tol 10.0%)
+  - [wiki_ts] SPC hybrid (k=10 C=3): ratio 2.23 -> 1.99 (-10.7%, tol 10.0%)
+  - [wiki_ts] SPC pure (C=3): ratio 4.91 -> 3.29 (-33.0%, tol 10.0%)
+  - [wiki_ts] order flip: IOBS 2024 (Lin) vs SPC pure (C=2)  <-- headline
+  - [wiki_ts] order flip: IOBS 2024 (Lin) vs SPC pure (C=3)
+  - [wiki_ts] order flip: IOBS 2024 (Lin) vs Willard 1985 (SIMPLE.RETR)
+  - [wiki_ts] order flip: Interpolation-Sequential vs SPC hybrid (k=22 C=2)
+  - [wiki_ts] order flip: Interpolation-Sequential vs SPC hybrid (k=22 C=3)
+  - [wiki_ts] order flip: Interpolation-Sequential vs binary search
+  - [wiki_ts] order flip: SPC hybrid (k=10 C=2) vs TIP 2019 (guard=4)
+  - [wiki_ts] order flip: SPC hybrid (k=10 C=3) vs SPC hybrid (k=20 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=10 C=3) vs SPC hybrid (k=22 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=10 C=3) vs SPC hybrid (k=22 C=3)
+  - [wiki_ts] order flip: SPC hybrid (k=10 C=3) vs binary search
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=2) vs TIP 2019 (guard=32)
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=2) vs TIP 2019 (guard=64)
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=3) vs SPC hybrid (k=15 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=3) vs SPC hybrid (k=16 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=3) vs SPC hybrid (k=18 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=12 C=3) vs SPC hybrid (k=20 C=3)
+  - [wiki_ts] order flip: SPC hybrid (k=14 C=2) vs SPC hybrid (k=20 C=2)
+  - [wiki_ts] order flip: SPC hybrid (k=14 C=2) vs SPC hybrid (k=20 C=3)
+  - [wiki_ts] order flip: SPC pure (C=2)  <-- headline vs SPC pure (C=3)
+  - [wiki_ts] order flip: SPC pure (C=3) vs Santoro & Sidney 1985
+  - [wiki_ts] order flip: SPC pure (C=3) vs Willard 1985 (SIMPLE.RETR)
+  - [wiki_ts] order flip: TIP 2019 (guard=16) vs TIP 2019 (guard=64)
+  - [fb] ITP 2026: ratio 6.65 -> 5.66 (-14.9%, tol 10.0%)
+  - [fb] Interpolation-Sequential: ratio 1.23 -> 1.01 (-17.9%, tol 10.0%)
+  - [fb] SIP 2019 (guard=128): ratio 225.32 -> 177.30 (-21.3%, tol 10.0%)
+  - [fb] SIP 2019 (guard=16): ratio 225.33 -> 177.83 (-21.1%, tol 10.0%)
+  - [fb] SIP 2019 (guard=32): ratio 225.31 -> 177.24 (-21.3%, tol 10.0%)
+  - [fb] SIP 2019 (guard=4): ratio 225.52 -> 177.96 (-21.1%, tol 10.0%)
+  - [fb] SIP 2019 (guard=64): ratio 225.16 -> 177.16 (-21.3%, tol 10.0%)
+  - [fb] SIP 2019 (guard=8): ratio 225.12 -> 177.94 (-21.0%, tol 10.0%)
+  - [fb] SPC hybrid (k=10 C=2): ratio 4.20 -> 3.76 (-10.7%, tol 10.0%)
+  - [fb] SPC hybrid (k=10 C=3): ratio 4.19 -> 3.68 (-12.0%, tol 10.0%)
+  - [fb] SPC hybrid (k=12 C=2): ratio 4.01 -> 3.61 (-10.1%, tol 10.0%)
+  - [fb] SPC hybrid (k=12 C=3): ratio 4.05 -> 3.62 (-10.5%, tol 10.0%)
+  - [fb] SPC pure (C=3): ratio 7.48 -> 4.37 (-41.5%, tol 10.0%)
+  - [fb] interpolation (unguarded): ratio 289.68 -> 228.18 (-21.2%, tol 10.0%)
+  - [fb] order flip: ITP 2026 vs SPC pure (C=3)
+  - [fb] order flip: SPC hybrid (k=10 C=2) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=10 C=3) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=12 C=2) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=12 C=3) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=16)
+  - [fb] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=32)
+  - [fb] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=14 C=2) vs TIP 2019 (guard=8)
+  - [fb] order flip: SPC hybrid (k=14 C=3) vs TIP 2019 (guard=16)
+  - [fb] order flip: SPC hybrid (k=14 C=3) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=14 C=3) vs TIP 2019 (guard=8)
+  - [fb] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=128)
+  - [fb] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=16)
+  - [fb] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=32)
+  - [fb] order flip: SPC hybrid (k=15 C=2) vs TIP 2019 (guard=64)
+  - [fb] order flip: SPC hybrid (k=15 C=3) vs TIP 2019 (guard=16)
+  - [fb] order flip: SPC hybrid (k=15 C=3) vs TIP 2019 (guard=32)
+  - [fb] order flip: SPC hybrid (k=15 C=3) vs TIP 2019 (guard=4)
+  - [fb] order flip: SPC hybrid (k=15 C=3) vs TIP 2019 (guard=8)
+  - [fb] order flip: SPC hybrid (k=16 C=2) vs TIP 2019 (guard=128)
+  - [fb] order flip: SPC hybrid (k=16 C=2) vs TIP 2019 (guard=64)
+  - [fb] order flip: SPC hybrid (k=16 C=3) vs TIP 2019 (guard=128)
+  - [fb] order flip: SPC hybrid (k=16 C=3) vs TIP 2019 (guard=16)
+  - [fb] order flip: SPC hybrid (k=16 C=3) vs TIP 2019 (guard=32)
+  - [fb] order flip: SPC hybrid (k=16 C=3) vs TIP 2019 (guard=64)
+  - [fb] order flip: SPC pure (C=2)  <-- headline vs SPC pure (C=3)
+  - [fb] order flip: TIP 2019 (guard=16) vs Willard 1985 (SIMPLE.RETR)
+  - [fb] order flip: TIP 2019 (guard=4) vs Willard 1985 (SIMPLE.RETR)
+  - [fb] order flip: TIP 2019 (guard=8) vs Willard 1985 (SIMPLE.RETR)

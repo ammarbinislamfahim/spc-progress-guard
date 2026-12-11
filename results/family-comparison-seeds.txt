@@ -1,0 +1,1520 @@
+###SEED 20261105
+
+=================================================================
+ PREDICTIVE FAMILY -- books   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261105   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.65     27.65      1349    1.93x       -      0
+  binary, branchless                            28     28.00     28.00       699    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)    230.09    235.09     35277   50.48x    0.3%      0
+  Santoro & Sidney 1985                  3*28 = 84     21.05     26.05      1804    2.58x       -      0
+  Adaptive Search 2015                   2*28 = 56     23.38     28.38      2440    3.49x       -      0
+  IOBS 2024 (Lin)                               29     27.54     32.54      2521    3.61x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.58     22.58      2202    3.15x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.66     28.66      1991    2.85x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1056    1.51x  100.0%      0
+  ITP 2026                            29 (optimal)     21.71     21.71      3333    4.77x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    135.00    221.19     12726   18.21x    1.3%      0
+  SIP 2019 (guard=8)               none (seq scan)    155.31    238.30     12350   17.67x    1.3%      0
+  SIP 2019 (guard=16)              none (seq scan)    198.05    277.50     13030   18.65x    1.3%      0
+  SIP 2019 (guard=32)              none (seq scan)    286.71    362.42     12587   18.01x    1.3%      0
+  SIP 2019 (guard=64)              none (seq scan)    466.97    538.82     12096   17.31x    1.3%      0
+  SIP 2019 (guard=128)             none (seq scan)    760.43    827.89     12287   17.58x   47.4%      0
+  TIP 2019 (guard=4)               none (seq scan)      9.68     33.83      1509    2.16x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     10.04     32.99      1473    2.11x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     10.81     32.61      1486    2.13x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     12.18     32.97      1422    2.04x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     14.28     34.17      1438    2.06x       -      0
+  TIP 2019 (guard=128)             none (seq scan)     17.21     36.31      1430    2.05x       -      0
+  SPC pure (C=2)  <-- headline                  57     11.59     16.59      2054    2.94x       -      0
+  SPC pure (C=3)                                85      9.16     14.16      1794    2.57x       -      0
+  SPC hybrid (k=10 C=2)                         47     17.70     20.70      1557    2.23x       -      0
+  SPC hybrid (k=12 C=2)                         45     19.26     22.26      1381    1.98x       -      0
+  SPC hybrid (k=14 C=2)                         43     20.79     23.79      1356    1.94x       -      0
+  SPC hybrid (k=15 C=2)                         42     21.53     24.53      1413    2.02x       -      0
+  SPC hybrid (k=16 C=2)                         41     22.24     25.24      1408    2.01x       -      0
+  SPC hybrid (k=18 C=2)                         39     23.60     26.60      1419    2.03x       -      0
+  SPC hybrid (k=20 C=2)                         37     24.71     27.71      1508    2.16x       -      0
+  SPC hybrid (k=22 C=2)                         35     25.48     28.48      1559    2.23x       -      0
+  SPC hybrid (k=10 C=3)                         65     15.87     18.87      1112    1.59x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.57     20.57      1101    1.58x       -      0
+  SPC hybrid (k=14 C=3)                         57     19.29     22.29      1204    1.72x       -      0
+  SPC hybrid (k=15 C=3)                         55     20.12     23.12      1237    1.77x       -      0
+  SPC hybrid (k=16 C=3)                         53     20.94     23.94      1233    1.76x       -      0
+  SPC hybrid (k=18 C=3)                         49     22.50     25.50      1548    2.21x       -      0
+  SPC hybrid (k=20 C=3)                         45     23.89     26.89      1551    2.22x       -      0
+  SPC hybrid (k=22 C=3)                         41     25.03     28.03      1597    2.29x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 699 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 699 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261105   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.65      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)         230.09     213     526    1000     50000
+  Santoro & Sidney 1985              21.05      20      38      69     50000
+  Adaptive Search 2015               23.38      17      52      54     50000
+  IOBS 2024 (Lin)                    27.54      28      29      29     50000
+  IBS 2021 (Mohammed)                17.58      17      39      51     50000
+  Willard 1985 (SIMPLE.RETR)         23.66      23      32      39     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           21.71      28      29      29     50000
+  SIP 2019 (guard=4)                135.00     140    1000    1000     50000
+  SIP 2019 (guard=8)                155.31     164    1000    1000     50000
+  SIP 2019 (guard=16)               198.05     215    1000    1000     50000
+  SIP 2019 (guard=32)               286.71     319    1000    1000     50000
+  SIP 2019 (guard=64)               466.97     529    1000    1000     50000
+  SIP 2019 (guard=128)              760.43     951    1000    1000     50000
+  TIP 2019 (guard=4)                  9.68       9      23      58     50000
+  TIP 2019 (guard=8)                 10.04       9      28      80     50000
+  TIP 2019 (guard=16)                10.81       9      36      92     50000
+  TIP 2019 (guard=32)                12.18      10      48     137     50000
+  TIP 2019 (guard=64)                14.28      10      63     166     50000
+  TIP 2019 (guard=128)               17.21      12      80     234     50000
+  SPC pure (C=2)  <-- headline       11.59      11      30      44     50000
+  SPC pure (C=3)                      9.16       8      29      66     50000
+  SPC hybrid (k=10 C=2)              17.70      16      31      43     50000
+  SPC hybrid (k=12 C=2)              19.26      18      32      40     50000
+  SPC hybrid (k=14 C=2)              20.79      20      33      39     50000
+  SPC hybrid (k=15 C=2)              21.53      20      33      38     50000
+  SPC hybrid (k=16 C=2)              22.24      21      33      38     50000
+  SPC hybrid (k=18 C=2)              23.60      23      33      35     50000
+  SPC hybrid (k=20 C=2)              24.71      24      32      34     50000
+  SPC hybrid (k=22 C=2)              25.48      25      31      32     50000
+  SPC hybrid (k=10 C=3)              15.87      15      27      56     50000
+  SPC hybrid (k=12 C=3)              17.57      17      27      51     50000
+  SPC hybrid (k=14 C=3)              19.29      19      29      47     50000
+  SPC hybrid (k=15 C=3)              20.12      20      30      46     50000
+  SPC hybrid (k=16 C=3)              20.94      21      31      43     50000
+  SPC hybrid (k=18 C=3)              22.50      22      30      40     50000
+  SPC hybrid (k=20 C=3)              23.89      24      30      36     50000
+  SPC hybrid (k=22 C=3)              25.03      25      30      34     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- wiki_ts   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261105   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     25.23     28.04      1411    2.07x       -      0
+  binary, branchless                            28     28.00     28.00       683    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)     67.57     75.71     11609   16.99x    0.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     18.59     25.31      2234    3.27x       -      0
+  Adaptive Search 2015                   2*28 = 56     16.68     23.43      2305    3.37x       -      0
+  IOBS 2024 (Lin)                               29     25.88     32.73      2321    3.40x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.44     24.19      2061    3.02x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     25.76     32.73      2221    3.25x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1429    2.09x  100.0%      0
+  ITP 2026                            29 (optimal)     22.36     22.36      3745    5.48x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    106.32    141.23      4877    7.14x    6.5%      0
+  SIP 2019 (guard=8)               none (seq scan)    112.02    146.03      5206    7.62x    6.5%      0
+  SIP 2019 (guard=16)              none (seq scan)    127.33    160.05      4805    7.03x    6.5%      0
+  SIP 2019 (guard=32)              none (seq scan)    157.44    188.88      4795    7.02x    6.5%      0
+  SIP 2019 (guard=64)              none (seq scan)    219.23    249.34      4885    7.15x    6.5%      0
+  SIP 2019 (guard=128)             none (seq scan)    342.13    370.89      5308    7.77x    6.5%      0
+  TIP 2019 (guard=4)               none (seq scan)      8.65     35.96      1557    2.28x    0.0%      0
+  TIP 2019 (guard=8)               none (seq scan)      8.78     35.25      1512    2.21x    0.0%      0
+  TIP 2019 (guard=16)              none (seq scan)      8.98     34.74      1474    2.16x    0.0%      0
+  TIP 2019 (guard=32)              none (seq scan)      9.40     34.51      1426    2.09x    0.0%      0
+  TIP 2019 (guard=64)              none (seq scan)     10.21     34.65      1438    2.10x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)     11.65     35.46      1503    2.20x    0.0%      0
+  SPC pure (C=2)  <-- headline                  57     12.66     19.61      2347    3.44x       -      0
+  SPC pure (C=3)                                85     10.82     17.83      2122    3.11x       -      0
+  SPC hybrid (k=10 C=2)                         47     18.19     23.14      1857    2.72x       -      0
+  SPC hybrid (k=12 C=2)                         45     18.82     23.78      1437    2.10x       -      0
+  SPC hybrid (k=14 C=2)                         43     19.16     24.12      1239    1.81x       -      0
+  SPC hybrid (k=15 C=2)                         42     19.50     24.46      1168    1.71x       -      0
+  SPC hybrid (k=16 C=2)                         41     19.94     24.90      1139    1.67x       -      0
+  SPC hybrid (k=18 C=2)                         39     21.10     26.05      1146    1.68x       -      0
+  SPC hybrid (k=20 C=2)                         37     22.44     27.38      1254    1.84x       -      0
+  SPC hybrid (k=22 C=2)                         35     23.79     28.69      1394    2.04x       -      0
+  SPC hybrid (k=10 C=3)                         65     16.13     21.08      1295    1.90x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.06     22.01      1171    1.71x       -      0
+  SPC hybrid (k=14 C=3)                         57     17.91     22.88      1055    1.54x       -      0
+  SPC hybrid (k=15 C=3)                         55     18.55     23.50      1055    1.54x       -      0
+  SPC hybrid (k=16 C=3)                         53     19.24     24.20      1032    1.51x       -      0
+  SPC hybrid (k=18 C=3)                         49     20.75     25.70      1098    1.61x       -      0
+  SPC hybrid (k=20 C=3)                         45     22.27     27.21      1201    1.76x       -      0
+  SPC hybrid (k=22 C=3)                         41     23.72     28.62      1595    2.33x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 683 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 683 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261105   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      25.23      25      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)          67.57      66     122    1000     50000
+  Santoro & Sidney 1985              18.59      18      29      45     50000
+  Adaptive Search 2015               16.68      16      33      50     50000
+  IOBS 2024 (Lin)                    25.88      26      29      29     50000
+  IBS 2021 (Mohammed)                17.44      17      28      43     50000
+  Willard 1985 (SIMPLE.RETR)         25.76      25      38      54     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           22.36      27      32      42     50000
+  SIP 2019 (guard=4)                106.32      46    1000    1000     50000
+  SIP 2019 (guard=8)                112.02      52    1000    1000     50000
+  SIP 2019 (guard=16)               127.33      69    1000    1000     50000
+  SIP 2019 (guard=32)               157.44     104    1000    1000     50000
+  SIP 2019 (guard=64)               219.23     173    1000    1000     50000
+  SIP 2019 (guard=128)              342.13     311    1000    1000     50000
+  TIP 2019 (guard=4)                  8.65       8      16    1000     50000
+  TIP 2019 (guard=8)                  8.78       8      19    1000     50000
+  TIP 2019 (guard=16)                 8.98       8      23    1000     50000
+  TIP 2019 (guard=32)                 9.40       9      24    1000     50000
+  TIP 2019 (guard=64)                10.21       9      26    1000     50000
+  TIP 2019 (guard=128)               11.65      10      36    1000     50000
+  SPC pure (C=2)  <-- headline       12.66      12      27      41     50000
+  SPC pure (C=3)                     10.82       9      30      54     50000
+  SPC hybrid (k=10 C=2)              18.19      18      27      39     50000
+  SPC hybrid (k=12 C=2)              18.82      18      28      38     50000
+  SPC hybrid (k=14 C=2)              19.16      18      28      37     50000
+  SPC hybrid (k=15 C=2)              19.50      19      28      36     50000
+  SPC hybrid (k=16 C=2)              19.94      19      28      36     50000
+  SPC hybrid (k=18 C=2)              21.10      21      28      34     50000
+  SPC hybrid (k=20 C=2)              22.44      22      28      33     50000
+  SPC hybrid (k=22 C=2)              23.79      24      28      32     50000
+  SPC hybrid (k=10 C=3)              16.13      16      24      46     50000
+  SPC hybrid (k=12 C=3)              17.06      17      24      39     50000
+  SPC hybrid (k=14 C=3)              17.91      18      23      44     50000
+  SPC hybrid (k=15 C=3)              18.55      18      23      41     50000
+  SPC hybrid (k=16 C=3)              19.24      19      23      37     50000
+  SPC hybrid (k=18 C=3)              20.75      21      24      33     50000
+  SPC hybrid (k=20 C=3)              22.27      22      26      34     50000
+  SPC hybrid (k=22 C=3)              23.72      24      27      32     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- fb   n = 199999991   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261105   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.65     27.65      1451    2.04x       -      0
+  binary, branchless                            28     28.00     28.00       710    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)   1000.00   1004.00    168735  237.61x  100.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     29.28     34.28      2622    3.69x       -      0
+  Adaptive Search 2015                   2*28 = 56     27.68     32.68      2599    3.66x       -      0
+  IOBS 2024 (Lin)                               29     27.66     32.66      1742    2.45x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     26.88     31.88      2606    3.67x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.96     28.96      2336    3.29x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00       699    0.98x  100.0%      0
+  ITP 2026                            29 (optimal)     24.88     24.88      4025    5.67x       -      0
+  SIP 2019 (guard=4)               none (seq scan)   1000.00   2000.49    132016  185.90x  100.0%      0
+  SIP 2019 (guard=8)               none (seq scan)   1000.00   2000.07    131635  185.36x  100.0%      0
+  SIP 2019 (guard=16)              none (seq scan)   1000.00   1999.55    133230  187.61x  100.0%      0
+  SIP 2019 (guard=32)              none (seq scan)   1000.00   1998.19    132132  186.06x  100.0%      0
+  SIP 2019 (guard=64)              none (seq scan)   1000.00   1995.66    131411  185.05x  100.0%      0
+  SIP 2019 (guard=128)             none (seq scan)   1000.00   1990.35    132404  186.45x  100.0%      0
+  TIP 2019 (guard=4)               none (seq scan)     23.46     61.03      2372    3.34x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     29.12     64.39      2251    3.17x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     38.99     71.97      2290    3.22x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     55.58     86.30      2174    3.06x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     81.19    109.79      2294    3.23x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)    120.05    146.65      2216    3.12x    0.1%      0
+  SPC pure (C=2)  <-- headline                  57     20.86     25.86      3005    4.23x       -      0
+  SPC pure (C=3)                                85     20.38     25.38      2951    4.16x       -      0
+  SPC hybrid (k=10 C=2)                         47     26.91     29.91      2520    3.55x       -      0
+  SPC hybrid (k=12 C=2)                         45     28.00     31.00      2362    3.33x       -      0
+  SPC hybrid (k=14 C=2)                         43     28.75     31.75      2248    3.17x       -      0
+  SPC hybrid (k=15 C=2)                         42     28.91     31.91      2121    2.99x       -      0
+  SPC hybrid (k=16 C=2)                         41     28.85     31.85      2290    3.22x       -      0
+  SPC hybrid (k=18 C=2)                         39     28.36     31.36      1942    2.73x       -      0
+  SPC hybrid (k=20 C=2)                         37     27.66     30.66      1670    2.35x       -      0
+  SPC hybrid (k=22 C=2)                         35     26.96     29.96      1565    2.20x       -      0
+  SPC hybrid (k=10 C=3)                         65     26.54     29.54      2465    3.47x       -      0
+  SPC hybrid (k=12 C=3)                         61     27.49     30.49      2434    3.43x       -      0
+  SPC hybrid (k=14 C=3)                         57     28.10     31.10      2319    3.27x       -      0
+  SPC hybrid (k=15 C=3)                         55     28.31     31.31      2223    3.13x       -      0
+  SPC hybrid (k=16 C=3)                         53     28.29     31.29      2165    3.05x       -      0
+  SPC hybrid (k=18 C=3)                         49     27.88     30.88      2191    3.09x       -      0
+  SPC hybrid (k=20 C=3)                         45     27.26     30.26      1833    2.58x       -      0
+  SPC hybrid (k=22 C=3)                         41     26.72     29.72      1633    2.30x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 710 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 710 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261105   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.65      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)        1000.00    1000    1000    1000     50000
+  Santoro & Sidney 1985              29.28      26      68      77     50000
+  Adaptive Search 2015               27.68      25      51      54     50000
+  IOBS 2024 (Lin)                    27.66      28      29      29     50000
+  IBS 2021 (Mohammed)                26.88      24      51      53     50000
+  Willard 1985 (SIMPLE.RETR)         23.96      23      40      53     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           24.88      28      29      29     50000
+  SIP 2019 (guard=4)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=8)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=16)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=32)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=64)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=128)             1000.00    1000    1000    1000     50000
+  TIP 2019 (guard=4)                 23.46      18     116     693     50000
+  TIP 2019 (guard=8)                 29.12      20     165     750     50000
+  TIP 2019 (guard=16)                38.99      24     232     693     50000
+  TIP 2019 (guard=32)                55.58      32     327     804     50000
+  TIP 2019 (guard=64)                81.19      46     456    1000     50000
+  TIP 2019 (guard=128)              120.05      71     626    1000     50000
+  SPC pure (C=2)  <-- headline       20.86      20      37      49     50000
+  SPC pure (C=3)                     20.38      17      68      78     50000
+  SPC hybrid (k=10 C=2)              26.91      27      39      43     50000
+  SPC hybrid (k=12 C=2)              28.00      28      38      41     50000
+  SPC hybrid (k=14 C=2)              28.75      29      37      40     50000
+  SPC hybrid (k=15 C=2)              28.91      29      36      39     50000
+  SPC hybrid (k=16 C=2)              28.85      29      36      38     50000
+  SPC hybrid (k=18 C=2)              28.36      29      35      36     50000
+  SPC hybrid (k=20 C=2)              27.66      28      33      34     50000
+  SPC hybrid (k=22 C=2)              26.96      27      32      32     50000
+  SPC hybrid (k=10 C=3)              26.54      24      52      58     50000
+  SPC hybrid (k=12 C=3)              27.49      26      48      54     50000
+  SPC hybrid (k=14 C=3)              28.10      27      45      50     50000
+  SPC hybrid (k=15 C=3)              28.31      27      43      48     50000
+  SPC hybrid (k=16 C=3)              28.29      28      42      46     50000
+  SPC hybrid (k=18 C=3)              27.88      27      39      42     50000
+  SPC hybrid (k=20 C=3)              27.26      27      35      38     50000
+  SPC hybrid (k=22 C=3)              26.72      27      33      35     50000
+###SEED 20261106
+
+=================================================================
+ PREDICTIVE FAMILY -- books   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261106   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1329    2.12x       -      0
+  binary, branchless                            28     28.00     28.00       627    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)    230.82    235.81     34184   54.49x    0.4%      0
+  Santoro & Sidney 1985                  3*28 = 84     21.10     26.10      1762    2.81x       -      0
+  Adaptive Search 2015                   2*28 = 56     23.40     28.40      2413    3.85x       -      0
+  IOBS 2024 (Lin)                               29     27.55     32.55      2352    3.75x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.62     22.62      2185    3.48x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.68     28.68      1974    3.15x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1055    1.68x  100.0%      0
+  ITP 2026                            29 (optimal)     21.81     21.81      3390    5.40x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    136.08    221.97     12096   19.28x    1.5%      0
+  SIP 2019 (guard=8)               none (seq scan)    156.34    239.02     12078   19.25x    1.5%      0
+  SIP 2019 (guard=16)              none (seq scan)    198.77    277.95     12175   19.41x    1.5%      0
+  SIP 2019 (guard=32)              none (seq scan)    286.83    362.29     11658   18.58x    1.5%      0
+  SIP 2019 (guard=64)              none (seq scan)    466.36    537.97     11770   18.76x    1.5%      0
+  SIP 2019 (guard=128)             none (seq scan)    759.18    826.43     11534   18.39x   47.1%      0
+  TIP 2019 (guard=4)               none (seq scan)      9.70     33.90      1493    2.38x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     10.06     33.07      1505    2.40x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     10.88     32.75      1460    2.33x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     12.23     33.06      1419    2.26x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     14.33     34.27      1396    2.23x       -      0
+  TIP 2019 (guard=128)             none (seq scan)     17.39     36.53      1391    2.22x       -      0
+  SPC pure (C=2)  <-- headline                  57     11.64     16.64      2023    3.22x       -      0
+  SPC pure (C=3)                                85      9.21     14.21      1691    2.70x       -      0
+  SPC hybrid (k=10 C=2)                         47     17.70     20.70      1307    2.08x       -      0
+  SPC hybrid (k=12 C=2)                         45     19.27     22.27      1299    2.07x       -      0
+  SPC hybrid (k=14 C=2)                         43     20.80     23.80      1340    2.14x       -      0
+  SPC hybrid (k=15 C=2)                         42     21.54     24.54      1539    2.45x       -      0
+  SPC hybrid (k=16 C=2)                         41     22.27     25.27      1363    2.17x       -      0
+  SPC hybrid (k=18 C=2)                         39     23.60     26.60      1396    2.23x       -      0
+  SPC hybrid (k=20 C=2)                         37     24.71     27.71      1496    2.38x       -      0
+  SPC hybrid (k=22 C=2)                         35     25.49     28.49      1565    2.49x       -      0
+  SPC hybrid (k=10 C=3)                         65     15.87     18.87      1210    1.93x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.59     20.59      1110    1.77x       -      0
+  SPC hybrid (k=14 C=3)                         57     19.31     22.31      1176    1.88x       -      0
+  SPC hybrid (k=15 C=3)                         55     20.15     23.15      1201    1.91x       -      0
+  SPC hybrid (k=16 C=3)                         53     20.95     23.95      1235    1.97x       -      0
+  SPC hybrid (k=18 C=3)                         49     22.50     25.50      1299    2.07x       -      0
+  SPC hybrid (k=20 C=3)                         45     23.90     26.90      1398    2.23x       -      0
+  SPC hybrid (k=22 C=3)                         41     25.03     28.03      1466    2.34x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 627 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 627 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261106   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)         230.82     213     524    1000     50000
+  Santoro & Sidney 1985              21.10      20      38      72     50000
+  Adaptive Search 2015               23.40      17      52      54     50000
+  IOBS 2024 (Lin)                    27.55      28      29      29     50000
+  IBS 2021 (Mohammed)                17.62      17      39      51     50000
+  Willard 1985 (SIMPLE.RETR)         23.68      23      32      38     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           21.81      28      29      29     50000
+  SIP 2019 (guard=4)                136.08     140    1000    1000     50000
+  SIP 2019 (guard=8)                156.34     164    1000    1000     50000
+  SIP 2019 (guard=16)               198.77     214    1000    1000     50000
+  SIP 2019 (guard=32)               286.83     318    1000    1000     50000
+  SIP 2019 (guard=64)               466.36     525    1000    1000     50000
+  SIP 2019 (guard=128)              759.18     943    1000    1000     50000
+  TIP 2019 (guard=4)                  9.70       9      23      72     50000
+  TIP 2019 (guard=8)                 10.06       9      28      72     50000
+  TIP 2019 (guard=16)                10.88       9      36      90     50000
+  TIP 2019 (guard=32)                12.23      10      49     110     50000
+  TIP 2019 (guard=64)                14.33      10      64     179     50000
+  TIP 2019 (guard=128)               17.39      12      81     291     50000
+  SPC pure (C=2)  <-- headline       11.64      11      30      43     50000
+  SPC pure (C=3)                      9.21       8      29      68     50000
+  SPC hybrid (k=10 C=2)              17.70      16      31      41     50000
+  SPC hybrid (k=12 C=2)              19.27      18      32      40     50000
+  SPC hybrid (k=14 C=2)              20.80      20      33      39     50000
+  SPC hybrid (k=15 C=2)              21.54      20      33      39     50000
+  SPC hybrid (k=16 C=2)              22.27      21      33      37     50000
+  SPC hybrid (k=18 C=2)              23.60      23      33      36     50000
+  SPC hybrid (k=20 C=2)              24.71      24      32      34     50000
+  SPC hybrid (k=22 C=2)              25.49      25      31      32     50000
+  SPC hybrid (k=10 C=3)              15.87      15      27      55     50000
+  SPC hybrid (k=12 C=3)              17.59      17      27      51     50000
+  SPC hybrid (k=14 C=3)              19.31      19      29      48     50000
+  SPC hybrid (k=15 C=3)              20.15      20      30      46     50000
+  SPC hybrid (k=16 C=3)              20.95      21      31      45     50000
+  SPC hybrid (k=18 C=3)              22.50      22      30      42     50000
+  SPC hybrid (k=20 C=3)              23.90      24      31      36     50000
+  SPC hybrid (k=22 C=3)              25.03      25      30      34     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- wiki_ts   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261106   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     25.23     28.04      1404    2.24x       -      0
+  binary, branchless                            28     28.00     28.00       628    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)     67.34     75.49     10892   17.35x    0.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     18.60     25.35      2079    3.31x       -      0
+  Adaptive Search 2015                   2*28 = 56     16.68     23.44      2032    3.24x       -      0
+  IOBS 2024 (Lin)                               29     25.88     32.74      2500    3.98x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.44     24.21      2001    3.19x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     25.75     32.73      2213    3.52x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1440    2.29x  100.0%      0
+  ITP 2026                            29 (optimal)     22.32     22.32      3704    5.90x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    105.22    140.14      4820    7.68x    6.3%      0
+  SIP 2019 (guard=8)               none (seq scan)    110.91    144.92      5129    8.17x    6.3%      0
+  SIP 2019 (guard=16)              none (seq scan)    126.19    158.92      4843    7.71x    6.3%      0
+  SIP 2019 (guard=32)              none (seq scan)    156.43    187.88      4823    7.68x    6.3%      0
+  SIP 2019 (guard=64)              none (seq scan)    218.17    248.28      4708    7.50x    6.4%      0
+  SIP 2019 (guard=128)             none (seq scan)    340.75    369.51      5027    8.01x    6.4%      0
+  TIP 2019 (guard=4)               none (seq scan)      8.62     35.90      1606    2.56x    0.0%      0
+  TIP 2019 (guard=8)               none (seq scan)      8.74     35.18      1487    2.37x    0.0%      0
+  TIP 2019 (guard=16)              none (seq scan)      8.97     34.70      1442    2.30x    0.0%      0
+  TIP 2019 (guard=32)              none (seq scan)      9.40     34.48      1433    2.28x    0.0%      0
+  TIP 2019 (guard=64)              none (seq scan)     10.17     34.60      1457    2.32x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)     11.62     35.44      1524    2.43x    0.0%      0
+  SPC pure (C=2)  <-- headline                  57     12.66     19.61      2313    3.68x       -      0
+  SPC pure (C=3)                                85     10.81     17.83      2060    3.28x       -      0
+  SPC hybrid (k=10 C=2)                         47     18.22     23.19      1622    2.58x       -      0
+  SPC hybrid (k=12 C=2)                         45     18.78     23.75      1407    2.24x       -      0
+  SPC hybrid (k=14 C=2)                         43     19.20     24.18      1264    2.01x       -      0
+  SPC hybrid (k=15 C=2)                         42     19.49     24.45      1348    2.15x       -      0
+  SPC hybrid (k=16 C=2)                         41     19.94     24.90      1223    1.95x       -      0
+  SPC hybrid (k=18 C=2)                         39     21.10     26.07      1184    1.88x       -      0
+  SPC hybrid (k=20 C=2)                         37     22.45     27.39      1231    1.96x       -      0
+  SPC hybrid (k=22 C=2)                         35     23.78     28.70      1356    2.16x       -      0
+  SPC hybrid (k=10 C=3)                         65     16.13     21.09      1309    2.09x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.06     22.02      1166    1.86x       -      0
+  SPC hybrid (k=14 C=3)                         57     17.94     22.90      1073    1.71x       -      0
+  SPC hybrid (k=15 C=3)                         55     18.54     23.50      1050    1.67x       -      0
+  SPC hybrid (k=16 C=3)                         53     19.24     24.20      1041    1.66x       -      0
+  SPC hybrid (k=18 C=3)                         49     20.75     25.71      1105    1.76x       -      0
+  SPC hybrid (k=20 C=3)                         45     22.28     27.22      1223    1.95x       -      0
+  SPC hybrid (k=22 C=3)                         41     23.71     28.62      1369    2.18x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 628 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 628 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261106   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      25.23      25      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)          67.34      65     122    1000     50000
+  Santoro & Sidney 1985              18.60      18      29      46     50000
+  Adaptive Search 2015               16.68      16      32      50     50000
+  IOBS 2024 (Lin)                    25.88      26      29      29     50000
+  IBS 2021 (Mohammed)                17.44      17      28      43     50000
+  Willard 1985 (SIMPLE.RETR)         25.75      25      39      51     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           22.32      27      32      42     50000
+  SIP 2019 (guard=4)                105.22      46    1000    1000     50000
+  SIP 2019 (guard=8)                110.91      52    1000    1000     50000
+  SIP 2019 (guard=16)               126.19      69    1000    1000     50000
+  SIP 2019 (guard=32)               156.43     103    1000    1000     50000
+  SIP 2019 (guard=64)               218.17     172    1000    1000     50000
+  SIP 2019 (guard=128)              340.75     309    1000    1000     50000
+  TIP 2019 (guard=4)                  8.62       8      16    1000     50000
+  TIP 2019 (guard=8)                  8.74       8      19    1000     50000
+  TIP 2019 (guard=16)                 8.97       8      24    1000     50000
+  TIP 2019 (guard=32)                 9.40       9      28    1000     50000
+  TIP 2019 (guard=64)                10.17       9      26    1000     50000
+  TIP 2019 (guard=128)               11.62      10      36    1000     50000
+  SPC pure (C=2)  <-- headline       12.66      12      27      42     50000
+  SPC pure (C=3)                     10.81       9      30      63     50000
+  SPC hybrid (k=10 C=2)              18.22      18      27      38     50000
+  SPC hybrid (k=12 C=2)              18.78      18      28      37     50000
+  SPC hybrid (k=14 C=2)              19.20      18      28      37     50000
+  SPC hybrid (k=15 C=2)              19.49      19      28      35     50000
+  SPC hybrid (k=16 C=2)              19.94      19      28      35     50000
+  SPC hybrid (k=18 C=2)              21.10      21      28      35     50000
+  SPC hybrid (k=20 C=2)              22.45      22      28      33     50000
+  SPC hybrid (k=22 C=2)              23.78      24      28      31     50000
+  SPC hybrid (k=10 C=3)              16.13      16      24      45     50000
+  SPC hybrid (k=12 C=3)              17.06      17      24      43     50000
+  SPC hybrid (k=14 C=3)              17.94      18      23      44     50000
+  SPC hybrid (k=15 C=3)              18.54      18      23      37     50000
+  SPC hybrid (k=16 C=3)              19.24      19      23      37     50000
+  SPC hybrid (k=18 C=3)              20.75      21      24      36     50000
+  SPC hybrid (k=20 C=3)              22.28      22      26      32     50000
+  SPC hybrid (k=22 C=3)              23.71      24      27      33     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- fb   n = 199999991   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261106   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1358    2.16x       -      0
+  binary, branchless                            28     28.00     28.00       629    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)   1000.00   1004.00    167834  266.75x  100.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     29.37     34.37      2922    4.64x       -      0
+  Adaptive Search 2015                   2*28 = 56     27.74     32.74      2762    4.39x       -      0
+  IOBS 2024 (Lin)                               29     27.65     32.65      1787    2.84x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     26.96     31.96      2823    4.49x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.97     28.97      2332    3.71x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00       696    1.11x  100.0%      0
+  ITP 2026                            29 (optimal)     24.91     24.91      3724    5.92x       -      0
+  SIP 2019 (guard=4)               none (seq scan)   1000.00   2000.63    131987  209.78x  100.0%      0
+  SIP 2019 (guard=8)               none (seq scan)   1000.00   2000.27    131750  209.40x  100.0%      0
+  SIP 2019 (guard=16)              none (seq scan)   1000.00   1999.52    131485  208.98x  100.0%      0
+  SIP 2019 (guard=32)              none (seq scan)   1000.00   1997.98    132273  210.23x  100.0%      0
+  SIP 2019 (guard=64)              none (seq scan)   1000.00   1995.27    132075  209.92x  100.0%      0
+  SIP 2019 (guard=128)             none (seq scan)   1000.00   1990.77    131842  209.55x  100.0%      0
+  TIP 2019 (guard=4)               none (seq scan)     23.29     60.93      2619    4.16x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     29.06     64.38      2356    3.74x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     38.58     71.63      2234    3.55x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     55.20     85.98      2209    3.51x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     81.12    109.77      2238    3.56x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)    120.65    147.29      2117    3.37x    0.1%      0
+  SPC pure (C=2)  <-- headline                  57     20.87     25.87      3045    4.84x       -      0
+  SPC pure (C=3)                                85     20.44     25.44      3169    5.04x       -      0
+  SPC hybrid (k=10 C=2)                         47     26.89     29.89      2549    4.05x       -      0
+  SPC hybrid (k=12 C=2)                         45     28.05     31.05      2404    3.82x       -      0
+  SPC hybrid (k=14 C=2)                         43     28.73     31.73      2225    3.54x       -      0
+  SPC hybrid (k=15 C=2)                         42     28.90     31.90      2145    3.41x       -      0
+  SPC hybrid (k=16 C=2)                         41     28.83     31.83      2087    3.32x       -      0
+  SPC hybrid (k=18 C=2)                         39     28.38     31.38      1856    2.95x       -      0
+  SPC hybrid (k=20 C=2)                         37     27.66     30.66      1710    2.72x       -      0
+  SPC hybrid (k=22 C=2)                         35     26.95     29.95      1592    2.53x       -      0
+  SPC hybrid (k=10 C=3)                         65     26.53     29.53      2680    4.26x       -      0
+  SPC hybrid (k=12 C=3)                         61     27.46     30.46      2525    4.01x       -      0
+  SPC hybrid (k=14 C=3)                         57     28.11     31.11      2322    3.69x       -      0
+  SPC hybrid (k=15 C=3)                         55     28.34     31.34      2228    3.54x       -      0
+  SPC hybrid (k=16 C=3)                         53     28.28     31.28      2155    3.42x       -      0
+  SPC hybrid (k=18 C=3)                         49     27.90     30.90      1975    3.14x       -      0
+  SPC hybrid (k=20 C=3)                         45     27.25     30.25      1834    2.91x       -      0
+  SPC hybrid (k=22 C=3)                         41     26.72     29.72      1657    2.63x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 629 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 629 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261106   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)        1000.00    1000    1000    1000     50000
+  Santoro & Sidney 1985              29.37      26      69      76     50000
+  Adaptive Search 2015               27.74      25      51      54     50000
+  IOBS 2024 (Lin)                    27.65      28      29      29     50000
+  IBS 2021 (Mohammed)                26.96      24      51      54     50000
+  Willard 1985 (SIMPLE.RETR)         23.97      23      40      50     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           24.91      28      29      29     50000
+  SIP 2019 (guard=4)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=8)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=16)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=32)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=64)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=128)             1000.00    1000    1000    1000     50000
+  TIP 2019 (guard=4)                 23.29      18     114     713     50000
+  TIP 2019 (guard=8)                 29.06      20     161     753     50000
+  TIP 2019 (guard=16)                38.58      24     224     753     50000
+  TIP 2019 (guard=32)                55.20      32     328     839     50000
+  TIP 2019 (guard=64)                81.12      47     460    1000     50000
+  TIP 2019 (guard=128)              120.65      72     641    1000     50000
+  SPC pure (C=2)  <-- headline       20.87      20      38      53     50000
+  SPC pure (C=3)                     20.44      17      68      77     50000
+  SPC hybrid (k=10 C=2)              26.89      27      39      43     50000
+  SPC hybrid (k=12 C=2)              28.05      28      38      41     50000
+  SPC hybrid (k=14 C=2)              28.73      29      37      40     50000
+  SPC hybrid (k=15 C=2)              28.90      29      36      39     50000
+  SPC hybrid (k=16 C=2)              28.83      29      36      38     50000
+  SPC hybrid (k=18 C=2)              28.38      29      35      36     50000
+  SPC hybrid (k=20 C=2)              27.66      28      33      34     50000
+  SPC hybrid (k=22 C=2)              26.95      27      32      32     50000
+  SPC hybrid (k=10 C=3)              26.53      24      52      58     50000
+  SPC hybrid (k=12 C=3)              27.46      26      48      54     50000
+  SPC hybrid (k=14 C=3)              28.11      27      45      50     50000
+  SPC hybrid (k=15 C=3)              28.34      27      43      48     50000
+  SPC hybrid (k=16 C=3)              28.28      28      42      46     50000
+  SPC hybrid (k=18 C=3)              27.90      27      39      42     50000
+  SPC hybrid (k=20 C=3)              27.25      27      35      38     50000
+  SPC hybrid (k=22 C=3)              26.72      27      33      35     50000
+###SEED 20261107
+
+=================================================================
+ PREDICTIVE FAMILY -- books   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261107   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.67     27.67      1370    2.08x       -      0
+  binary, branchless                            28     28.00     28.00       657    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)    229.85    234.85     35890   54.61x    0.3%      0
+  Santoro & Sidney 1985                  3*28 = 84     21.05     26.05      1908    2.90x       -      0
+  Adaptive Search 2015                   2*28 = 56     23.28     28.28      2471    3.76x       -      0
+  IOBS 2024 (Lin)                               29     27.55     32.55      2393    3.64x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.57     22.57      1980    3.01x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.64     28.64      2057    3.13x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1063    1.62x  100.0%      0
+  ITP 2026                            29 (optimal)     21.75     21.75      3437    5.23x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    135.30    221.48     12701   19.33x    1.3%      0
+  SIP 2019 (guard=8)               none (seq scan)    155.57    238.55     13134   19.99x    1.3%      0
+  SIP 2019 (guard=16)              none (seq scan)    198.17    277.63     12538   19.08x    1.3%      0
+  SIP 2019 (guard=32)              none (seq scan)    286.75    362.46     12707   19.34x    1.3%      0
+  SIP 2019 (guard=64)              none (seq scan)    466.80    538.66     12672   19.28x    1.4%      0
+  SIP 2019 (guard=128)             none (seq scan)    760.73    828.22     12019   18.29x   47.2%      0
+  TIP 2019 (guard=4)               none (seq scan)      9.68     33.81      1802    2.74x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     10.02     32.96      1573    2.39x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     10.80     32.62      1477    2.25x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     12.16     32.94      1448    2.20x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     14.27     34.15      1439    2.19x       -      0
+  TIP 2019 (guard=128)             none (seq scan)     17.24     36.33      1462    2.22x       -      0
+  SPC pure (C=2)  <-- headline                  57     11.60     16.60      2164    3.29x       -      0
+  SPC pure (C=3)                                85      9.15     14.15      1718    2.61x       -      0
+  SPC hybrid (k=10 C=2)                         47     17.68     20.68      1337    2.04x       -      0
+  SPC hybrid (k=12 C=2)                         45     19.26     22.26      1333    2.03x       -      0
+  SPC hybrid (k=14 C=2)                         43     20.78     23.78      1371    2.09x       -      0
+  SPC hybrid (k=15 C=2)                         42     21.50     24.50      1435    2.18x       -      0
+  SPC hybrid (k=16 C=2)                         41     22.26     25.26      1566    2.38x       -      0
+  SPC hybrid (k=18 C=2)                         39     23.59     26.59      1633    2.48x       -      0
+  SPC hybrid (k=20 C=2)                         37     24.70     27.70      1513    2.30x       -      0
+  SPC hybrid (k=22 C=2)                         35     25.48     28.48      1554    2.36x       -      0
+  SPC hybrid (k=10 C=3)                         65     15.86     18.86      1119    1.70x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.58     20.58      1121    1.71x       -      0
+  SPC hybrid (k=14 C=3)                         57     19.28     22.28      1189    1.81x       -      0
+  SPC hybrid (k=15 C=3)                         55     20.12     23.12      1319    2.01x       -      0
+  SPC hybrid (k=16 C=3)                         53     20.96     23.96      1259    1.92x       -      0
+  SPC hybrid (k=18 C=3)                         49     22.48     25.48      1342    2.04x       -      0
+  SPC hybrid (k=20 C=3)                         45     23.88     26.88      1425    2.17x       -      0
+  SPC hybrid (k=22 C=3)                         41     25.02     28.02      1546    2.35x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 657 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 657 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261107   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.67      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)         229.85     213     527    1000     50000
+  Santoro & Sidney 1985              21.05      20      39      72     50000
+  Adaptive Search 2015               23.28      17      52      54     50000
+  IOBS 2024 (Lin)                    27.55      28      29      29     50000
+  IBS 2021 (Mohammed)                17.57      17      39      51     50000
+  Willard 1985 (SIMPLE.RETR)         23.64      23      32      39     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           21.75      28      29      29     50000
+  SIP 2019 (guard=4)                135.30     140    1000    1000     50000
+  SIP 2019 (guard=8)                155.57     164    1000    1000     50000
+  SIP 2019 (guard=16)               198.17     215    1000    1000     50000
+  SIP 2019 (guard=32)               286.75     318    1000    1000     50000
+  SIP 2019 (guard=64)               466.80     527    1000    1000     50000
+  SIP 2019 (guard=128)              760.73     949    1000    1000     50000
+  TIP 2019 (guard=4)                  9.68       9      23      54     50000
+  TIP 2019 (guard=8)                 10.02       9      28      77     50000
+  TIP 2019 (guard=16)                10.80       9      36     103     50000
+  TIP 2019 (guard=32)                12.16      10      47     138     50000
+  TIP 2019 (guard=64)                14.27      10      64     200     50000
+  TIP 2019 (guard=128)               17.24      12      79     240     50000
+  SPC pure (C=2)  <-- headline       11.60      11      30      45     50000
+  SPC pure (C=3)                      9.15       8      29      68     50000
+  SPC hybrid (k=10 C=2)              17.68      16      31      41     50000
+  SPC hybrid (k=12 C=2)              19.26      18      32      40     50000
+  SPC hybrid (k=14 C=2)              20.78      20      33      39     50000
+  SPC hybrid (k=15 C=2)              21.50      20      33      39     50000
+  SPC hybrid (k=16 C=2)              22.26      21      33      38     50000
+  SPC hybrid (k=18 C=2)              23.59      23      33      36     50000
+  SPC hybrid (k=20 C=2)              24.70      24      32      34     50000
+  SPC hybrid (k=22 C=2)              25.48      25      31      32     50000
+  SPC hybrid (k=10 C=3)              15.86      15      27      55     50000
+  SPC hybrid (k=12 C=3)              17.58      17      27      51     50000
+  SPC hybrid (k=14 C=3)              19.28      19      29      47     50000
+  SPC hybrid (k=15 C=3)              20.12      20      30      46     50000
+  SPC hybrid (k=16 C=3)              20.96      21      31      43     50000
+  SPC hybrid (k=18 C=3)              22.48      22      30      40     50000
+  SPC hybrid (k=20 C=3)              23.88      24      31      37     50000
+  SPC hybrid (k=22 C=3)              25.02      25      30      34     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- wiki_ts   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261107   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     25.24     28.04      1364    2.03x       -      0
+  binary, branchless                            28     28.00     28.00       674    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)     67.61     75.75     11674   17.33x    0.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     18.61     25.34      2308    3.43x       -      0
+  Adaptive Search 2015                   2*28 = 56     16.66     23.42      2043    3.03x       -      0
+  IOBS 2024 (Lin)                               29     25.88     32.73      2355    3.50x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.46     24.22      2173    3.23x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     25.74     32.70      2335    3.47x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1444    2.14x  100.0%      0
+  ITP 2026                            29 (optimal)     22.41     22.41      3962    5.88x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    107.49    142.44      5194    7.71x    6.6%      0
+  SIP 2019 (guard=8)               none (seq scan)    113.22    147.27      4899    7.27x    6.6%      0
+  SIP 2019 (guard=16)              none (seq scan)    128.51    161.28      5149    7.64x    6.6%      0
+  SIP 2019 (guard=32)              none (seq scan)    158.74    190.22      5386    8.00x    6.6%      0
+  SIP 2019 (guard=64)              none (seq scan)    220.29    250.45      5043    7.49x    6.6%      0
+  SIP 2019 (guard=128)             none (seq scan)    342.67    371.48      4972    7.38x    6.6%      0
+  TIP 2019 (guard=4)               none (seq scan)      8.62     35.91      1626    2.41x       -      0
+  TIP 2019 (guard=8)               none (seq scan)      8.74     35.19      1599    2.37x       -      0
+  TIP 2019 (guard=16)              none (seq scan)      8.96     34.70      1561    2.32x       -      0
+  TIP 2019 (guard=32)              none (seq scan)      9.37     34.45      1445    2.15x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     10.16     34.60      1612    2.39x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)     11.57     35.41      1753    2.60x    0.0%      0
+  SPC pure (C=2)  <-- headline                  57     12.67     19.63      2387    3.54x       -      0
+  SPC pure (C=3)                                85     10.81     17.83      2212    3.28x       -      0
+  SPC hybrid (k=10 C=2)                         47     18.22     23.18      1664    2.47x       -      0
+  SPC hybrid (k=12 C=2)                         45     18.83     23.81      1431    2.12x       -      0
+  SPC hybrid (k=14 C=2)                         43     19.19     24.15      1249    1.85x       -      0
+  SPC hybrid (k=15 C=2)                         42     19.49     24.46      1197    1.78x       -      0
+  SPC hybrid (k=16 C=2)                         41     19.96     24.93      1234    1.83x       -      0
+  SPC hybrid (k=18 C=2)                         39     21.11     26.07      1241    1.84x       -      0
+  SPC hybrid (k=20 C=2)                         37     22.46     27.40      1325    1.97x       -      0
+  SPC hybrid (k=22 C=2)                         35     23.79     28.70      1408    2.09x       -      0
+  SPC hybrid (k=10 C=3)                         65     16.16     21.11      1339    1.99x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.08     22.04      1342    1.99x       -      0
+  SPC hybrid (k=14 C=3)                         57     17.94     22.91      1152    1.71x       -      0
+  SPC hybrid (k=15 C=3)                         55     18.54     23.51      1064    1.58x       -      0
+  SPC hybrid (k=16 C=3)                         53     19.24     24.21      1066    1.58x       -      0
+  SPC hybrid (k=18 C=3)                         49     20.75     25.72      1127    1.67x       -      0
+  SPC hybrid (k=20 C=3)                         45     22.29     27.23      1350    2.00x       -      0
+  SPC hybrid (k=22 C=3)                         41     23.72     28.63      1386    2.06x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 674 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 674 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261107   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      25.24      25      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)          67.61      66     123    1000     50000
+  Santoro & Sidney 1985              18.61      18      29      64     50000
+  Adaptive Search 2015               16.66      16      32      50     50000
+  IOBS 2024 (Lin)                    25.88      26      29      29     50000
+  IBS 2021 (Mohammed)                17.46      17      28      46     50000
+  Willard 1985 (SIMPLE.RETR)         25.74      25      39      50     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           22.41      27      32      42     50000
+  SIP 2019 (guard=4)                107.49      46    1000    1000     50000
+  SIP 2019 (guard=8)                113.22      53    1000    1000     50000
+  SIP 2019 (guard=16)               128.51      70    1000    1000     50000
+  SIP 2019 (guard=32)               158.74     103    1000    1000     50000
+  SIP 2019 (guard=64)               220.29     173    1000    1000     50000
+  SIP 2019 (guard=128)              342.67     312    1000    1000     50000
+  TIP 2019 (guard=4)                  8.62       8      16     146     50000
+  TIP 2019 (guard=8)                  8.74       8      19     146     50000
+  TIP 2019 (guard=16)                 8.96       8      23     396     50000
+  TIP 2019 (guard=32)                 9.37       9      24     396     50000
+  TIP 2019 (guard=64)                10.16       9      26    1000     50000
+  TIP 2019 (guard=128)               11.57      10      36    1000     50000
+  SPC pure (C=2)  <-- headline       12.67      12      27      40     50000
+  SPC pure (C=3)                     10.81       9      30      56     50000
+  SPC hybrid (k=10 C=2)              18.22      18      27      40     50000
+  SPC hybrid (k=12 C=2)              18.83      18      28      38     50000
+  SPC hybrid (k=14 C=2)              19.19      18      28      36     50000
+  SPC hybrid (k=15 C=2)              19.49      19      28      38     50000
+  SPC hybrid (k=16 C=2)              19.96      19      28      37     50000
+  SPC hybrid (k=18 C=2)              21.11      21      28      36     50000
+  SPC hybrid (k=20 C=2)              22.46      22      28      32     50000
+  SPC hybrid (k=22 C=2)              23.79      24      28      32     50000
+  SPC hybrid (k=10 C=3)              16.16      16      24      46     50000
+  SPC hybrid (k=12 C=3)              17.08      17      24      42     50000
+  SPC hybrid (k=14 C=3)              17.94      18      23      39     50000
+  SPC hybrid (k=15 C=3)              18.54      18      23      35     50000
+  SPC hybrid (k=16 C=3)              19.24      19      23      40     50000
+  SPC hybrid (k=18 C=3)              20.75      21      24      36     50000
+  SPC hybrid (k=20 C=3)              22.29      22      26      33     50000
+  SPC hybrid (k=22 C=3)              23.72      24      27      33     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- fb   n = 199999991   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261107   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1371    2.11x       -      0
+  binary, branchless                            28     28.00     28.00       649    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)   1000.00   1004.00    167908  258.57x  100.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     29.23     34.23      2667    4.11x       -      0
+  Adaptive Search 2015                   2*28 = 56     27.73     32.73      2697    4.15x       -      0
+  IOBS 2024 (Lin)                               29     27.66     32.66      1780    2.74x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     26.93     31.93      2758    4.25x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.95     28.95      2395    3.69x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00       698    1.08x  100.0%      0
+  ITP 2026                            29 (optimal)     24.89     24.89      3946    6.08x       -      0
+  SIP 2019 (guard=4)               none (seq scan)   1000.00   2000.66    131575  202.62x  100.0%      0
+  SIP 2019 (guard=8)               none (seq scan)   1000.00   2000.28    132079  203.40x  100.0%      0
+  SIP 2019 (guard=16)              none (seq scan)   1000.00   1999.75    131733  202.87x  100.0%      0
+  SIP 2019 (guard=32)              none (seq scan)   1000.00   1998.26    131641  202.72x  100.0%      0
+  SIP 2019 (guard=64)              none (seq scan)   1000.00   1995.94    131834  203.02x  100.0%      0
+  SIP 2019 (guard=128)             none (seq scan)   1000.00   1990.74    131602  202.66x  100.0%      0
+  TIP 2019 (guard=4)               none (seq scan)     23.35     60.91      2463    3.79x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     28.85     64.10      2445    3.77x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     38.50     71.46      2449    3.77x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     54.84     85.54      2269    3.49x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     80.89    109.45      2291    3.53x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)    120.11    146.65      2196    3.38x    0.1%      0
+  SPC pure (C=2)  <-- headline                  57     20.84     25.84      3358    5.17x       -      0
+  SPC pure (C=3)                                85     20.39     25.39      2997    4.62x       -      0
+  SPC hybrid (k=10 C=2)                         47     26.92     29.92      2516    3.87x       -      0
+  SPC hybrid (k=12 C=2)                         45     28.06     31.06      2596    4.00x       -      0
+  SPC hybrid (k=14 C=2)                         43     28.79     31.79      2254    3.47x       -      0
+  SPC hybrid (k=15 C=2)                         42     28.89     31.89      2180    3.36x       -      0
+  SPC hybrid (k=16 C=2)                         41     28.89     31.89      2100    3.23x       -      0
+  SPC hybrid (k=18 C=2)                         39     28.39     31.39      2027    3.12x       -      0
+  SPC hybrid (k=20 C=2)                         37     27.66     30.66      1882    2.90x       -      0
+  SPC hybrid (k=22 C=2)                         35     26.94     29.94      1634    2.52x       -      0
+  SPC hybrid (k=10 C=3)                         65     26.58     29.58      2516    3.87x       -      0
+  SPC hybrid (k=12 C=3)                         61     27.49     30.49      2435    3.75x       -      0
+  SPC hybrid (k=14 C=3)                         57     28.19     31.19      2367    3.65x       -      0
+  SPC hybrid (k=15 C=3)                         55     28.33     31.33      2250    3.46x       -      0
+  SPC hybrid (k=16 C=3)                         53     28.35     31.35      2167    3.34x       -      0
+  SPC hybrid (k=18 C=3)                         49     27.91     30.91      2027    3.12x       -      0
+  SPC hybrid (k=20 C=3)                         45     27.25     30.25      1847    2.84x       -      0
+  SPC hybrid (k=22 C=3)                         41     26.72     29.72      1908    2.94x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 649 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 649 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261107   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)        1000.00    1000    1000    1000     50000
+  Santoro & Sidney 1985              29.23      26      68      76     50000
+  Adaptive Search 2015               27.73      25      51      54     50000
+  IOBS 2024 (Lin)                    27.66      28      29      29     50000
+  IBS 2021 (Mohammed)                26.93      24      50      54     50000
+  Willard 1985 (SIMPLE.RETR)         23.95      23      40      51     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           24.89      28      29      29     50000
+  SIP 2019 (guard=4)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=8)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=16)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=32)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=64)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=128)             1000.00    1000    1000    1000     50000
+  TIP 2019 (guard=4)                 23.35      18     115     784     50000
+  TIP 2019 (guard=8)                 28.85      20     162     784     50000
+  TIP 2019 (guard=16)                38.50      24     225     784     50000
+  TIP 2019 (guard=32)                54.84      32     317     995     50000
+  TIP 2019 (guard=64)                80.89      46     458    1000     50000
+  TIP 2019 (guard=128)              120.11      72     632    1000     50000
+  SPC pure (C=2)  <-- headline       20.84      20      38      50     50000
+  SPC pure (C=3)                     20.39      17      68      78     50000
+  SPC hybrid (k=10 C=2)              26.92      27      39      43     50000
+  SPC hybrid (k=12 C=2)              28.06      28      38      41     50000
+  SPC hybrid (k=14 C=2)              28.79      29      37      40     50000
+  SPC hybrid (k=15 C=2)              28.89      29      36      39     50000
+  SPC hybrid (k=16 C=2)              28.89      30      36      38     50000
+  SPC hybrid (k=18 C=2)              28.39      29      35      36     50000
+  SPC hybrid (k=20 C=2)              27.66      28      33      34     50000
+  SPC hybrid (k=22 C=2)              26.94      27      32      32     50000
+  SPC hybrid (k=10 C=3)              26.58      24      52      58     50000
+  SPC hybrid (k=12 C=3)              27.49      26      48      54     50000
+  SPC hybrid (k=14 C=3)              28.19      27      44      50     50000
+  SPC hybrid (k=15 C=3)              28.33      27      43      48     50000
+  SPC hybrid (k=16 C=3)              28.35      28      42      46     50000
+  SPC hybrid (k=18 C=3)              27.91      27      39      42     50000
+  SPC hybrid (k=20 C=3)              27.25      27      35      38     50000
+  SPC hybrid (k=22 C=3)              26.72      27      33      34     50000
+###SEED 20261108
+
+=================================================================
+ PREDICTIVE FAMILY -- books   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261108   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.67     27.67      1375    2.03x       -      0
+  binary, branchless                            28     28.00     28.00       676    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)    230.27    235.27     34767   51.45x    0.3%      0
+  Santoro & Sidney 1985                  3*28 = 84     21.09     26.09      1841    2.72x       -      0
+  Adaptive Search 2015                   2*28 = 56     23.34     28.34      2597    3.84x       -      0
+  IOBS 2024 (Lin)                               29     27.54     32.54      2474    3.66x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.62     22.62      1983    2.93x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.69     28.69      1946    2.88x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1055    1.56x  100.0%      0
+  ITP 2026                            29 (optimal)     21.72     21.72      3346    4.95x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    135.94    221.91     12486   18.48x    1.4%      0
+  SIP 2019 (guard=8)               none (seq scan)    156.07    238.86     12186   18.03x    1.4%      0
+  SIP 2019 (guard=16)              none (seq scan)    198.45    277.74     12411   18.37x    1.4%      0
+  SIP 2019 (guard=32)              none (seq scan)    286.82    362.37     12313   18.22x    1.4%      0
+  SIP 2019 (guard=64)              none (seq scan)    466.55    538.25     11872   17.57x    1.4%      0
+  SIP 2019 (guard=128)             none (seq scan)    758.94    826.28     11956   17.69x   47.2%      0
+  TIP 2019 (guard=4)               none (seq scan)      9.69     33.91      1518    2.25x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     10.06     33.07      1454    2.15x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     10.89     32.75      1478    2.19x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     12.20     33.04      1474    2.18x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     14.25     34.20      1479    2.19x       -      0
+  TIP 2019 (guard=128)             none (seq scan)     17.25     36.39      1441    2.13x       -      0
+  SPC pure (C=2)  <-- headline                  57     11.61     16.61      2045    3.03x       -      0
+  SPC pure (C=3)                                85      9.14     14.14      1945    2.88x       -      0
+  SPC hybrid (k=10 C=2)                         47     17.70     20.70      1349    2.00x       -      0
+  SPC hybrid (k=12 C=2)                         45     19.30     22.30      1333    1.97x       -      0
+  SPC hybrid (k=14 C=2)                         43     20.80     23.80      1355    2.01x       -      0
+  SPC hybrid (k=15 C=2)                         42     21.52     24.52      1349    2.00x       -      0
+  SPC hybrid (k=16 C=2)                         41     22.23     25.23      1393    2.06x       -      0
+  SPC hybrid (k=18 C=2)                         39     23.62     26.62      1440    2.13x       -      0
+  SPC hybrid (k=20 C=2)                         37     24.71     27.71      1487    2.20x       -      0
+  SPC hybrid (k=22 C=2)                         35     25.49     28.49      1542    2.28x       -      0
+  SPC hybrid (k=10 C=3)                         65     15.86     18.86      1099    1.63x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.58     20.58      1141    1.69x       -      0
+  SPC hybrid (k=14 C=3)                         57     19.29     22.29      1198    1.77x       -      0
+  SPC hybrid (k=15 C=3)                         55     20.14     23.14      1213    1.80x       -      0
+  SPC hybrid (k=16 C=3)                         53     20.95     23.95      1235    1.83x       -      0
+  SPC hybrid (k=18 C=3)                         49     22.50     25.50      1547    2.29x       -      0
+  SPC hybrid (k=20 C=3)                         45     23.89     26.89      1506    2.23x       -      0
+  SPC hybrid (k=22 C=3)                         41     25.04     28.04      1540    2.28x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 676 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 676 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261108   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.67      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)         230.27     213     523    1000     50000
+  Santoro & Sidney 1985              21.09      20      38      67     50000
+  Adaptive Search 2015               23.34      17      52      54     50000
+  IOBS 2024 (Lin)                    27.54      28      29      29     50000
+  IBS 2021 (Mohammed)                17.62      17      39      51     50000
+  Willard 1985 (SIMPLE.RETR)         23.69      23      32      40     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           21.72      28      29      29     50000
+  SIP 2019 (guard=4)                135.94     140    1000    1000     50000
+  SIP 2019 (guard=8)                156.07     164    1000    1000     50000
+  SIP 2019 (guard=16)               198.45     214    1000    1000     50000
+  SIP 2019 (guard=32)               286.82     318    1000    1000     50000
+  SIP 2019 (guard=64)               466.55     526    1000    1000     50000
+  SIP 2019 (guard=128)              758.94     945    1000    1000     50000
+  TIP 2019 (guard=4)                  9.69       9      23      62     50000
+  TIP 2019 (guard=8)                 10.06       9      28      78     50000
+  TIP 2019 (guard=16)                10.89       9      36      93     50000
+  TIP 2019 (guard=32)                12.20      10      47     112     50000
+  TIP 2019 (guard=64)                14.25      10      63     167     50000
+  TIP 2019 (guard=128)               17.25      12      79     222     50000
+  SPC pure (C=2)  <-- headline       11.61      10      31      45     50000
+  SPC pure (C=3)                      9.14       8      29      66     50000
+  SPC hybrid (k=10 C=2)              17.70      16      31      44     50000
+  SPC hybrid (k=12 C=2)              19.30      18      32      40     50000
+  SPC hybrid (k=14 C=2)              20.80      20      33      39     50000
+  SPC hybrid (k=15 C=2)              21.52      20      33      38     50000
+  SPC hybrid (k=16 C=2)              22.23      21      33      37     50000
+  SPC hybrid (k=18 C=2)              23.62      23      33      36     50000
+  SPC hybrid (k=20 C=2)              24.71      24      32      34     50000
+  SPC hybrid (k=22 C=2)              25.49      25      31      32     50000
+  SPC hybrid (k=10 C=3)              15.86      15      27      55     50000
+  SPC hybrid (k=12 C=3)              17.58      17      27      51     50000
+  SPC hybrid (k=14 C=3)              19.29      19      29      47     50000
+  SPC hybrid (k=15 C=3)              20.14      20      30      46     50000
+  SPC hybrid (k=16 C=3)              20.95      21      31      45     50000
+  SPC hybrid (k=18 C=3)              22.50      22      30      40     50000
+  SPC hybrid (k=20 C=3)              23.89      24      31      37     50000
+  SPC hybrid (k=22 C=3)              25.04      25      30      34     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- wiki_ts   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261108   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     25.24     28.05      1370    2.15x       -      0
+  binary, branchless                            28     28.00     28.00       638    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)     67.41     75.56     11313   17.74x    0.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     18.60     25.34      2085    3.27x       -      0
+  Adaptive Search 2015                   2*28 = 56     16.66     23.41      2036    3.19x       -      0
+  IOBS 2024 (Lin)                               29     25.88     32.73      2363    3.71x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.42     24.19      2037    3.20x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     25.74     32.71      2234    3.50x       -      0
+  Interpolation-Sequential         none / Theta(n)    999.99   1003.99      1451    2.28x  100.0%      0
+  ITP 2026                            29 (optimal)     22.38     22.38      3904    6.12x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    104.97    139.90      5026    7.88x    6.3%      0
+  SIP 2019 (guard=8)               none (seq scan)    110.67    144.70      4916    7.71x    6.3%      0
+  SIP 2019 (guard=16)              none (seq scan)    125.95    158.70      4864    7.63x    6.3%      0
+  SIP 2019 (guard=32)              none (seq scan)    156.15    187.61      5319    8.34x    6.3%      0
+  SIP 2019 (guard=64)              none (seq scan)    217.72    247.85      4886    7.66x    6.3%      0
+  SIP 2019 (guard=128)             none (seq scan)    340.08    368.86      4939    7.75x    6.4%      0
+  TIP 2019 (guard=4)               none (seq scan)      8.65     35.91      1557    2.44x    0.0%      0
+  TIP 2019 (guard=8)               none (seq scan)      8.77     35.20      1498    2.35x    0.0%      0
+  TIP 2019 (guard=16)              none (seq scan)      8.97     34.70      1464    2.30x    0.0%      0
+  TIP 2019 (guard=32)              none (seq scan)      9.35     34.43      1464    2.30x    0.0%      0
+  TIP 2019 (guard=64)              none (seq scan)     10.14     34.59      1625    2.55x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)     11.57     35.38      1648    2.58x    0.0%      0
+  SPC pure (C=2)  <-- headline                  57     12.65     19.61      2369    3.72x       -      0
+  SPC pure (C=3)                                85     10.75     17.77      2102    3.30x       -      0
+  SPC hybrid (k=10 C=2)                         47     18.22     23.19      1638    2.57x       -      0
+  SPC hybrid (k=12 C=2)                         45     18.83     23.79      1578    2.48x       -      0
+  SPC hybrid (k=14 C=2)                         43     19.16     24.12      1266    1.99x       -      0
+  SPC hybrid (k=15 C=2)                         42     19.49     24.45      1190    1.87x       -      0
+  SPC hybrid (k=16 C=2)                         41     19.94     24.91      1160    1.82x       -      0
+  SPC hybrid (k=18 C=2)                         39     21.09     26.04      1158    1.82x       -      0
+  SPC hybrid (k=20 C=2)                         37     22.44     27.40      1279    2.01x       -      0
+  SPC hybrid (k=22 C=2)                         35     23.79     28.70      1360    2.13x       -      0
+  SPC hybrid (k=10 C=3)                         65     16.12     21.08      1317    2.07x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.08     22.04      1304    2.05x       -      0
+  SPC hybrid (k=14 C=3)                         57     17.93     22.89      1128    1.77x       -      0
+  SPC hybrid (k=15 C=3)                         55     18.54     23.51      1066    1.67x       -      0
+  SPC hybrid (k=16 C=3)                         53     19.24     24.21      1063    1.67x       -      0
+  SPC hybrid (k=18 C=3)                         49     20.74     25.70      1115    1.75x       -      0
+  SPC hybrid (k=20 C=3)                         45     22.28     27.23      1282    2.01x       -      0
+  SPC hybrid (k=22 C=3)                         41     23.72     28.63      1390    2.18x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 638 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 638 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261108   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      25.24      25      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)          67.41      66     121    1000     50000
+  Santoro & Sidney 1985              18.60      18      29      45     50000
+  Adaptive Search 2015               16.66      16      33      50     50000
+  IOBS 2024 (Lin)                    25.88      26      29      29     50000
+  IBS 2021 (Mohammed)                17.42      17      27      41     50000
+  Willard 1985 (SIMPLE.RETR)         25.74      25      38      62     50000
+  Interpolation-Sequential          999.99    1000    1000    1000     50000
+  ITP 2026                           22.38      27      32      42     50000
+  SIP 2019 (guard=4)                104.97      46    1000    1000     50000
+  SIP 2019 (guard=8)                110.67      52    1000    1000     50000
+  SIP 2019 (guard=16)               125.95      69    1000    1000     50000
+  SIP 2019 (guard=32)               156.15     103    1000    1000     50000
+  SIP 2019 (guard=64)               217.72     173    1000    1000     50000
+  SIP 2019 (guard=128)              340.08     310    1000    1000     50000
+  TIP 2019 (guard=4)                  8.65       8      16    1000     50000
+  TIP 2019 (guard=8)                  8.77       8      19    1000     50000
+  TIP 2019 (guard=16)                 8.97       8      23    1000     50000
+  TIP 2019 (guard=32)                 9.35       9      22    1000     50000
+  TIP 2019 (guard=64)                10.14       9      26    1000     50000
+  TIP 2019 (guard=128)               11.57      10      37    1000     50000
+  SPC pure (C=2)  <-- headline       12.65      12      27      43     50000
+  SPC pure (C=3)                     10.75       9      30      59     50000
+  SPC hybrid (k=10 C=2)              18.22      18      28      39     50000
+  SPC hybrid (k=12 C=2)              18.83      18      28      38     50000
+  SPC hybrid (k=14 C=2)              19.16      18      28      39     50000
+  SPC hybrid (k=15 C=2)              19.49      19      28      38     50000
+  SPC hybrid (k=16 C=2)              19.94      19      28      35     50000
+  SPC hybrid (k=18 C=2)              21.09      21      28      34     50000
+  SPC hybrid (k=20 C=2)              22.44      22      28      33     50000
+  SPC hybrid (k=22 C=2)              23.79      24      28      32     50000
+  SPC hybrid (k=10 C=3)              16.12      16      24      49     50000
+  SPC hybrid (k=12 C=3)              17.08      17      24      42     50000
+  SPC hybrid (k=14 C=3)              17.93      18      23      44     50000
+  SPC hybrid (k=15 C=3)              18.54      18      23      41     50000
+  SPC hybrid (k=16 C=3)              19.24      19      23      39     50000
+  SPC hybrid (k=18 C=3)              20.74      21      24      36     50000
+  SPC hybrid (k=20 C=3)              22.28      22      26      35     50000
+  SPC hybrid (k=22 C=3)              23.72      24      27      31     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- fb   n = 199999991   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261108   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1500    2.19x       -      0
+  binary, branchless                            28     28.00     28.00       686    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)   1000.00   1004.00    165156  240.64x  100.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     29.27     34.27      2619    3.82x       -      0
+  Adaptive Search 2015                   2*28 = 56     27.58     32.58      2708    3.95x       -      0
+  IOBS 2024 (Lin)                               29     27.66     32.66      1942    2.83x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     26.82     31.82      2606    3.80x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.97     28.97      2331    3.40x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00       744    1.08x  100.0%      0
+  ITP 2026                            29 (optimal)     24.88     24.88      3764    5.48x       -      0
+  SIP 2019 (guard=4)               none (seq scan)   1000.00   2000.59    128719  187.55x  100.0%      0
+  SIP 2019 (guard=8)               none (seq scan)   1000.00   2000.25    128501  187.23x  100.0%      0
+  SIP 2019 (guard=16)              none (seq scan)   1000.00   1999.73    128693  187.51x  100.0%      0
+  SIP 2019 (guard=32)              none (seq scan)   1000.00   1998.37    128732  187.57x  100.0%      0
+  SIP 2019 (guard=64)              none (seq scan)   1000.00   1995.56    128816  187.69x  100.0%      0
+  SIP 2019 (guard=128)             none (seq scan)   1000.00   1990.29    128585  187.35x  100.0%      0
+  TIP 2019 (guard=4)               none (seq scan)     23.55     61.15      2410    3.51x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     29.32     64.66      2492    3.63x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     39.04     72.05      2405    3.50x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     55.22     85.98      2245    3.27x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     81.35    109.97      2181    3.18x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)    120.24    146.85      2126    3.10x    0.1%      0
+  SPC pure (C=2)  <-- headline                  57     20.83     25.83      3015    4.39x       -      0
+  SPC pure (C=3)                                85     20.35     25.35      2908    4.24x       -      0
+  SPC hybrid (k=10 C=2)                         47     26.83     29.83      2487    3.62x       -      0
+  SPC hybrid (k=12 C=2)                         45     28.04     31.04      2585    3.77x       -      0
+  SPC hybrid (k=14 C=2)                         43     28.74     31.74      2240    3.26x       -      0
+  SPC hybrid (k=15 C=2)                         42     28.89     31.89      2125    3.10x       -      0
+  SPC hybrid (k=16 C=2)                         41     28.87     31.87      2045    2.98x       -      0
+  SPC hybrid (k=18 C=2)                         39     28.34     31.34      1851    2.70x       -      0
+  SPC hybrid (k=20 C=2)                         37     27.64     30.64      1685    2.46x       -      0
+  SPC hybrid (k=22 C=2)                         35     26.97     29.97      1613    2.35x       -      0
+  SPC hybrid (k=10 C=3)                         65     26.58     29.58      2459    3.58x       -      0
+  SPC hybrid (k=12 C=3)                         61     27.50     30.50      2388    3.48x       -      0
+  SPC hybrid (k=14 C=3)                         57     28.10     31.10      2479    3.61x       -      0
+  SPC hybrid (k=15 C=3)                         55     28.27     31.27      2294    3.34x       -      0
+  SPC hybrid (k=16 C=3)                         53     28.30     31.30      2154    3.14x       -      0
+  SPC hybrid (k=18 C=3)                         49     27.88     30.88      1921    2.80x       -      0
+  SPC hybrid (k=20 C=3)                         45     27.23     30.23      1766    2.57x       -      0
+  SPC hybrid (k=22 C=3)                         41     26.74     29.74      1631    2.38x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 686 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 686 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261108   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)        1000.00    1000    1000    1000     50000
+  Santoro & Sidney 1985              29.27      26      68      76     50000
+  Adaptive Search 2015               27.58      25      51      54     50000
+  IOBS 2024 (Lin)                    27.66      28      29      29     50000
+  IBS 2021 (Mohammed)                26.82      24      50      54     50000
+  Willard 1985 (SIMPLE.RETR)         23.97      23      40      52     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           24.88      28      29      29     50000
+  SIP 2019 (guard=4)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=8)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=16)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=32)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=64)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=128)             1000.00    1000    1000    1000     50000
+  TIP 2019 (guard=4)                 23.55      18     120     831     50000
+  TIP 2019 (guard=8)                 29.32      20     166     831     50000
+  TIP 2019 (guard=16)                39.04      24     228     831     50000
+  TIP 2019 (guard=32)                55.22      32     319     956     50000
+  TIP 2019 (guard=64)                81.35      47     461    1000     50000
+  TIP 2019 (guard=128)              120.24      71     639    1000     50000
+  SPC pure (C=2)  <-- headline       20.83      20      38      49     50000
+  SPC pure (C=3)                     20.35      17      68      76     50000
+  SPC hybrid (k=10 C=2)              26.83      27      39      43     50000
+  SPC hybrid (k=12 C=2)              28.04      28      38      41     50000
+  SPC hybrid (k=14 C=2)              28.74      29      37      40     50000
+  SPC hybrid (k=15 C=2)              28.89      29      36      39     50000
+  SPC hybrid (k=16 C=2)              28.87      30      36      38     50000
+  SPC hybrid (k=18 C=2)              28.34      29      35      36     50000
+  SPC hybrid (k=20 C=2)              27.64      28      33      34     50000
+  SPC hybrid (k=22 C=2)              26.97      27      32      32     50000
+  SPC hybrid (k=10 C=3)              26.58      24      52      58     50000
+  SPC hybrid (k=12 C=3)              27.50      26      48      54     50000
+  SPC hybrid (k=14 C=3)              28.10      27      44      50     50000
+  SPC hybrid (k=15 C=3)              28.27      27      43      48     50000
+  SPC hybrid (k=16 C=3)              28.30      28      42      46     50000
+  SPC hybrid (k=18 C=3)              27.88      27      39      42     50000
+  SPC hybrid (k=20 C=3)              27.23      27      35      38     50000
+  SPC hybrid (k=22 C=3)              26.74      27      33      35     50000
+###SEED 20261109
+
+=================================================================
+ PREDICTIVE FAMILY -- books   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261109   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1366    2.08x       -      0
+  binary, branchless                            28     28.00     28.00       656    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)    230.55    235.54     34805   53.09x    0.4%      0
+  Santoro & Sidney 1985                  3*28 = 84     21.08     26.08      1852    2.83x       -      0
+  Adaptive Search 2015                   2*28 = 56     23.22     28.22      2489    3.80x       -      0
+  IOBS 2024 (Lin)                               29     27.54     32.54      2403    3.67x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.59     22.59      1976    3.01x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.67     28.67      2164    3.30x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1054    1.61x  100.0%      0
+  ITP 2026                            29 (optimal)     21.82     21.82      3310    5.05x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    136.11    222.12     12307   18.77x    1.5%      0
+  SIP 2019 (guard=8)               none (seq scan)    156.28    239.11     12404   18.92x    1.5%      0
+  SIP 2019 (guard=16)              none (seq scan)    198.77    278.08     12501   19.07x    1.5%      0
+  SIP 2019 (guard=32)              none (seq scan)    287.02    362.60     12018   18.33x    1.5%      0
+  SIP 2019 (guard=64)              none (seq scan)    466.54    538.28     12142   18.52x    1.5%      0
+  SIP 2019 (guard=128)             none (seq scan)    759.48    826.86     11942   18.22x   47.1%      0
+  TIP 2019 (guard=4)               none (seq scan)      9.68     33.89      1534    2.34x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     10.04     33.04      1478    2.25x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     10.89     32.75      1439    2.19x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     12.20     33.03      1433    2.19x       -      0
+  TIP 2019 (guard=64)              none (seq scan)     14.28     34.21      1423    2.17x       -      0
+  TIP 2019 (guard=128)             none (seq scan)     17.30     36.43      1410    2.15x       -      0
+  SPC pure (C=2)  <-- headline                  57     11.65     16.65      2078    3.17x       -      0
+  SPC pure (C=3)                                85      9.19     14.19      1738    2.65x       -      0
+  SPC hybrid (k=10 C=2)                         47     17.74     20.74      1359    2.07x       -      0
+  SPC hybrid (k=12 C=2)                         45     19.24     22.24      1324    2.02x       -      0
+  SPC hybrid (k=14 C=2)                         43     20.77     23.77      1522    2.32x       -      0
+  SPC hybrid (k=15 C=2)                         42     21.52     24.52      1381    2.11x       -      0
+  SPC hybrid (k=16 C=2)                         41     22.26     25.26      1384    2.11x       -      0
+  SPC hybrid (k=18 C=2)                         39     23.61     26.61      1444    2.20x       -      0
+  SPC hybrid (k=20 C=2)                         37     24.69     27.69      1520    2.32x       -      0
+  SPC hybrid (k=22 C=2)                         35     25.48     28.48      1540    2.35x       -      0
+  SPC hybrid (k=10 C=3)                         65     15.88     18.88      1102    1.68x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.60     20.60      1112    1.70x       -      0
+  SPC hybrid (k=14 C=3)                         57     19.28     22.28      1182    1.80x       -      0
+  SPC hybrid (k=15 C=3)                         55     20.13     23.13      1199    1.83x       -      0
+  SPC hybrid (k=16 C=3)                         53     20.95     23.95      1277    1.95x       -      0
+  SPC hybrid (k=18 C=3)                         49     22.49     25.49      1530    2.33x       -      0
+  SPC hybrid (k=20 C=3)                         45     23.88     26.88      1472    2.25x       -      0
+  SPC hybrid (k=22 C=3)                         41     25.02     28.02      1548    2.36x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 656 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 656 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261109   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)         230.55     213     530    1000     50000
+  Santoro & Sidney 1985              21.08      20      38      70     50000
+  Adaptive Search 2015               23.22      17      52      54     50000
+  IOBS 2024 (Lin)                    27.54      28      29      29     50000
+  IBS 2021 (Mohammed)                17.59      17      39      51     50000
+  Willard 1985 (SIMPLE.RETR)         23.67      23      32      41     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           21.82      28      29      29     50000
+  SIP 2019 (guard=4)                136.11     140    1000    1000     50000
+  SIP 2019 (guard=8)                156.28     164    1000    1000     50000
+  SIP 2019 (guard=16)               198.77     214    1000    1000     50000
+  SIP 2019 (guard=32)               287.02     318    1000    1000     50000
+  SIP 2019 (guard=64)               466.54     525    1000    1000     50000
+  SIP 2019 (guard=128)              759.48     942    1000    1000     50000
+  TIP 2019 (guard=4)                  9.68       9      23      60     50000
+  TIP 2019 (guard=8)                 10.04       9      28      67     50000
+  TIP 2019 (guard=16)                10.89       9      36      92     50000
+  TIP 2019 (guard=32)                12.20      10      48     126     50000
+  TIP 2019 (guard=64)                14.28      10      65     168     50000
+  TIP 2019 (guard=128)               17.30      12      79     248     50000
+  SPC pure (C=2)  <-- headline       11.65      11      30      43     50000
+  SPC pure (C=3)                      9.19       8      29      69     50000
+  SPC hybrid (k=10 C=2)              17.74      16      31      42     50000
+  SPC hybrid (k=12 C=2)              19.24      18      32      40     50000
+  SPC hybrid (k=14 C=2)              20.77      20      33      39     50000
+  SPC hybrid (k=15 C=2)              21.52      20      33      38     50000
+  SPC hybrid (k=16 C=2)              22.26      21      33      37     50000
+  SPC hybrid (k=18 C=2)              23.61      23      33      36     50000
+  SPC hybrid (k=20 C=2)              24.69      24      32      34     50000
+  SPC hybrid (k=22 C=2)              25.48      25      31      32     50000
+  SPC hybrid (k=10 C=3)              15.88      15      27      55     50000
+  SPC hybrid (k=12 C=3)              17.60      17      27      51     50000
+  SPC hybrid (k=14 C=3)              19.28      19      29      48     50000
+  SPC hybrid (k=15 C=3)              20.13      20      30      46     50000
+  SPC hybrid (k=16 C=3)              20.95      21      31      43     50000
+  SPC hybrid (k=18 C=3)              22.49      22      30      40     50000
+  SPC hybrid (k=20 C=3)              23.88      24      31      37     50000
+  SPC hybrid (k=22 C=3)              25.02      25      30      34     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- wiki_ts   n = 200000000   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261109   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     25.24     28.04      1388    2.07x       -      0
+  binary, branchless                            28     28.00     28.00       670    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)     67.51     75.65     11352   16.95x    0.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     18.56     25.28      2159    3.22x       -      0
+  Adaptive Search 2015                   2*28 = 56     16.62     23.38      2007    3.00x       -      0
+  IOBS 2024 (Lin)                               29     25.87     32.73      2375    3.55x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     17.40     24.17      2051    3.06x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     25.73     32.71      2594    3.87x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00      1489    2.22x  100.0%      0
+  ITP 2026                            29 (optimal)     22.34     22.34      3752    5.60x       -      0
+  SIP 2019 (guard=4)               none (seq scan)    103.50    138.50      5249    7.84x    6.2%      0
+  SIP 2019 (guard=8)               none (seq scan)    109.24    143.33      4895    7.31x    6.2%      0
+  SIP 2019 (guard=16)              none (seq scan)    124.57    157.37      5038    7.52x    6.2%      0
+  SIP 2019 (guard=32)              none (seq scan)    154.96    186.47      4895    7.31x    6.2%      0
+  SIP 2019 (guard=64)              none (seq scan)    216.46    246.63      5274    7.88x    6.2%      0
+  SIP 2019 (guard=128)             none (seq scan)    339.08    367.90      4889    7.30x    6.2%      0
+  TIP 2019 (guard=4)               none (seq scan)      8.67     35.95      1587    2.37x    0.0%      0
+  TIP 2019 (guard=8)               none (seq scan)      8.78     35.21      1548    2.31x    0.0%      0
+  TIP 2019 (guard=16)              none (seq scan)      9.00     34.72      1503    2.24x    0.0%      0
+  TIP 2019 (guard=32)              none (seq scan)      9.42     34.48      1462    2.18x    0.0%      0
+  TIP 2019 (guard=64)              none (seq scan)     10.29     34.67      1444    2.16x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)     11.77     35.54      1468    2.19x    0.0%      0
+  SPC pure (C=2)  <-- headline                  57     12.63     19.59      2564    3.83x       -      0
+  SPC pure (C=3)                                85     10.75     17.76      2117    3.16x       -      0
+  SPC hybrid (k=10 C=2)                         47     18.18     23.16      1640    2.45x       -      0
+  SPC hybrid (k=12 C=2)                         45     18.82     23.79      1419    2.12x       -      0
+  SPC hybrid (k=14 C=2)                         43     19.19     24.16      1239    1.85x       -      0
+  SPC hybrid (k=15 C=2)                         42     19.48     24.44      1188    1.77x       -      0
+  SPC hybrid (k=16 C=2)                         41     19.94     24.91      1200    1.79x       -      0
+  SPC hybrid (k=18 C=2)                         39     21.11     26.08      1196    1.79x       -      0
+  SPC hybrid (k=20 C=2)                         37     22.45     27.40      1322    1.97x       -      0
+  SPC hybrid (k=22 C=2)                         35     23.78     28.68      1374    2.05x       -      0
+  SPC hybrid (k=10 C=3)                         65     16.13     21.10      1324    1.98x       -      0
+  SPC hybrid (k=12 C=3)                         61     17.07     22.04      1180    1.76x       -      0
+  SPC hybrid (k=14 C=3)                         57     17.94     22.91      1066    1.59x       -      0
+  SPC hybrid (k=15 C=3)                         55     18.53     23.49      1073    1.60x       -      0
+  SPC hybrid (k=16 C=3)                         53     19.24     24.21      1246    1.86x       -      0
+  SPC hybrid (k=18 C=3)                         49     20.75     25.72      1182    1.76x       -      0
+  SPC hybrid (k=20 C=3)                         45     22.28     27.23      1278    1.91x       -      0
+  SPC hybrid (k=22 C=3)                         41     23.71     28.61      1421    2.12x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 670 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 670 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261109   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      25.24      25      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)          67.51      66     122    1000     50000
+  Santoro & Sidney 1985              18.56      18      29      49     50000
+  Adaptive Search 2015               16.62      16      32      50     50000
+  IOBS 2024 (Lin)                    25.87      26      29      29     50000
+  IBS 2021 (Mohammed)                17.40      17      28      39     50000
+  Willard 1985 (SIMPLE.RETR)         25.73      25      39      53     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           22.34      27      32      42     50000
+  SIP 2019 (guard=4)                103.50      46    1000    1000     50000
+  SIP 2019 (guard=8)                109.24      52    1000    1000     50000
+  SIP 2019 (guard=16)               124.57      69    1000    1000     50000
+  SIP 2019 (guard=32)               154.96     103    1000    1000     50000
+  SIP 2019 (guard=64)               216.46     172    1000    1000     50000
+  SIP 2019 (guard=128)              339.08     309    1000    1000     50000
+  TIP 2019 (guard=4)                  8.67       8      16    1000     50000
+  TIP 2019 (guard=8)                  8.78       8      19    1000     50000
+  TIP 2019 (guard=16)                 9.00       8      24    1000     50000
+  TIP 2019 (guard=32)                 9.42       9      24    1000     50000
+  TIP 2019 (guard=64)                10.29       9      26    1000     50000
+  TIP 2019 (guard=128)               11.77      10      36    1000     50000
+  SPC pure (C=2)  <-- headline       12.63      12      27      40     50000
+  SPC pure (C=3)                     10.75       9      30      54     50000
+  SPC hybrid (k=10 C=2)              18.18      18      27      37     50000
+  SPC hybrid (k=12 C=2)              18.82      18      28      40     50000
+  SPC hybrid (k=14 C=2)              19.19      18      28      37     50000
+  SPC hybrid (k=15 C=2)              19.48      19      28      34     50000
+  SPC hybrid (k=16 C=2)              19.94      19      28      34     50000
+  SPC hybrid (k=18 C=2)              21.11      21      28      34     50000
+  SPC hybrid (k=20 C=2)              22.45      22      28      33     50000
+  SPC hybrid (k=22 C=2)              23.78      24      28      31     50000
+  SPC hybrid (k=10 C=3)              16.13      16      24      46     50000
+  SPC hybrid (k=12 C=3)              17.07      17      24      48     50000
+  SPC hybrid (k=14 C=3)              17.94      18      23      40     50000
+  SPC hybrid (k=15 C=3)              18.53      18      23      39     50000
+  SPC hybrid (k=16 C=3)              19.24      19      23      37     50000
+  SPC hybrid (k=18 C=3)              20.75      21      24      36     50000
+  SPC hybrid (k=20 C=3)              22.28      22      26      32     50000
+  SPC hybrid (k=22 C=3)              23.71      24      27      31     50000
+
+=================================================================
+ PREDICTIVE FAMILY -- fb   n = 199999991   50000 queries, best of 1
+ SOSD group A only: Theta(1) space, unmodified array, no build.
+ Eytzinger excluded (2.40 GB aux + 1072 ms build); it is faster
+ than everything here -- see results/eytzinger-baseline.txt.
+ query seed 20261109   probe distribution: ON (second table below)
+=================================================================
+  algorithm                             worst case    probes     reads  ns/query  vs best  capped  wrong
+  ------------------------------------------------------------------------------------------------
+  binary search                                 28     26.66     27.66      1382    2.05x       -      0
+  binary, branchless                            28     28.00     28.00       675    1.00x       -      0
+  interpolation (unguarded)        none / Theta(n)   1000.00   1004.00    164323  243.28x  100.0%      0
+  Santoro & Sidney 1985                  3*28 = 84     29.13     34.13      2772    4.10x       -      0
+  Adaptive Search 2015                   2*28 = 56     27.64     32.64      2706    4.01x       -      0
+  IOBS 2024 (Lin)                               29     27.65     32.65      1746    2.58x       -      0
+  IBS 2021 (Mohammed)                  2*28+1 = 57     26.85     31.85      2736    4.05x       -      0
+  Willard 1985 (SIMPLE.RETR)             3*28 = 84     23.97     28.97      2332    3.45x       -      0
+  Interpolation-Sequential         none / Theta(n)   1000.00   1004.00       699    1.03x  100.0%      0
+  ITP 2026                            29 (optimal)     24.89     24.89      3679    5.45x       -      0
+  SIP 2019 (guard=4)               none (seq scan)   1000.00   2000.54    128478  190.21x  100.0%      0
+  SIP 2019 (guard=8)               none (seq scan)   1000.00   1999.99    129242  191.34x  100.0%      0
+  SIP 2019 (guard=16)              none (seq scan)   1000.00   1999.37    128725  190.58x  100.0%      0
+  SIP 2019 (guard=32)              none (seq scan)   1000.00   1998.08    127787  189.19x  100.0%      0
+  SIP 2019 (guard=64)              none (seq scan)   1000.00   1995.65    127712  189.08x  100.0%      0
+  SIP 2019 (guard=128)             none (seq scan)   1000.00   1990.45    127590  188.90x  100.0%      0
+  TIP 2019 (guard=4)               none (seq scan)     23.26     60.90      2723    4.03x       -      0
+  TIP 2019 (guard=8)               none (seq scan)     28.88     64.23      2568    3.80x       -      0
+  TIP 2019 (guard=16)              none (seq scan)     39.00     72.00      2412    3.57x       -      0
+  TIP 2019 (guard=32)              none (seq scan)     55.54     86.28      2407    3.56x    0.0%      0
+  TIP 2019 (guard=64)              none (seq scan)     81.33    109.93      2251    3.33x    0.0%      0
+  TIP 2019 (guard=128)             none (seq scan)    119.90    146.52      2151    3.18x    0.1%      0
+  SPC pure (C=2)  <-- headline                  57     20.84     25.84      3036    4.50x       -      0
+  SPC pure (C=3)                                85     20.29     25.29      3047    4.51x       -      0
+  SPC hybrid (k=10 C=2)                         47     26.89     29.89      2578    3.82x       -      0
+  SPC hybrid (k=12 C=2)                         45     28.01     31.01      2392    3.54x       -      0
+  SPC hybrid (k=14 C=2)                         43     28.74     31.74      2234    3.31x       -      0
+  SPC hybrid (k=15 C=2)                         42     28.89     31.89      2137    3.16x       -      0
+  SPC hybrid (k=16 C=2)                         41     28.83     31.83      2063    3.05x       -      0
+  SPC hybrid (k=18 C=2)                         39     28.36     31.36      1834    2.72x       -      0
+  SPC hybrid (k=20 C=2)                         37     27.62     30.62      1684    2.49x       -      0
+  SPC hybrid (k=22 C=2)                         35     26.93     29.93      1615    2.39x       -      0
+  SPC hybrid (k=10 C=3)                         65     26.54     29.54      2489    3.69x       -      0
+  SPC hybrid (k=12 C=3)                         61     27.42     30.42      2533    3.75x       -      0
+  SPC hybrid (k=14 C=3)                         57     28.09     31.09      2302    3.41x       -      0
+  SPC hybrid (k=15 C=3)                         55     28.31     31.31      2239    3.32x       -      0
+  SPC hybrid (k=16 C=3)                         53     28.30     31.30      2139    3.17x       -      0
+  SPC hybrid (k=18 C=3)                         49     27.88     30.88      1941    2.87x       -      0
+  SPC hybrid (k=20 C=3)                         45     27.22     30.22      1791    2.65x       -      0
+  SPC hybrid (k=22 C=3)                         41     26.71     29.71      1622    2.40x       -      0
+
+  FASTEST IN GROUP A OVERALL:
+    binary, branchless at 675 ns
+  FASTEST WITH A PROVED WORST CASE:
+    binary, branchless at 675 ns
+
+ PROBE DISTRIBUTION PER QUERY   seed 20261109   50000 queries
+ One capture pass, untimed, after every timed repeat. Percentiles are
+ nearest-rank. Queries are present keys, so these are hit-only tails.
+  algorithm                           mean     p50     p99     max   samples
+  --------------------------------------------------------------------------
+  binary search                      26.66      27      28      28     50000
+  binary, branchless                 28.00      28      28      28     50000
+  interpolation (unguarded)        1000.00    1000    1000    1000     50000
+  Santoro & Sidney 1985              29.13      26      68      76     50000
+  Adaptive Search 2015               27.64      25      51      54     50000
+  IOBS 2024 (Lin)                    27.65      28      29      29     50000
+  IBS 2021 (Mohammed)                26.85      24      50      54     50000
+  Willard 1985 (SIMPLE.RETR)         23.97      23      40      51     50000
+  Interpolation-Sequential         1000.00    1000    1000    1000     50000
+  ITP 2026                           24.89      28      29      29     50000
+  SIP 2019 (guard=4)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=8)               1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=16)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=32)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=64)              1000.00    1000    1000    1000     50000
+  SIP 2019 (guard=128)             1000.00    1000    1000    1000     50000
+  TIP 2019 (guard=4)                 23.26      18     116     627     50000
+  TIP 2019 (guard=8)                 28.88      20     161     719     50000
+  TIP 2019 (guard=16)                39.00      24     225     815     50000
+  TIP 2019 (guard=32)                55.54      32     331    1000     50000
+  TIP 2019 (guard=64)                81.33      46     462    1000     50000
+  TIP 2019 (guard=128)              119.90      71     633    1000     50000
+  SPC pure (C=2)  <-- headline       20.84      20      38      49     50000
+  SPC pure (C=3)                     20.29      17      68      77     50000
+  SPC hybrid (k=10 C=2)              26.89      27      39      43     50000
+  SPC hybrid (k=12 C=2)              28.01      28      38      41     50000
+  SPC hybrid (k=14 C=2)              28.74      29      37      39     50000
+  SPC hybrid (k=15 C=2)              28.89      29      36      39     50000
+  SPC hybrid (k=16 C=2)              28.83      29      36      38     50000
+  SPC hybrid (k=18 C=2)              28.36      29      35      36     50000
+  SPC hybrid (k=20 C=2)              27.62      28      33      34     50000
+  SPC hybrid (k=22 C=2)              26.93      27      32      32     50000
+  SPC hybrid (k=10 C=3)              26.54      24      52      57     50000
+  SPC hybrid (k=12 C=3)              27.42      26      48      54     50000
+  SPC hybrid (k=14 C=3)              28.09      27      45      50     50000
+  SPC hybrid (k=15 C=3)              28.31      27      43      48     50000
+  SPC hybrid (k=16 C=3)              28.30      28      42      46     50000
+  SPC hybrid (k=18 C=3)              27.88      27      39      42     50000
+  SPC hybrid (k=20 C=3)              27.22      27      35      38     50000
+  SPC hybrid (k=22 C=3)              26.71      27      33      34     50000

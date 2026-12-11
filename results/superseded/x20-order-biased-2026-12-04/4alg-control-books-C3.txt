@@ -1,0 +1,96 @@
+=========================================================
+ DECODED BLOCK COLUMN -- books FULL 200M C=3 REF-4ALG CONTROL
+ T3: comparison cost MEASURED, not charged. Every key reached
+ through a frame-of-reference + varint block decode.
+ block = 128 keys, C = 3, 100000 present-key queries
+=========================================================
+
+[1] CODEC CORRECTNESS
+  ok  B=128 cache=1    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=1    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    full     300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=4    partial  300000 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   full     80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+  ok  B=128 cache=64   partial  80001 indices x3 orders, 0 mismatches, 1.12 bytes/key
+
+[2] RAW CONTROL -- plain in-memory array, n = 200000000
+    where the paper already loses, and where the branch-free
+    baseline is at its strongest (its prefetches are real here)
+  algorithm                 probes     reads      cmps        ns   wrong
+  ----------------------------------------------------------------------
+  SPC                         9.18     14.18     12.18      1590       0
+  Santoro-Sidney 1985        21.09     26.09     24.09      1582       0
+  binary (lower_bound)       26.66     27.66     27.66      1229       0
+  binary (branchless)        29.00     29.00     29.00       780       0
+  SPC / best binary on the raw array: 2.04x  (SPC LOSES)
+
+[3] ENCODED COLUMN -- decode cache and decode mode swept
+    decodes/q = block decodes per query (cache misses)
+    keys/q    = keys materialised per query
+    vs best   = SPC ns / min(lower_bound, branchless) ns
+
+  [config] cache = 1 blocks (0.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18      10.10    1292.2      9435     0.60x       0
+  Santoro-Sidney 1985        21.09     26.09      20.81    2663.5     19046     1.20x       0
+  binary (lower_bound)       26.66     27.66      21.46    2746.3     17025     1.08x       0
+  binary (branchless)        29.00     29.00      21.49    2750.1     15818     1.00x       0
+  => cache    1 full block     SPC/best binary 0.60x  SPC WINS
+
+  [config] cache = 1 blocks (0.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18      10.10     675.1      6101     0.61x       0
+  Santoro-Sidney 1985        21.09     26.09      20.81    1363.3     12359     1.24x       0
+  binary (lower_bound)       26.66     27.66      21.46    1539.6     10799     1.08x       0
+  binary (branchless)        29.00     29.00      21.49    1541.2      9979     1.00x       0
+  => cache    1 up to offset   SPC/best binary 0.61x  SPC WINS
+
+  [config] cache = 64 blocks (0.06 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18       5.93     759.1      6455     0.48x       0
+  Santoro-Sidney 1985        21.09     26.09      16.28    2083.4     15911     1.19x       0
+  binary (lower_bound)       26.66     27.66      17.88    2288.5     14479     1.08x       0
+  binary (branchless)        29.00     29.00      17.89    2289.6     13376     1.00x       0
+  => cache   64 full block     SPC/best binary 0.48x  SPC WINS
+
+  [config] cache = 64 blocks (0.06 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18       5.93     398.6      4507     0.55x       0
+  Santoro-Sidney 1985        21.09     26.09      16.28    1077.7     10548     1.28x       0
+  binary (lower_bound)       26.66     27.66      17.88    1236.3      9117     1.10x       0
+  binary (branchless)        29.00     29.00      17.89    1237.1      8264     1.00x       0
+  => cache   64 up to offset   SPC/best binary 0.55x  SPC WINS
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = full block, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18       5.61     717.5      6205     0.59x       0
+  Santoro-Sidney 1985        21.09     26.09      15.86    2030.3     15283     1.45x       0
+  binary (lower_bound)       26.66     27.66      13.51    1728.7     11557     1.10x       0
+  binary (branchless)        29.00     29.00      13.51    1729.9     10510     1.00x       0
+  => cache 1024 full block     SPC/best binary 0.59x  SPC WINS
+
+  [config] cache = 1024 blocks (1.00 MiB), decode = up to offset, B = 128 keys, 1.12 bytes/key
+  algorithm                 probes     reads  decodes/q    keys/q        ns   vs best   wrong
+  ---------------------------------------------------------------------------------------------
+  SPC                         9.18     14.18       5.61     377.8      4330     0.66x       0
+  Santoro-Sidney 1985        21.09     26.09      15.86    1051.9     10377     1.59x       0
+  binary (lower_bound)       26.66     27.66      13.51     919.7      7409     1.13x       0
+  binary (branchless)        29.00     29.00      13.51     920.6      6531     1.00x       0
+  => cache 1024 up to offset   SPC/best binary 0.66x  SPC WINS
+
+[4] T3 VERDICT -- books FULL 200M C=3 REF-4ALG CONTROL
+  raw array:      SPC/best binary 2.04x  (SPC LOSES)
+  cache    1 full block     0.60x  (SPC 9435 ns, best binary 15818 ns)  SPC WINS
+  cache    1 up to offset   0.61x  (SPC 6101 ns, best binary 9979 ns)  SPC WINS
+  cache   64 full block     0.48x  (SPC 6455 ns, best binary 13376 ns)  SPC WINS
+  cache   64 up to offset   0.55x  (SPC 4507 ns, best binary 8264 ns)  SPC WINS
+  cache 1024 full block     0.59x  (SPC 6205 ns, best binary 10510 ns)  SPC WINS
+  cache 1024 up to offset   0.66x  (SPC 4330 ns, best binary 6531 ns)  SPC WINS
+  => SPC faster in 6 of 6 encoded configurations
+
+(sink 2245288176127584)

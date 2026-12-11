@@ -1,0 +1,129 @@
+
+=========================================================
+ HYBRID PREFIX -- books   n = 200000000   100000 queries, best of 5
+ k plain binary levels, THEN interpolate the probed bracket
+=========================================================
+  configuration                 probes     reads   ns/query    bound  wrong
+  ----------------------------------------------------------------------------
+  binary (keyed)                 26.65     27.65       1234        -      0
+  Santoro-Sidney 1985            21.05     26.05       1584        -      0
+  Adaptive Search 2015           23.34     28.34       2182        -      0
+  ----------------------------------------------------------------------------
+  SPC C=2 k=0  (pure)            11.59     16.59       1706       57      0
+  SPC C=2 k=8                    16.16     19.16       1177       49      0
+  SPC C=2 k=10                   17.69     20.69       1160       47      0
+  SPC C=2 k=12                   19.25     22.25       1126       45      0
+  SPC C=2 k=14                   20.80     23.80       1149       43      0
+  SPC C=2 k=15                   21.52     24.52       1147       42      0
+  SPC C=2 k=16                   22.24     25.24       1154       41      0
+  SPC C=2 k=18                   23.60     26.60       1224       39      0
+  SPC C=2 k=20                   24.70     27.70       1270       37      0
+  SPC C=2 k=22                   25.48     28.48       1352       35      0
+  ----------------------------------------------------------------------------
+  SPC C=3 k=0  (pure)             9.16     14.16       1428       85      0
+  SPC C=3 k=8                    14.20     17.20        963       69      0
+  SPC C=3 k=10                   15.87     18.87        964       65      0
+  SPC C=3 k=12                   17.58     20.58        949       61      0
+  SPC C=3 k=14                   19.30     22.30        996       57      0
+  SPC C=3 k=15                   20.12     23.12       1007       55      0
+  SPC C=3 k=16                   20.94     23.94       1038       53      0
+  SPC C=3 k=18                   22.49     25.49       1114       49      0
+  SPC C=3 k=20                   23.89     26.89       1217       45      0
+  SPC C=3 k=22                   25.03     28.03       1338       41      0
+  ----------------------------------------------------------------------------
+
+  VERDICT for books
+    best hybrid: k=12 C=3 at 949 ns, bound 61 probes
+    vs pure SPC             1428 ns  ->  1.51x faster
+    vs Adaptive Search      2182 ns  ->  2.30x faster
+    vs Santoro & Sidney     1584 ns  ->  1.67x faster
+    vs binary (keyed)       1234 ns  ->  1.30x
+    NOTE optimised binary (branchless/Eytzinger) is ~431-467 ns
+         on this machine and remains faster than all of these;
+         see results/eytzinger-baseline.txt. Do not hide it.
+
+=========================================================
+ HYBRID PREFIX -- wiki_ts   n = 200000000   100000 queries, best of 5
+ k plain binary levels, THEN interpolate the probed bracket
+=========================================================
+  configuration                 probes     reads   ns/query    bound  wrong
+  ----------------------------------------------------------------------------
+  binary (keyed)                 25.23     28.05       1235        -      0
+  Santoro-Sidney 1985            18.59     25.32       1854        -      0
+  Adaptive Search 2015           16.67     23.41       1769        -      0
+  ----------------------------------------------------------------------------
+  SPC C=2 k=0  (pure)            12.66     19.61       1977       57      0
+  SPC C=2 k=8                    16.73     21.69       1450       49      0
+  SPC C=2 k=10                   18.20     23.16       1408       47      0
+  SPC C=2 k=12                   18.82     23.78       1219       45      0
+  SPC C=2 k=14                   19.17     24.13       1036       43      0
+  SPC C=2 k=15                   19.50     24.46        969       42      0
+  SPC C=2 k=16                   19.94     24.90        954       41      0
+  SPC C=2 k=18                   21.11     26.05        970       39      0
+  SPC C=2 k=20                   22.44     27.39       1063       37      0
+  SPC C=2 k=22                   23.79     28.69       1163       35      0
+  ----------------------------------------------------------------------------
+  SPC C=3 k=0  (pure)            10.83     17.84       1738       85      0
+  SPC C=3 k=8                    14.43     19.39       1140       69      0
+  SPC C=3 k=10                   16.13     21.09       1129       65      0
+  SPC C=3 k=12                   17.07     22.02       1010       61      0
+  SPC C=3 k=14                   17.93     22.89        902       57      0
+  SPC C=3 k=15                   18.55     23.51        862       55      0
+  SPC C=3 k=16                   19.24     24.20        867       53      0
+  SPC C=3 k=18                   20.75     25.70        925       49      0
+  SPC C=3 k=20                   22.28     27.22       1052       45      0
+  SPC C=3 k=22                   23.72     28.62       1166       41      0
+  ----------------------------------------------------------------------------
+
+  VERDICT for wiki_ts
+    best hybrid: k=15 C=3 at 862 ns, bound 55 probes
+    vs pure SPC             1738 ns  ->  2.02x faster
+    vs Adaptive Search      1769 ns  ->  2.05x faster
+    vs Santoro & Sidney     1854 ns  ->  2.15x faster
+    vs binary (keyed)       1235 ns  ->  1.43x
+    NOTE optimised binary (branchless/Eytzinger) is ~431-467 ns
+         on this machine and remains faster than all of these;
+         see results/eytzinger-baseline.txt. Do not hide it.
+
+=========================================================
+ HYBRID PREFIX -- fb   n = 199999995   100000 queries, best of 5
+ k plain binary levels, THEN interpolate the probed bracket
+=========================================================
+  configuration                 probes     reads   ns/query    bound  wrong
+  ----------------------------------------------------------------------------
+  binary (keyed)                 26.65     27.65       1230        -      0
+  Santoro-Sidney 1985            28.18     33.18       2327        -      0
+  Adaptive Search 2015           27.68     32.68       2400        -      0
+  ----------------------------------------------------------------------------
+  SPC C=2 k=0  (pure)            20.89     25.89       2633       57      0
+  SPC C=2 k=8                    25.60     28.60       2293       49      0
+  SPC C=2 k=10                   26.92     29.92       2228       47      0
+  SPC C=2 k=12                   28.03     31.03       2136       45      0
+  SPC C=2 k=14                   28.75     31.75       1987       43      0
+  SPC C=2 k=15                   28.91     31.91       1894       42      0
+  SPC C=2 k=16                   28.86     31.86       1804       41      0
+  SPC C=2 k=18                   28.37     31.37       1636       39      0
+  SPC C=2 k=20                   27.64     30.64       1489       37      0
+  SPC C=2 k=22                   26.96     29.96       1482       35      0
+  ----------------------------------------------------------------------------
+  SPC C=3 k=0  (pure)            20.41     25.41       2513       85      0
+  SPC C=3 k=8                    25.40     28.40       2252       69      0
+  SPC C=3 k=10                   26.54     29.54       2200       65      0
+  SPC C=3 k=12                   27.50     30.50       2128       61      0
+  SPC C=3 k=14                   28.11     31.11       2041       57      0
+  SPC C=3 k=15                   28.31     31.31       1975       55      0
+  SPC C=3 k=16                   28.32     31.32       1909       53      0
+  SPC C=3 k=18                   27.89     30.89       1705       49      0
+  SPC C=3 k=20                   27.24     30.24       1512       45      0
+  SPC C=3 k=22                   26.73     29.73       1470       41      0
+  ----------------------------------------------------------------------------
+
+  VERDICT for fb
+    best hybrid: k=22 C=3 at 1470 ns, bound 41 probes
+    vs pure SPC             2513 ns  ->  1.71x faster
+    vs Adaptive Search      2400 ns  ->  1.63x faster
+    vs Santoro & Sidney     2327 ns  ->  1.58x faster
+    vs binary (keyed)       1230 ns  ->  0.84x
+    NOTE optimised binary (branchless/Eytzinger) is ~431-467 ns
+         on this machine and remains faster than all of these;
+         see results/eytzinger-baseline.txt. Do not hide it.

@@ -1,0 +1,19 @@
+=========================================================
+ REAL STRING KEYS -- benchmarks/data/strkeys.txt
+ n = 472094   log2n = 18.85   mean length 66.2 chars
+ mean shared prefix of adjacent keys: 54.1 chars
+ numeric view: 8 bytes at offset G = 11 ("/usr/share/")
+ comparisons are real memcmp on separately-allocated strings
+=========================================================
+
+  algorithm                  probes     cmps     bytes        ns    speedup   wrong
+  ----------------------------------------------------------------------------------
+  Binary (lower_bound)        17.89    18.89     713.0      1177      1.00x       0
+  Santoro-Sidney 1985         22.21    25.21     846.3      2284      0.52x       0
+  SPC v3 (C=3)                43.54    46.54    1649.2      3820      0.31x       0
+
+  SPC vs binary : 0.41x fewer comparisons, 0.43x fewer bytes, 3.25x slower
+  SPC vs S&S    : 0.54x fewer comparisons, 0.51x fewer bytes, 1.67x slower
+
+  implied cost per comparison: binary 62.3 ns, SPC 82.1 ns
+(sink 1134045746184)

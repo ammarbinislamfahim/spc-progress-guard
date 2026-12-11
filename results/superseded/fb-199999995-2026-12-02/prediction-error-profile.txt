@@ -1,0 +1,65 @@
+=========================================================
+ DOES THE PREDICTION CONCENTRATE ENOUGH TO PREFETCH?
+ SPC pays 146.5 ns/probe against optimised binary's 16.2
+ because its probes are cold and unprefetchable. The one
+ escape is a speculative fan-out placed by the predictor,
+ which carries no data dependency. That is only cheap if
+ the prediction error is narrow. This measures it.
+=========================================================
+
+=========================================================
+ PREDICTION ERROR PROFILE -- books_FULL_200M
+ n = 200000000   20000 queries   4 anchors
+ |predicted index - true index|, in KEYS
+=========================================================
+  step                          p50        p75        p90          p99          max    cover
+  ----------------------------------------------------------------------------------------
+  step 1 (Lagrange)         1678683    2460866    7351066      8327063      8487060   100.0%
+  step 2 (slope)            1097036    2271433   10125249    155973504    156058315   100.0%
+  step 3 (slope)               6590      57628     726293    128207579    128343539   100.0%
+
+  SPECULATIVE FAN-OUT FEASIBILITY
+    step 1  p50    1678683 keys = 209835.4 lines =   3278.68 pages | p90    7351066 keys =  14357.55 pages
+    step 2  p50    1097036 keys = 137129.5 lines =   2142.65 pages | p90   10125249 keys =  19775.88 pages
+    step 3  p50       6590 keys =    823.8 lines =     12.87 pages | p90     726293 keys =   1418.54 pages
+    An 8-probe fan-out spanning the step-1 p90 window covers 28715.1 pages.
+    Worth building only if that is a SMALL number of pages; otherwise the k
+    probes are k separate misses and nothing is saved.
+
+=========================================================
+ PREDICTION ERROR PROFILE -- wiki_ts_FULL_200M
+ n = 200000000   20000 queries   4 anchors
+ |predicted index - true index|, in KEYS
+=========================================================
+  step                          p50        p75        p90          p99          max    cover
+  ----------------------------------------------------------------------------------------
+  step 1 (Lagrange)          885932    2304941    9846577     18743896     20032966   100.0%
+  step 2 (slope)             554143    1368713   52465493    103196591    103476173   100.0%
+  step 3 (slope)              37337     105718   22112867     67926953     68752166   100.0%
+
+  SPECULATIVE FAN-OUT FEASIBILITY
+    step 1  p50     885932 keys = 110741.5 lines =   1730.34 pages | p90    9846577 keys =  19231.60 pages
+    step 2  p50     554143 keys =  69267.9 lines =   1082.31 pages | p90   52465493 keys = 102471.67 pages
+    step 3  p50      37337 keys =   4667.1 lines =     72.92 pages | p90   22112867 keys =  43189.19 pages
+    An 8-probe fan-out spanning the step-1 p90 window covers 38463.2 pages.
+    Worth building only if that is a SMALL number of pages; otherwise the k
+    probes are k separate misses and nothing is saved.
+
+=========================================================
+ PREDICTION ERROR PROFILE -- fb_FULL_200M
+ n = 199999995   20000 queries   4 anchors
+ |predicted index - true index|, in KEYS
+=========================================================
+  step                          p50        p75        p90          p99          max    cover
+  ----------------------------------------------------------------------------------------
+  step 1 (Lagrange)           53994     129369     268444       361518       380587   100.0%
+  step 2 (slope)              32182     129368     268443       361517       380586   100.0%
+  step 3 (slope)              92225    2011128   11510609     91930069    145132663   100.0%
+
+  SPECULATIVE FAN-OUT FEASIBILITY
+    step 1  p50      53994 keys =   6749.2 lines =    105.46 pages | p90     268444 keys =    524.30 pages
+    step 2  p50      32182 keys =   4022.8 lines =     62.86 pages | p90     268443 keys =    524.30 pages
+    step 3  p50      92225 keys =  11528.1 lines =    180.13 pages | p90   11510609 keys =  22481.66 pages
+    An 8-probe fan-out spanning the step-1 p90 window covers 1048.6 pages.
+    Worth building only if that is a SMALL number of pages; otherwise the k
+    probes are k separate misses and nothing is saved.

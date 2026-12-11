@@ -1,0 +1,63 @@
+
+=========================================================
+ OPTIMISED BASELINES -- books   n = 200000000   200000 queries
+ is our binary-search baseline naive? (Khuong & Morin, JEA 2017)
+=========================================================
+ Eytzinger build: 2036 ms, extra space 2.40 GB (keys 1.60 + index 0.80) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                   1210     26.66        45.4     1.00x       0
+  keyed::binary (instrumented)       1260     26.66        47.3     0.96x       0
+  branchless binary (sorted)          604     26.66        22.6     2.01x       0
+  Eytzinger + prefetch                671     26.66        25.2     1.80x       0
+  Adaptive Search 2015               2377     23.60       100.7     0.51x       0
+  SPC (C=2)                          1929     11.39       169.3     0.63x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 1.04x
+    best optimised binary: 604 ns (branchless)
+    SPC vs BEST binary:  SPC SLOWER by 3.20x
+    SPC vs NAIVE binary: SPC slower by 1.59x   <-- what the paper currently quotes
+
+=========================================================
+ OPTIMISED BASELINES -- wiki_ts   n = 200000000   200000 queries
+ is our binary-search baseline naive? (Khuong & Morin, JEA 2017)
+=========================================================
+ Eytzinger build: 2045 ms, extra space 2.40 GB (keys 1.60 + index 0.80) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                   1210     25.28        47.9     1.00x       0
+  keyed::binary (instrumented)       1251     25.28        49.5     0.97x       0
+  branchless binary (sorted)          591     25.28        23.4     2.05x       0
+  Eytzinger + prefetch                575     25.28        22.7     2.11x       0
+  Adaptive Search 2015               1979     16.90       117.1     0.61x       0
+  SPC (C=2)                          2279     12.79       178.2     0.53x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 1.03x
+    best optimised binary: 575 ns (Eytzinger)
+    SPC vs BEST binary:  SPC SLOWER by 3.97x
+    SPC vs NAIVE binary: SPC slower by 1.88x   <-- what the paper currently quotes
+
+=========================================================
+ OPTIMISED BASELINES -- fb   n = 199999995   200000 queries
+ is our binary-search baseline naive? (Khuong & Morin, JEA 2017)
+=========================================================
+ Eytzinger build: 2068 ms, extra space 2.40 GB (keys 1.60 + index 0.80) vs SPC's Theta(1)
+
+  method                         ns/query    probes    ns/probe   speedup   wrong
+  --------------------------------------------------------------------------------
+  std::lower_bound                   1248     26.73        46.7     1.00x       0
+  keyed::binary (instrumented)       1286     26.73        48.1     0.97x       0
+  branchless binary (sorted)          627     26.73        23.4     1.99x       0
+  Eytzinger + prefetch                604     26.73        22.6     2.06x       0
+  Adaptive Search 2015               2653     27.75        95.6     0.47x       0
+  SPC (C=2)                          3017     20.91       144.3     0.41x       0
+
+  VERDICT
+    instrumentation overhead (keyed::binary vs std::lower_bound): 1.03x
+    best optimised binary: 604 ns (Eytzinger)
+    SPC vs BEST binary:  SPC SLOWER by 4.99x
+    SPC vs NAIVE binary: SPC slower by 2.42x   <-- what the paper currently quotes

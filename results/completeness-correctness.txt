@@ -1,0 +1,38 @@
+
+=================================================================
+ COMPLETENESS MEMBERS -- correctness and worst-case bound
+ IOBS (Lin 2024) | IBS (Mohammed 2021) | Willard SIMPLE.RETRIEVE
+ | Interpolation-Sequential (unbounded, cap-checked)
+=================================================================
+  shape        algorithm                  wrong max probe    bound verdict
+  --------------------------------------------------------------------------
+  uniform      IOBS                           0        14       14      ok
+  uniform      IBS                            0        19       27      ok
+  uniform      Willard SIMPLE.RETRIEVE        0        23       39      ok
+  uniform      Interpolation-Seq              0         -     none      ok
+  heavy-dup    IOBS                           0         7       14      ok
+  heavy-dup    IBS                            0         3       27      ok
+  heavy-dup    Willard SIMPLE.RETRIEVE        0        14       39      ok
+  heavy-dup    Interpolation-Seq              0         -     none      ok
+  quadratic    IOBS                           0        14       14      ok
+  quadratic    IBS                            0        21       27      ok
+  quadratic    Willard SIMPLE.RETRIEVE        0        24       39      ok
+  quadratic    Interpolation-Seq              0    capped     none      ok
+  exponential  IOBS                           0         7        7      ok
+  exponential  IBS                            0        10       13      ok
+  exponential  Willard SIMPLE.RETRIEVE        0        10       18      ok
+  exponential  Interpolation-Seq              0         -     none      ok
+  all-equal    IOBS                           0         0       13      ok
+  all-equal    IBS                            0         0       25      ok
+  all-equal    Willard SIMPLE.RETRIEVE        0        12       36      ok
+  all-equal    Interpolation-Seq              0         -     none      ok
+  tiny         IOBS                           0         1        3      ok
+  tiny         IBS                            0         1        5      ok
+  tiny         Willard SIMPLE.RETRIEVE        0         2        6      ok
+  tiny         Interpolation-Seq              0         -     none      ok
+  cliff        IOBS                           0        14       14      ok
+  cliff        IBS                            0        24       27      ok
+  cliff        Willard SIMPLE.RETRIEVE        0        12       39      ok
+  cliff        Interpolation-Seq              0    capped     none      ok
+
+  168000 checks, 0 wrong, 0 bound breaches -> PASS

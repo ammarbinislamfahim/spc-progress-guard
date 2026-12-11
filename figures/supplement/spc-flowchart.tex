@@ -1,0 +1,301 @@
+% =====================================================================
+%  SPC flowchart -- supplementary artifact material (NOT a paper figure;
+%  do not number as Figure 9).  Build:  pdflatex spc-flowchart.tex
+%  Monochrome by design: distinctions are carried by shape, line weight,
+%  dash pattern and label, never by hue.
+%
+%  CONSTANTS AS DRAWN (plain text, for the repository's checker):
+%    C     = 2 (headline), 3 (also published)   -- drawn as a parameter
+%    rho   = 0.5
+%    beta  = 0.5
+%    alpha = 0          (pure secant; no slope blend drawn)
+%    A     = 4          (Lagrange anchors, first prediction only)
+%    [m_min, m_max] = [0, 1e18]   (slope clamp: inert, not drawn as a step)
+%
+%  TWO BUILDS FROM THIS ONE SOURCE.  Plain, it is the artifact sheet: full
+%  size, nine numbered notes, constants box, legend.  With \SPCPAPER defined
+%  (pdflatex "\def\SPCPAPER{}\input{spc-flowchart}") it is the manuscript's
+%  Figure 9: the diagram and the legend alone, scaled to the 5.45 in the
+%  figure set is embedded at, with the note keys suppressed and the notes and
+%  constants moved into the caption.  At that width the 7 pt notes would set
+%  at about 5 pt, which is why they come out rather than shrink.  One source,
+%  so the two cannot disagree and one check covers both.
+% =====================================================================
+\ifdefined\SPCPAPER
+  \documentclass[border=2pt]{standalone}   % 388.4pt + 2*2pt = 392.4pt = 5.45in
+\else
+  \documentclass[border=10pt]{standalone}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{pifont}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,calc,fit,backgrounds}
+
+% ---- notation ---------------------------------------------------------
+\ifdefined\SPCPAPER
+  \newcommand{\n}[1]{}                                 % no notes to key to
+\else
+  \newcommand{\n}[1]{\ding{\numexpr171+#1\relax}}      % circled note key
+\fi
+\newcommand{\ABS}{\textsc{absent}}
+\newcommand{\Lb}{L_{\mathrm{before}}}
+\newcommand{\La}{L_{\mathrm{after}}}
+\newcommand{\ilo}{i_{\mathrm{lo}}}\newcommand{\vlo}{v_{\mathrm{lo}}}
+\newcommand{\ihi}{i_{\mathrm{hi}}}\newcommand{\vhi}{v_{\mathrm{hi}}}
+\newcommand{\lo}{\mathit{lo}}\newcommand{\hi}{\mathit{hi}}
+\newcommand{\clamp}{\operatorname{clamp}}
+\newcommand{\rnd}{\operatorname{round}}
+\newcommand{\hd}[1]{\textbf{#1}}                     % node heading
+
+\begin{document}
+\fontsize{8}{9.6}\selectfont
+% 389.852pt + standalone's border lands the page at exactly 392.4pt = 5.45in,
+% the width check-figure-edges.py requires of every figure in the set.
+\ifdefined\SPCPAPER\resizebox{389.852pt}{!}{\fi
+\begin{tikzpicture}[x=1in,y=1in,
+  >={Stealth[length=4.2pt,width=3.4pt]},
+  every node/.style={font=\fontsize{8}{9.6}\selectfont},
+  proc/.style={draw,line width=0.55pt,rectangle,align=center,
+               minimum height=0.30in,inner xsep=4pt,inner ysep=3pt,fill=white},
+  probe/.style={proc,line width=1.5pt},
+  dec/.style={draw,line width=0.55pt,diamond,aspect=2.6,align=center,
+              inner sep=0.6pt,fill=white},
+  term/.style={draw,line width=0.55pt,rounded rectangle,align=center,
+               minimum height=0.26in,inner xsep=5pt,inner ysep=2pt,fill=white},
+  e/.style={->,line width=0.55pt},
+  back/.style={->,line width=1.5pt},
+  gedge/.style={->,line width=1.5pt,dash pattern=on 5pt off 2.2pt},
+  lab/.style={font=\fontsize{7}{8}\selectfont\itshape,inner sep=1.5pt},
+  key/.style={font=\fontsize{7}{8}\selectfont,inner sep=0pt},
+  phase/.style={draw,line width=0.4pt,dash pattern=on 1.5pt off 1.5pt,
+                rounded corners=3pt,inner sep=7pt},
+  ptitle/.style={fill=white,inner sep=2pt,anchor=west,
+                 font=\fontsize{8}{9}\selectfont\scshape},
+  dot/.style={circle,fill,inner sep=1.1pt},
+]
+
+% ======================= 1. ENTRY AND BOUNDS ===========================
+\def\yA{-0.12}
+\node[term] (start) at (0.45,\yA) {$\mathrm{spc}(A,t)$};
+\node[dec]  (n0)  at (1.50,\yA) {$n=0$?};
+\node[dec]  (n1)  at (2.56,\yA) {$n=1$?};
+\node[dec]  (blo) at (3.76,\yA) {$t<A[0]$?};
+\node[dec]  (beq) at (4.99,\yA) {$t=A[0]$?};
+\node[dec]  (bhi) at (6.30,\yA) {$t>A[n{-}1]$?};
+\def\yT{0.36}
+\node[term] (t0)  at (1.50,\yT) {\ABS};
+\node[term] (t1)  at (2.56,\yT) {probe $A[0]$: $0$ or \ABS};
+\node[term] (t2)  at (3.76,\yT) {\ABS};
+\node[term] (t3)  at (4.99,\yT) {return $0$};
+\node[term] (t4)  at (6.30,\yT) {\ABS};
+\draw[e] (start)--(n0);
+\draw[e] (n0)--node[lab,above]{no}(n1);
+\draw[e] (n1)--node[lab,above]{no}(blo);
+\draw[e] (blo)--node[lab,above]{no}(beq);
+\draw[e] (beq)--node[lab,above]{no}(bhi);
+\foreach \d/\t in {n0/t0,n1/t1,blo/t2,beq/t3,bhi/t4}
+  \draw[e] (\d.north)--node[lab,right]{yes}(\t.south);
+
+% ======================= 2. FIRST PREDICTION ===========================
+\def\yB{-1.02}
+\node[proc] (brk)  at (6.30,\yB)
+  {\hd{known bracket} \n2\\[1pt]
+   $(\ilo,\vlo)\gets(0,A[0])$\\ $(\ihi,\vhi)\gets(n{-}1,A[n{-}1])$};
+\node[proc] (lag)  at (4.10,\yB)
+  {\hd{first prediction: cubic Lagrange} \n3\\[1pt]
+   $i\gets\clamp(\rnd(P_3(t)),\,0,\,n{-}1)$};
+\node[proc] (init) at (1.95,\yB)
+  {\hd{initialise}\\[1pt]
+   $\lo\gets0,\ \hi\gets n{-}1,\ c\gets0$\\
+   $\Lb\gets\hi-\lo+1,\ (i',v')\gets\varnothing$};
+\draw[e] (bhi.south)--node[lab,right]{no}(bhi.south|-brk.north);
+\draw[e] (brk)--(lag);
+\draw[e] (lag)--(init);
+
+% ======================= 3. PROBE LOOP =================================
+\def\xL{1.95}  \def\xT{0.50}  \def\xP{4.10}  \def\xG{6.52}
+\def\yM{-1.86}                                   % guard re-entry row
+\node[dec]  (test)  at (\xL,-2.16) {$\lo\le\hi$?};
+\node[probe](prb)   at (\xL,-2.70) {\hd{probe} \n4\quad $v\gets A[i]$};
+\node[dec]  (hit)   at (\xL,-3.24) {$v=t$?};
+\node[proc] (nar)   at (\xL,-3.91)
+  {\hd{narrow, keep probed bound} \n2\\[1pt]
+   $v<t$:\ $\lo\gets i{+}1,\ (\ilo,\vlo)\gets(i,v)$\\
+   else:\ $\hi\gets i{-}1,\ (\ihi,\vhi)\gets(i,v)$};
+\node[dec]  (emp)   at (\xL,-4.58) {$\lo>\hi$?};
+\node[proc] (cnt)   at (\xL,-5.04) {$c\gets c+1$};
+\node[dec]  (win)   at (\xL,-5.50) {$c\ge C$?};
+\node[term] (x1) at (\xT,-2.16) {\ABS};
+\node[term] (x2) at (\xT,-3.24) {return first\\[-1pt] occurrence \n5};
+\node[term] (x3) at (\xT,-4.58) {\ABS};
+\draw[e] (test.west)--node[lab,above]{no}(x1.east);
+\draw[e] (hit.west) --node[lab,above]{yes}(x2.east);
+\draw[e] (emp.west) --node[lab,above]{yes}(x3.east);
+
+\coordinate (M) at (\xL,\yM);
+\draw[e] (init.south)--(test.north);
+\draw[e] (test)--node[lab,right]{yes}(prb);
+\draw[e] (prb)--(hit);
+\draw[e] (hit)--node[lab,right]{no}(nar);
+\draw[e] (nar)--(emp);
+\draw[e] (emp)--node[lab,right]{no}(cnt);
+\draw[e] (cnt)--(win);
+
+% ---- checkpoint (every C probes) ----
+\def\yC{-6.36}
+\node[proc] (meas) at (\xL,\yC)
+  {\hd{measure window}\\[1pt]
+   $\La\gets\hi-\lo+1$\\ $r\gets1-\La/\Lb$};
+\node[dec]  (red)  at (\xP,\yC) {$r<\rho$?};
+\node[proc] (reb)  at (\xP,-5.89) {$\Lb\gets\La$,\ \ $c\gets0$};
+\draw[e] (win)--node[lab,right]{yes}(meas);
+\draw[e] (meas)--(red);
+\draw[e] (red)--node[lab,right]{no}(reb);
+
+% ---- predict (fast path) ----
+\coordinate (MP) at (\xP,-5.50);
+\node[proc] (slp) at (\xP,-4.74)
+  {\hd{slope} $m$\\[1pt]
+   $m\gets\begin{cases}
+     |i-i'|\,/\,|v-v'| & \text{secant \n9}\\[1pt]
+     (\ihi-\ilo)\,/\,(\vhi-\vlo) & \text{bracket}
+   \end{cases}$};
+\node[proc] (stp) at (\xP,-3.90)
+  {\hd{step from current probe $i$}\\[1pt]
+   $d\gets\clamp(m\,|t-v|,\,0,\,\hi-\lo)$\\
+   $\mathit{step}\gets\max(1,\rnd(d))$\\
+   $i_{\mathrm{next}}\gets\clamp(i\pm\mathit{step},\,\lo,\,\hi)$\\
+   ($+$ if $t>v$, else $-$)};
+\node[proc] (adv) at (\xP,-3.14)
+  {$(i',v')\gets(i,v)$,\ \ $i\gets i_{\mathrm{next}}$};
+\draw[e] (win.east)--node[lab,above,pos=0.45]{no}(MP);
+\draw[-,line width=0.55pt] (reb.north)--(MP);
+\draw[e] (MP)--(slp.south);
+\node[dot] at (MP) {};
+\draw[e] (slp)--(stp);
+\draw[e] (stp)--(adv);
+% the ONE main back edge of the loop
+\draw[back] (adv.north)|-(test.east);
+
+% ---- the guard ----
+\node[proc] (bis) at (\xG,\yC)
+  {\hd{corrective probe: bisect}\\[1pt]
+   $L\gets\hi-\lo+1$\\ $i\gets\lo+(\hi-\lo)/2$};
+\node[proc] (eq7) at (\xG,-5.64)
+  {\hd{baseline := \emph{guaranteed} width}\ (7)\\[1pt]
+   $\Lb\gets\max\bigl(1,\,(1-\min(\beta,\tfrac12))\,L\bigr)$};
+\node[proc] (rst) at (\xG,-4.92)
+  {\hd{reset window} \n8\\[1pt]
+   $c\gets0$;\ \ $(i',v')$ \textbf{left unchanged}};
+\draw[e] (red.east)--node[lab,above]{yes}(bis.west);
+\draw[e] (bis)--(eq7);
+\draw[e] (eq7)--(rst);
+% exceptional return: straight to the loop test, skipping PREDICT
+\draw[gedge] (rst.north)--(\xG,\yM)--(M)--(test.north);
+\node[lab,fill=white,anchor=south] at ($(\xG,\yM)!0.5!(\xP,\yM)+(0.05,0.01)$)
+     {\textit{continue}: back to the loop test, PREDICT skipped};
+\node[dot] at (M) {};
+
+% ======================= PHASE FRAMES ==================================
+\begin{scope}[on background layer]
+  \node[phase,fit=(start)(n0)(bhi)(t0)(t1)(t4)] (P1) {};
+  \node[phase,fit=(brk)(lag)(init)] (P2) {};
+  \coordinate (Gtop) at ($(\xG,\yM)+(0,0.12)$);
+  \coordinate (Cl) at (0.16,-5.56);
+  \coordinate (Pbr) at ($(eq7.east|-bis.south)+(0.20,-0.17)$);
+  \coordinate (Pbl) at ($(meas.south)+(0,-0.22)$);
+  \node[phase,fit=(x1)(x2)(test)(win)(meas)(red)(adv)(slp)(rst)(bis)(Gtop)(Pbr)(Pbl)] (P3) {};
+  \node[draw,line width=0.4pt,fill=black!6,rounded corners=2pt,inner sep=5pt,
+        fit=(win)(meas)(red)(reb)(Cl)] (CK) {};
+  \coordinate (Ptop) at ($(adv.north)+(0,0.10)$);
+  \node[draw,line width=0.4pt,rounded corners=2pt,inner sep=4pt,
+        fit=(slp)(stp)(adv)(Ptop)] (PR) {};
+  \coordinate (Gt) at ($(rst.north)+(0,0.10)$);
+  \node[draw,double,double distance=1.2pt,line width=0.5pt,fill=black!6,
+        rounded corners=2pt,inner sep=5pt,fit=(bis)(eq7)(rst)(Gt)] (GD) {};
+\end{scope}
+
+\node[ptitle] at ($(P1.north west)+(0.12,0)$) {1\enspace Entry and bounds \n1};
+\node[ptitle] at ($(P2.north west)+(0.12,0)$) {2\enspace First prediction};
+\node[ptitle] at ($(P3.north west)+(0.12,0)$) {3\enspace Probe loop};
+\node[align=left,anchor=north west,inner sep=0pt,
+      font=\fontsize{7}{8.4}\selectfont]
+     at ($(CK.north west)+(0.08,-0.30)$)
+     {\textsc{checkpoint}\\ every $C$ probes \n6};
+\node[ptitle,font=\fontsize{7}{8}\selectfont\scshape,anchor=east]
+     at ($(PR.north east)+(-0.08,0)$) {predict: 0 reads \n9};
+\node[ptitle,font=\fontsize{7}{8}\selectfont\scshape,anchor=east]
+     at ($(GD.north east)+(-0.08,0.03)$) {guard fires \n7};
+
+% ======================= NOTES =========================================
+% In the manuscript build the caption carries all of this, so the sheet's two
+% note columns and its constants box come out and the legend moves up.
+\ifdefined\SPCPAPER
+\coordinate (legbase) at ($(P3.south west)+(0,-0.05)$);
+\else
+\tikzset{note/.style={anchor=north west,align=left,text width=3.55in,
+      font=\fontsize{7}{8.5}\selectfont,inner sep=0pt}}
+\node[note] (notesL) at ($(P3.south west)+(0,-0.14)$) {\raggedright
+  \n1\ Entry bounds: 2 reads, 2 comparisons; $A[0]$ and $A[n{-}1]$ are kept.\\
+  \n2\ The tightest \emph{probed} bounds on $t$; not the interval
+       $[\lo,\hi]$. Updated on every probe at no read cost.\\
+  \n3\ Once only. Degree $A-1=3$ through anchors $0,\lfloor n/3\rfloor,
+       \lfloor 2n/3\rfloor,n{-}1$; endpoints reused: 2 reads, 0 comparisons.
+       Duplicate-key anchors skipped; $i\gets n/2$ if $P_3(t)$ not finite.\\
+  \n4\ The loop's only array access: 1 read, 1 comparison; the same $v$
+       serves comparison, bracket and slope.\\
+  \n5\ Index of the \emph{first} copy of $t$: gallop back, then bisect,
+       $O(\log d)$; runs only when a duplicate precedes the hit.\par};
+\node[note] (notesR) at ($(P3.south west)+(3.78,-0.14)$) {\raggedright
+  \n6\ $c$ is \texttt{cycle\_count}. $C$ is a parameter: $C=2$ (headline),
+       $C=3$ (also published).\\
+  \n7\ Eq.~(7) sets the next baseline to the width bisection
+       \emph{guarantees}, at the moment of firing, before the corrective probe
+       is taken. At $C=1$ it re-fires on 92--94\% of probes and the search
+       becomes bisection; hence $C\in\{2,3\}$.\\
+  \n8\ Deliberate: the next secant spans the corrective probe and the probe
+       \emph{before} the trigger, skipping the trigger (inherited behaviour).\\
+  \n9\ 0 reads, 0 comparisons; $m$ in indices per unit key. Pure secant ($\alpha=0$) through the last two
+       probes; \emph{usable}: $(i',v')$ exists, $i\ne i'$, $v\ne v'$;
+       else the bracket. $\mathit{step}\ge1$: the search cannot stall.\par};
+
+% ---- constants, bound, cost, absent features ----
+\path let \p1=(notesL.south), \p2=(notesR.south) in
+  coordinate (nb) at ({min(\x1,\x2)},{min(\y1,\y2)});
+\node[anchor=north west,draw,line width=0.4pt,align=left,text width=7.12in,
+      font=\fontsize{7}{8.5}\selectfont,inner sep=5pt]
+  (const) at ($(P3.south west|-nb)+(0,-0.12)$) {\raggedright
+  \textbf{Evaluated configuration.}\enspace
+  $C=2$ (headline), $3$;\enspace $\rho=0.5$;\enspace $\beta=0.5$;\enspace
+  $\alpha=0$;\enspace $A=4$;\enspace slope clamp $[m_{\min},m_{\max}]=[0,\,1\mathrm{e}18]$
+  (inert, not drawn). $\rho\ge0.5$ and $\beta\ge0.5$ give the bound;
+  $\rho=\beta=0.5$ attains it with equality on both.\\[1.5pt]
+  \textbf{Worst case.}\enspace probes $\le C\cdot\lceil\log_2 n\rceil+1$
+  (57 at $C=2$, $n=2\times10^8$); the $+1$ probes the last surviving candidate.
+  \enspace\textbf{Cost.}\enspace reads $\approx$ probes $+\,4$
+  (2 entry bounds $+$ $A-2=2$ interior anchors).\\[1.5pt]
+  \textbf{Space $\Theta(1)$:}\enspace $\lo,\hi,i,i',v',(\ilo,\vlo),(\ihi,\vhi),c,\Lb$.
+  No index, no training, no auxiliary array is built.\\[1.5pt]
+  \textbf{Off in the published configuration, not drawn:}\enspace
+  \texttt{binary\_prefix}${}=0$; \texttt{first\_probe\_model}${}=$\,null;
+  prefetch variants; checkpoint and secant ablations; slope blend;
+  band-limited corrective probe (unreachable at $\beta=0.5$); probe cap
+  (belongs to the unguarded baseline).\par};
+\coordinate (legbase) at ($(const.south west)+(0,-0.06)$);
+\fi
+
+% ---- legend for line and shape styles ----
+\node[anchor=north west,font=\fontsize{7}{8}\selectfont,inner sep=0pt]
+  (leg) at ($(legbase)+(0,-0.09)$) {%
+  \tikz[baseline=-0.6ex]\draw[e](0,0)--(0.28,0); flow\qquad
+  \tikz[baseline=-0.6ex]\draw[back](0,0)--(0.28,0); loop back edge\qquad
+  \tikz[baseline=-0.6ex]\draw[gedge](0,0)--(0.36,0); guard return (exceptional)\qquad
+  \tikz[baseline=-0.6ex]\draw[line width=1.5pt](0,-0.045)rectangle(0.22,0.045); array access\qquad
+  \tikz[baseline=-0.6ex]\draw[line width=0.55pt,rounded corners=0.045in](0,-0.045)rectangle(0.24,0.045); terminal\qquad
+  \tikz[baseline=-0.6ex]\draw[line width=0.55pt](0,0)--(0.12,0.055)--(0.24,0)--(0.12,-0.055)--cycle; test\qquad
+  \tikz[baseline=-0.6ex]\draw[double,double distance=1.0pt,line width=0.45pt,fill=black!6](0,-0.05)rectangle(0.24,0.05); guard region};
+\end{tikzpicture}
+\ifdefined\SPCPAPER}\fi
+\end{document}
