@@ -376,17 +376,32 @@ def _pagebreaking(caption, spec, inner):
     Returns None if `inner` is not the \\toprule / header / \\midrule / body
     shape this reads, so an unrecognised table keeps the float rather than
     being emitted as a malformed longtable.
+
+    ⚠ The closing rule needs \\endfoot as well as \\endlastfoot. The caller
+    appends one \\bottomrule to the end of the body, which under longtable
+    prints beneath the last page's rows and nowhere else -- so every earlier
+    page's portion ends in mid-air with no rule under it. Found 2026-12-12
+    reading the print PDF: Appendix A's table broke at page 39 after the
+    `Figure 2` row and simply stopped, which reads as a truncated table rather
+    than a continued one. \\endfoot gives the intervening pages their rule and
+    \\endlastfoot gives the final one its, instead of the body carrying it.
     """
     head, sep, body = inner.partition("\\midrule\\noalign{}")
     if not sep or not body.strip():
         return None
     head = head.strip() + "\n" + sep + "\n"
+    body = body.strip("\n")
+    foot = "\\bottomrule\\noalign{}"
+    if body.endswith(foot):
+        body = body[:-len(foot)].rstrip("\n")
     return ("{\\small\n\\begin{longtable}{%s}\n"
             "\\caption{%s}\\tabularnewline\n"
             "%s\\endfirsthead\n"
             "%s\\endhead\n"
+            "%s\n\\endfoot\n"
+            "%s\n\\endlastfoot\n"
             "%s\\end{longtable}\n}"
-            % (spec, caption, head, head, body.strip("\n") + "\n"))
+            % (spec, caption, head, head, foot, foot, body + "\n"))
 
 
 def delongtable(tex):

@@ -632,7 +632,12 @@ statement in the source. They are left as they are deliberately: changing
 either would change the evaluated program, and every number in this paper is
 measured on the program as listed.
 
-## Algorithm 1 {.unnumbered}
+\algorithmopen{The SPC search, as evaluated. The arguments are the sorted
+array $A$, the query key $q$, the window length $C$, the reduction required
+over a window $\rho$, the corrective probe's slack $\beta$, the weight on the
+global slope $\alpha$ and the anchor count $a$; Section~\ref{sec:params}
+gives the evaluated value of each. \texttt{Predict(i, v)} evaluates
+\eqref{eq:mlocal}--\eqref{eq:displace} and performs no array accesses.}
 
 ```
 SPC(A[0..n-1], q, C, rho, beta, alpha, a)
@@ -665,7 +670,7 @@ SPC(A[0..n-1], q, C, rho, beta, alpha, a)
 27  return absent
 ```
 
-`Predict(i, v)` evaluates \eqref{eq:mlocal}--\eqref{eq:displace} and performs no array accesses.
+\algorithmclose
 
 ## The Search as a Flow Diagram {#sec:flowchart}
 
@@ -747,12 +752,12 @@ that after $A[p]$ is probed the surviving interval has width at most
 $(1 - \min(\beta, 1/2))\, L$, since then $W_{t+1}$ is a valid bound on it and
 $W_{t+1} \le (1 - \min(\beta, 1/2))\, W_t \le s W_t$.
 
-\quad *Sub-case $\beta \ge 1/2$:* $p = lo + \lfloor (hi - lo)/2 \rfloor$. The
+\quad{} *Sub-case $\beta \ge 1/2$:* $p = lo + \lfloor (hi - lo)/2 \rfloor$. The
 surviving interval is either $[lo, p-1]$, of width $\lfloor (L-1)/2 \rfloor$, or
 $[p+1, hi]$, of width $\lceil (L-1)/2 \rceil$. Both are at most $L/2$, and
 $1 - \min(\beta, 1/2) = 1/2$.
 
-\quad *Sub-case $\beta < 1/2$:* $p$ is clamped into
+\quad{} *Sub-case $\beta < 1/2$:* $p$ is clamped into
 $[lo + \mathit{band},\, hi - \mathit{band}]$ with $\mathit{band} = \lfloor \beta L \rfloor$. Hence
 $p - lo \le L - 1 - \mathit{band}$ and $hi - p \le L - 1 - \mathit{band}$, so the surviving width
 is at most $L - 1 - \mathit{band} \le (1 - \beta) L$, using $\mathit{band} \ge \beta L - 1$.
@@ -793,7 +798,7 @@ Put $T = \lceil \log_2 n / \log_2(1/s) \rceil$. Three properties of the loop are
 used below, because the integer arithmetic of \eqref{eq:checkpoint} is what
 decides the last probe.
 
-\quad **(P1) Every probe eliminates its own index.** A probe index is clamped
+\quad{} **(P1) Every probe eliminates its own index.** A probe index is clamped
 into $[lo, hi]$, by the clamp of \eqref{eq:displace} for a predictor probe and by
 the band or the bisection of Algorithm 1, lines 19--20, for a corrective one.
 Lines 12--13 then move $lo$ above it or $hi$ below it. So every probe
@@ -801,7 +806,7 @@ reduces $L$ by at least one, and *a probe taken when $L = 1$ ends the search*:
 either it reports equality at line 11, or line 14 finds $lo > hi$ and returns
 absent.
 
-\quad **(P2) From the first probe of a window onward, the live width is at most
+\quad{} **(P2) From the first probe of a window onward, the live width is at most
 that window's checkpoint.** On the productive path, line 24 stores
 $W_{t+1} = L$, the live width itself. On the firing path, line 21 stores the integer
 $W_{t+1} = \max(1, \lfloor (1 - \min(\beta,1/2))\, L \rfloor)$ and the corrective probe
@@ -811,7 +816,7 @@ by $L - 1 - \lfloor \beta L \rfloor$ otherwise, and each is at most the stored i
 So on that path the width is at most $W_{t+1}$ *once the corrective probe has
 resolved*, and not necessarily before it.
 
-\quad **(P3) $W_t$ is a positive integer and $s \ge 1/2$.** The first holds by the
+\quad{} **(P3) $W_t$ is a positive integer and $s \ge 1/2$.** The first holds by the
 clamp in \eqref{eq:checkpoint} and because line 24 stores a width; the second because
 $1 - \min(\beta, 1/2) \ge 1/2$ for every $\beta$.
 
@@ -836,13 +841,13 @@ the checkpoint closing window $t$, so $L_T \le W_T = 2$ by (P2). If $L_T \le 1$,
 the probe following that checkpoint ends the search by (P1). Two
 possibilities remain.
 
-\quad If $C \ge 2$, window $T$ holds at least one probe after its first, so
+\quad{} If $C \ge 2$, window $T$ holds at least one probe after its first, so
 (P1) applied to those probes gives $L_T \le W_T - (C-1) \le 1$. Only the
 $C - 1$ probes *after* a window's first one may be charged against that
 window's checkpoint, because of (P2), which is why this step yields nothing at
 $C = 1$.
 
-\quad If $C = 1$, every window holds exactly one probe and the remaining
+\quad{} If $C = 1$, every window holds exactly one probe and the remaining
 possibility is $L_T = W_T = 2$. It cannot occur. Suppose $L_t = W_t$ for some
 window $t$. By (P1) the live width at the start of window $t$ is at least
 $W_t + 1$, which by (P2) excludes a productive window $t-1$, so window $t-1$

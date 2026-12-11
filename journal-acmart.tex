@@ -127,6 +127,66 @@
 \newcommand{\proofopen}{\begin{proof}}
 \newcommand{\proofclose}{\end{proof}}
 
+% ---------------------------------------------------------------------------
+%  THE ALGORITHM FLOAT
+%
+%  Algorithm 1 used to be a plain `## Algorithm 1 {.unnumbered}` heading over a
+%  fenced code block, so it printed as a bare bold label with no caption, no
+%  float number of its own and nothing stopping a page break from landing in
+%  the middle of the listing. Found 2026-12-12 reading the print PDF: it opened
+%  page 11 as a title with no title.
+%
+%  algorithm.sty is NOT installed on this host, so the float is built directly
+%  on float.sty, which is what algorithm.sty does anyway. `ruled` is the style
+%  that package uses: a rule above, the caption, a rule under it and a rule at
+%  the foot. acmart's own floats are already defined by the time this preamble
+%  is read, so setting \floatstyle here cannot reach them; it is restored to
+%  acmart's plaintop regardless, because a later \restylefloat would inherit it.
+%
+%  There is exactly one algorithm, so it prints "1" by construction and the
+%  prose names it literally, the same bargain the theorem counters above take.
+%  \label{alg:spc} is in place for the day a second one arrives.
+%
+%  The caption carries a short form as well. \caption writes its argument to
+%  the .loa file, and \eqref is fragile: unprotected it would be expanded on
+%  the way out and write a broken \ref into a file LaTeX reads back. Nothing
+%  typesets a list of algorithms, but the file is still written.
+% ---------------------------------------------------------------------------
+
+\usepackage{float}
+\floatstyle{ruled}
+\newfloat{algorithm}{htbp}{loa}
+\floatname{algorithm}{Algorithm}
+\floatstyle{plaintop}
+
+\newcommand{\algorithmopen}[1]{%
+  \begin{algorithm}\caption[The SPC search]{#1}\label{alg:spc}}
+\newcommand{\algorithmclose}{\end{algorithm}}
+
+% ---------------------------------------------------------------------------
+%  A CLOSING RULE ON EVERY PAGE A LONG TABLE COVERS
+%
+%  pandoc writes a longtable with \endfirsthead, \endhead and \endlastfoot and
+%  never an \endfoot, so the \bottomrule prints under the last page's rows and
+%  nowhere else: every earlier page's portion stops in mid-air and reads as a
+%  truncated table rather than a continued one. Found 2026-12-12 in the print
+%  PDF, where Appendix A's provenance table breaks after the `Figure 2` row.
+%
+%  \LT@foot and \LT@lastfoot are box REGISTERS, so \let makes the page foot and
+%  the final foot the same box and whatever \endlastfoot stored serves both.
+%  Deferred to \AtBeginDocument because longtable is loaded by pandoc's own
+%  template, which may come after this file.
+%
+%  ⚠ This merges the two feet, so a table that wants a *different* rule at a
+%  page break than at its end cannot have one while this is in force. No table
+%  here wants that. build_acmart.py writes a real \endfoot into the one
+%  page-breaking table it emits and does not depend on this.
+% ---------------------------------------------------------------------------
+
+\makeatletter
+\AtBeginDocument{\@ifundefined{LT@lastfoot}{}{\let\LT@foot\LT@lastfoot}}
+\makeatother
+
 \begin{document}
 
 \title{SPC: Interpolation Search with a Tunable Progress Guard}
@@ -906,8 +966,12 @@ source. They are left as they are deliberately: changing either would
 change the evaluated program, and every number in this paper is measured
 on the program as listed.
 
-\subsection*{Algorithm 1}\label{algorithm-1}
-\addcontentsline{toc}{subsection}{Algorithm 1}
+\algorithmopen{The SPC search, as evaluated. The arguments are the sorted
+array $A$, the query key $q$, the window length $C$, the reduction required
+over a window $\rho$, the corrective probe's slack $\beta$, the weight on the
+global slope $\alpha$ and the anchor count $a$; Section~\ref{sec:params}
+gives the evaluated value of each. \texttt{Predict(i, v)} evaluates
+\eqref{eq:mlocal}--\eqref{eq:displace} and performs no array accesses.}
 
 \begin{verbatim}
 SPC(A[0..n-1], q, C, rho, beta, alpha, a)
@@ -940,8 +1004,7 @@ SPC(A[0..n-1], q, C, rho, beta, alpha, a)
 27  return absent
 \end{verbatim}
 
-\texttt{Predict(i,\ v)} evaluates \eqref{eq:mlocal}--\eqref{eq:displace}
-and performs no array accesses.
+\algorithmclose
 
 \subsection{The Search as a Flow Diagram}\label{sec:flowchart}
 
@@ -1035,13 +1098,13 @@ probed the surviving interval has width at most
 \((1 - \min(\beta, 1/2))\, L\), since then \(W_{t+1}\) is a valid bound
 on it and \(W_{t+1} \le (1 - \min(\beta, 1/2))\, W_t \le s W_t\).
 
-\quad *Sub-case \(\beta \ge 1/2\):*
+\quad{} \emph{Sub-case \(\beta \ge 1/2\):}
 \(p = lo + \lfloor (hi - lo)/2 \rfloor\). The surviving interval is
 either \([lo, p-1]\), of width \(\lfloor (L-1)/2 \rfloor\), or
 \([p+1, hi]\), of width \(\lceil (L-1)/2 \rceil\). Both are at most
 \(L/2\), and \(1 - \min(\beta, 1/2) = 1/2\).
 
-\quad *Sub-case \(\beta < 1/2\):* \(p\) is clamped into
+\quad{} \emph{Sub-case \(\beta < 1/2\):} \(p\) is clamped into
 \([lo + \mathit{band},\, hi - \mathit{band}]\) with
 \(\mathit{band} = \lfloor \beta L \rfloor\). Hence
 \(p - lo \le L - 1 - \mathit{band}\) and
@@ -1088,18 +1151,18 @@ Put \(T = \lceil \log_2 n / \log_2(1/s) \rceil\). Three properties of
 the loop are used below, because the integer arithmetic of
 \eqref{eq:checkpoint} is what decides the last probe.
 
-\quad **(P1) Every probe eliminates its own index.** A probe index is
-clamped into \([lo, hi]\), by the clamp of \eqref{eq:displace} for a
-predictor probe and by the band or the bisection of Algorithm 1, lines
-19--20, for a corrective one. Lines 12--13 then move \(lo\) above it or
-\(hi\) below it. So every probe reduces \(L\) by at least one, and
+\quad{} \textbf{(P1) Every probe eliminates its own index.} A probe
+index is clamped into \([lo, hi]\), by the clamp of \eqref{eq:displace}
+for a predictor probe and by the band or the bisection of Algorithm 1,
+lines 19--20, for a corrective one. Lines 12--13 then move \(lo\) above
+it or \(hi\) below it. So every probe reduces \(L\) by at least one, and
 \emph{a probe taken when \(L = 1\) ends the search}: either it reports
 equality at line 11, or line 14 finds \(lo > hi\) and returns absent.
 
-\quad **(P2) From the first probe of a window onward, the live width is
-at most that window's checkpoint.** On the productive path, line 24
-stores \(W_{t+1} = L\), the live width itself. On the firing path, line
-21 stores the integer
+\quad{} \textbf{(P2) From the first probe of a window onward, the live
+width is at most that window's checkpoint.} On the productive path, line
+24 stores \(W_{t+1} = L\), the live width itself. On the firing path,
+line 21 stores the integer
 \(W_{t+1} = \max(1, \lfloor (1 - \min(\beta,1/2))\, L \rfloor)\) and the
 corrective probe is the first probe of window \(t+1\); the sub-cases of
 Lemma 1 bound the width surviving that probe by
@@ -1109,10 +1172,10 @@ most the stored integer. So on that path the width is at most
 \(W_{t+1}\) \emph{once the corrective probe has resolved}, and not
 necessarily before it.
 
-\quad **(P3) \(W_t\) is a positive integer and \(s \ge 1/2\).** The
-first holds by the clamp in \eqref{eq:checkpoint} and because line 24
-stores a width; the second because \(1 - \min(\beta, 1/2) \ge 1/2\) for
-every \(\beta\).
+\quad{} \textbf{(P3) \(W_t\) is a positive integer and \(s \ge 1/2\).}
+The first holds by the clamp in \eqref{eq:checkpoint} and because line
+24 stores a width; the second because \(1 - \min(\beta, 1/2) \ge 1/2\)
+for every \(\beta\).
 
 Iterating Lemma 1 from \(W_1 = n\) gives \(W_{t+1} \le s^{t} n\). From
 \(T \ge \log_2 n / \log_2(1/s)\) we obtain \((1/s)^{T} \ge n\), and
@@ -1137,13 +1200,13 @@ denote the live width at the checkpoint closing window \(t\), so
 \(L_T \le W_T = 2\) by (P2). If \(L_T \le 1\), the probe following that
 checkpoint ends the search by (P1). Two possibilities remain.
 
-\quad If \(C \ge 2\), window \(T\) holds at least one probe after its
+\quad{} If \(C \ge 2\), window \(T\) holds at least one probe after its
 first, so (P1) applied to those probes gives
 \(L_T \le W_T - (C-1) \le 1\). Only the \(C - 1\) probes \emph{after} a
 window's first one may be charged against that window's checkpoint,
 because of (P2), which is why this step yields nothing at \(C = 1\).
 
-\quad If \(C = 1\), every window holds exactly one probe and the
+\quad{} If \(C = 1\), every window holds exactly one probe and the
 remaining possibility is \(L_T = W_T = 2\). It cannot occur. Suppose
 \(L_t = W_t\) for some window \(t\). By (P1) the live width at the start
 of window \(t\) is at least \(W_t + 1\), which by (P2) excludes a
@@ -3106,6 +3169,10 @@ result file
  \\
 \midrule\noalign{}
 \endhead
+\bottomrule\noalign{}
+\endfoot
+\bottomrule\noalign{}
+\endlastfoot
 Table \ref{tab:params} & --- (\texttt{SpcParams} defaults in
 \texttt{src/core/keyed-search.h}) & --- \\
 Table \ref{tab:bound-c} & --- (analytic, from \eqref{eq:bound}); checked
@@ -3154,7 +3221,6 @@ Figure \ref{fig:cv-sweep} & \texttt{cv-sweep.txt} +
 \texttt{gap-dispersion}, \texttt{figures} \\
 Figure \ref{fig:block-accesses} & \texttt{block-accesses.txt} &
 \texttt{block-accesses}, \texttt{figures} \\
-\bottomrule\noalign{}
 \end{longtable}
 }
 

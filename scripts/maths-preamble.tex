@@ -82,3 +82,63 @@
 % maps one.
 \newcommand{\proofopen}{\begin{proof}}
 \newcommand{\proofclose}{\end{proof}}
+
+% ---------------------------------------------------------------------------
+%  THE ALGORITHM FLOAT
+%
+%  Algorithm 1 used to be a plain `## Algorithm 1 {.unnumbered}` heading over a
+%  fenced code block, so it printed as a bare bold label with no caption, no
+%  float number of its own and nothing stopping a page break from landing in
+%  the middle of the listing. Found 2026-12-12 reading the print PDF: it opened
+%  page 11 as a title with no title.
+%
+%  algorithm.sty is NOT installed on this host, so the float is built directly
+%  on float.sty, which is what algorithm.sty does anyway. `ruled` is the style
+%  that package uses: a rule above, the caption, a rule under it and a rule at
+%  the foot. acmart's own floats are already defined by the time this preamble
+%  is read, so setting \floatstyle here cannot reach them; it is restored to
+%  acmart's plaintop regardless, because a later \restylefloat would inherit it.
+%
+%  There is exactly one algorithm, so it prints "1" by construction and the
+%  prose names it literally, the same bargain the theorem counters above take.
+%  \label{alg:spc} is in place for the day a second one arrives.
+%
+%  The caption carries a short form as well. \caption writes its argument to
+%  the .loa file, and \eqref is fragile: unprotected it would be expanded on
+%  the way out and write a broken \ref into a file LaTeX reads back. Nothing
+%  typesets a list of algorithms, but the file is still written.
+% ---------------------------------------------------------------------------
+
+\usepackage{float}
+\floatstyle{ruled}
+\newfloat{algorithm}{htbp}{loa}
+\floatname{algorithm}{Algorithm}
+\floatstyle{plaintop}
+
+\newcommand{\algorithmopen}[1]{%
+  \begin{algorithm}\caption[The SPC search]{#1}\label{alg:spc}}
+\newcommand{\algorithmclose}{\end{algorithm}}
+
+% ---------------------------------------------------------------------------
+%  A CLOSING RULE ON EVERY PAGE A LONG TABLE COVERS
+%
+%  pandoc writes a longtable with \endfirsthead, \endhead and \endlastfoot and
+%  never an \endfoot, so the \bottomrule prints under the last page's rows and
+%  nowhere else: every earlier page's portion stops in mid-air and reads as a
+%  truncated table rather than a continued one. Found 2026-12-12 in the print
+%  PDF, where Appendix A's provenance table breaks after the `Figure 2` row.
+%
+%  \LT@foot and \LT@lastfoot are box REGISTERS, so \let makes the page foot and
+%  the final foot the same box and whatever \endlastfoot stored serves both.
+%  Deferred to \AtBeginDocument because longtable is loaded by pandoc's own
+%  template, which may come after this file.
+%
+%  ⚠ This merges the two feet, so a table that wants a *different* rule at a
+%  page break than at its end cannot have one while this is in force. No table
+%  here wants that. build_acmart.py writes a real \endfoot into the one
+%  page-breaking table it emits and does not depend on this.
+% ---------------------------------------------------------------------------
+
+\makeatletter
+\AtBeginDocument{\@ifundefined{LT@lastfoot}{}{\let\LT@foot\LT@lastfoot}}
+\makeatother

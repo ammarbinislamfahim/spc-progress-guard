@@ -63,6 +63,15 @@ echo "Generating PDF..."
 # with \lemmaopen / \theoremopen / \proofopen, which are defined there and
 # nowhere else. The acmart build inlines the same file, so the two PDFs cannot
 # drift apart in theorem numbering.
+#
+# monofontoptions Scale=0.80 is load-bearing, not taste. DejaVu Sans Mono is an
+# unusually wide face (0.602 em per character) and was set here unscaled beside
+# an 11pt DejaVu Sans, so Algorithm 1's widest line -- 84 characters -- wanted
+# 556pt of a 469pt measure and came out wrapped mid-token with the columns
+# destroyed. 84 characters fit at 0.845 and below; 0.80 leaves 25pt of margin.
+# Scale=MatchLowercase was tried first and is not enough, landing near 0.87.
+# This build only: acmart sets a narrower mono and the listing fits there
+# unscaled. Re-measure if a pseudocode line ever grows past 84 characters.
 pandoc journal-submission.md \
   -o journal.pdf \
   --pdf-engine=xelatex \
@@ -71,6 +80,7 @@ pandoc journal-submission.md \
   -V fontsize=11pt \
   -V mainfont="DejaVu Sans" \
   -V monofont="DejaVu Sans Mono" \
+  -V monofontoptions="Scale=0.80" \
   --toc \
   --number-sections \
   -V colorlinks=true \
