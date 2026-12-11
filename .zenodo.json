@@ -1,0 +1,20 @@
+{
+  "title": "SPC: Interpolation Search with a Tunable Progress Guard (replication artifact)",
+  "description": "Replication artifact for the paper 'SPC: Interpolation Search with a Tunable Progress Guard': the algorithm as evaluated (src/core/keyed-search.h), every measurement harness, the raw result files behind each published figure and table, the dataset fetch and integrity-check scripts, and the figure generators. results/README.md is the authoritative index: for each published figure and table it names the one file the numbers come from, and marks the files that are not authoritative.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Islam Fahim, MD. Ammar Bin"
+    }
+  ],
+  "keywords": [
+    "interpolation search",
+    "binary search",
+    "search algorithms",
+    "worst-case bounds",
+    "experimental algorithmics",
+    "SOSD"
+  ],
+  "access_right": "open"
+}

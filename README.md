@@ -148,5 +148,10 @@ that is in this repository.
 
 ## License and citation
 
-See the manuscript for the full reference. The key sets are the SOSD authors';
-this repository redistributes none of them.
+The code, the scripts and the result files in this repository are released
+under the MIT License; see `LICENSE`. The key sets are the SOSD authors' and
+this repository redistributes none of them, so their own terms apply where you
+fetch them.
+
+If you use the artifact, cite the paper. See the manuscript for the full
+reference.
