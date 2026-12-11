@@ -153,5 +153,8 @@ under the MIT License; see `LICENSE`. The key sets are the SOSD authors' and
 this repository redistributes none of them, so their own terms apply where you
 fetch them.
 
-If you use the artifact, cite the paper. See the manuscript for the full
-reference.
+If you use the artifact, cite the paper; see the manuscript for the full
+reference. The archived snapshots are on Zenodo under the concept DOI
+[10.5281/zenodo.25108046](https://doi.org/10.5281/zenodo.25108046), which
+always resolves to the most recent release. Cite that one unless you need a
+specific version, in which case take the version DOI from the Zenodo record.
