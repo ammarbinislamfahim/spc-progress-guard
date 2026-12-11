@@ -5,7 +5,14 @@
   "license": "MIT",
   "creators": [
     {
-      "name": "Islam Fahim, MD. Ammar Bin"
+      "name": "Islam Fahim, MD. Ammar Bin",
+      "orcid": "0009-0001-8546-7595",
+      "affiliation": "Rangamati Science and Technology University, Rangamati, Bangladesh"
+    },
+    {
+      "name": "Mahmud, Tanjim",
+      "orcid": "0000-0002-1892-0310",
+      "affiliation": "Rangamati Science and Technology University, Rangamati, Bangladesh"
     }
   ],
   "keywords": [
